@@ -6,7 +6,7 @@ A home page for my browser games. Click a game to play it. Everything is free an
 
 | Game | Plays at |
 | --- | --- |
-| Bridge Builder | https://ghengis-gort.github.io/bridge-builder/ (its own repo) |
+| Bridge Builder | https://ghengis-gort.github.io/math/bridge-builder/ (a copy of `index.html` from the bridge-builder repo) |
 | Boost Arena | https://ghengis-gort.github.io/boost-arena/ (its own repo) |
 | Corner Speed | https://ghengis-gort.github.io/math/corner-speed/ (lives in this repo) |
 | Storm Chaser | https://ghengis-gort.github.io/storm-chaser/ (its own repo) |
@@ -17,6 +17,7 @@ A home page for my browser games. Click a game to play it. Everything is free an
 | --- | --- |
 | `index.html` | The arcade page with a card for every game |
 | `logos/` | Each game's logo, shown on its card |
+| `bridge-builder/` | Bridge Builder, copied from the bridge-builder repo. Copy it again after changing the game there. |
 | `corner-speed/` | Corner Speed itself, since it doesn't have a repo of its own |
 | `.nojekyll` | Tells GitHub Pages to serve the files exactly as they are |
 
