@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1557c9"/><stop offset="1" stop-color="#2f8cff"/></linearGradient>
+    <linearGradient id="orange" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e85d0c"/><stop offset="1" stop-color="#ff9a3d"/></linearGradient>
+    <radialGradient id="ball" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#dde2e8"/><stop offset="1" stop-color="#97a1ac"/></radialGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd54a" stop-opacity="0"/><stop offset=".55" stop-color="#ffb02e"/><stop offset="1" stop-color="#fff6cf"/></linearGradient>
+    <clipPath id="bc"><circle cx="322" cy="196" r="112"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#blue)"/>
+  <path d="M512 0V512H0Z" fill="url(#orange)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#fff" stroke-width="10" opacity=".22"/>
+  <path d="M0 512L512 0" stroke="#fff" stroke-width="10" opacity=".22"/>
+  <circle cx="322" cy="196" r="112" fill="url(#ball)"/>
+  <g clip-path="url(#bc)" fill="#2b313b">
+    <path d="M322 160l34 25-13 40h-42l-13-40z"/>
+    <path d="M232 128l40 8 6 34-34 22-28-24zM398 120l26 30-8 38-36-2-10-36zM250 270l40-6 22 34-18 30-46-12zM384 262l34 18-2 42-40 8-14-38z"/>
+  </g>
+  <g stroke="#2b313b" stroke-width="7" opacity=".55" clip-path="url(#bc)" fill="none">
+    <path d="M322 160V118M356 185l38-12M343 225l24 34M301 225l-24 34M288 185l-40-10"/>
+  </g>
+  <circle cx="322" cy="196" r="112" fill="none" stroke="#1b2028" stroke-width="6" opacity=".35"/>
+  <g transform="translate(64 388) rotate(-24)">
+    <path d="M-10 18L-168 40L-10 62Z" fill="url(#flame)"/>
+    <path d="M-60 0H-150M-70 82H-170" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+    <path d="M0 70V40Q0 22 18 20L62 14L92 -8Q102 -16 116 -16H150Q166 -16 176 -2L190 18L232 26Q252 30 252 50V70Q252 80 242 80H10Q0 80 0 70Z" fill="#1d2230"/>
+    <path d="M100 2L118 -8H146Q156 -8 162 0L172 16H100Z" fill="#8fd0ff"/>
+    <path d="M0 52H252" stroke="#ffffff" stroke-width="6" opacity=".9"/>
+    <circle cx="52" cy="80" r="30" fill="#0f1218"/><circle cx="52" cy="80" r="13" fill="#cdd2da"/>
+    <circle cx="202" cy="80" r="30" fill="#0f1218"/><circle cx="202" cy="80" r="13" fill="#cdd2da"/>
+  </g>
+</svg>

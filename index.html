@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gort Arcade</title>
+<meta name="description" content="Free browser games: Bridge Builder, Boost Arena, Corner Speed and Storm Chaser. No account needed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='40' width='52' height='18' rx='7' fill='%23ffc52e'/%3E%3Crect x='29' y='18' width='6' height='26' rx='3' fill='%23f8f1e7'/%3E%3Ccircle cx='32' cy='16' r='12' fill='%23e5483b'/%3E%3Ccircle cx='28' cy='12' r='4' fill='%23ff9d94'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f2e;--card:#261a3d;--line:#3e2d5e;--ink:#f8f1e7;--mut:#c9bddb;--sign:#ffc52e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.15'%3E%3Cpath d='M18 44q16-22 32 0t32 0' stroke='%23ffc52e'/%3E%3Cpath d='M168 26l10 19 21 3-15 14 4 21-20-10-19 10 4-21-15-14 21-3z' stroke='%23ff5c8a'/%3E%3Ccircle cx='62' cy='158' r='17' stroke='%233fd0e0'/%3E%3Cpath d='M128 118q22 11 0 22t0 22' stroke='%23ff8a3d'/%3E%3Cpath d='M200 176l26 26M226 176l-26 26' stroke='%23ffc52e'/%3E%3Cpath d='M100 222q11-16 22 0t22 0t22 0' stroke='%233fd0e0'/%3E%3Cpath d='M28 232l14-24 14 24z' stroke='%23ff5c8a'/%3E%3C/g%3E%3Ccircle cx='220' cy='108' r='6' fill='%23ff5c8a' opacity='.3'/%3E%3Ccircle cx='92' cy='82' r='4' fill='%233fd0e0' opacity='.3'/%3E%3C/svg%3E");color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sign);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-block:clamp(28px,5vw,56px) clamp(20px,3vw,32px)}
+.top h1{display:flex;align-items:center;gap:14px;margin:0;font:400 clamp(36px,6vw,56px)/1.05 Bungee,Overpass,system-ui,sans-serif;color:var(--ink)}
+.top h1 svg{width:clamp(44px,6vw,60px);height:auto}
+.top p{margin:12px 0 0;font-size:18px;color:var(--mut);max-width:60ch}
+</style>
+<header class="top wrap">
+  <h1><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="40" width="52" height="18" rx="7" fill="#ffc52e"/><rect x="6" y="52" width="52" height="6" rx="3" fill="#d69e10"/><rect x="29" y="18" width="6" height="26" rx="3" fill="#f8f1e7"/><circle cx="32" cy="16" r="12" fill="#e5483b"/><circle cx="28" cy="12" r="4" fill="#ff9d94"/><circle cx="47" cy="47" r="3.5" fill="#e5483b"/></svg>Gort Arcade</h1>
+  <p>Four games you can play right in your browser. Free, and no account needed.</p>
+</header>
+
+<style>
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px;padding-bottom:40px}
+.game{display:flex;flex-direction:column;text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
+.game:hover{transform:translateY(-4px);border-color:var(--btn);box-shadow:0 16px 34px rgba(0,0,0,.4)}
+.art{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:radial-gradient(circle at 50% 42%,var(--glow) 0,transparent 62%),linear-gradient(160deg,var(--t1),var(--t2))}
+.art img{display:block}
+.icon{width:min(46%,150px);aspect-ratio:1;border-radius:24%;box-shadow:0 14px 28px rgba(0,0,0,.4),0 0 0 3px rgba(255,255,255,.14);transition:transform .15s}
+.game:hover .icon{transform:scale(1.05) rotate(-2deg)}
+.word{width:84%;height:auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5))}
+.body{display:flex;flex-direction:column;gap:10px;flex:1;padding:18px 20px 20px}
+.body h2{margin:0;font-size:24px;line-height:1.1;font-weight:800}
+.body p{margin:0;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font-size:14px}
+.tags li{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink)}
+.play{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:12px;background:var(--btn);color:var(--btnInk);font-weight:800;font-size:17px}
+.play::before{content:"";width:0;height:0;border-left:11px solid currentColor;border-block:7px solid transparent}
+</style>
+<main class="wrap games">
+  <a class="game" href="https://ghengis-gort.github.io/bridge-builder/" style="--t1:#d0703f;--t2:#7e3519;--glow:rgba(255,224,170,.35);--btn:#ffc52e;--btnInk:#1b1c1f">
+    <div class="art"><img class="icon" src="logos/bridge-builder.svg" alt="Bridge Builder logo"></div>
+    <div class="body">
+      <h2>Bridge Builder</h2>
+      <p>Build bridges from road, wood, steel and cable, then watch a car or a truck try to cross without snapping them.</p>
+      <ul class="tags"><li>Solo</li><li>6 levels + sandbox</li></ul>
+      <span class="play">Play</span>
+    </div>
+  </a>
+  <a class="game" href="https://ghengis-gort.github.io/boost-arena/" style="--t1:#14244f;--t2:#0a1230;--glow:rgba(255,140,60,.3);--btn:#ff8a2a;--btnInk:#1b1c1f">
+    <div class="art"><img class="icon" src="logos/boost-arena.svg" alt="Boost Arena logo"></div>
+    <div class="body">
+      <h2>Boost Arena</h2>
+      <p>Rocket-powered car soccer: boost, jump, flip and fly to knock a giant ball into the other team's goal.</p>
+      <ul class="tags"><li>1v1 to 3v3 vs bots</li><li>Free play</li></ul>
+      <span class="play">Play</span>
+    </div>
+  </a>
+  <a class="game" href="corner-speed/" style="--t1:#2a2350;--t2:#0f1324;--glow:rgba(143,245,173,.18);--btn:#8ff5ad;--btnInk:#0f1a14">
+    <div class="art"><img class="word" src="logos/corner-speed.svg" alt="Corner Speed logo"></div>
+    <div class="body">
+      <h2>Corner Speed</h2>
+      <p>Dogfight in more than a dozen real jets, catapult off an aircraft carrier and race through a harbor city.</p>
+      <ul class="tags"><li>Flight sim</li><li>Solo</li></ul>
+      <span class="play">Play</span>
+    </div>
+  </a>
+  <a class="game" href="https://ghengis-gort.github.io/storm-chaser/" style="--t1:#4a6660;--t2:#16272a;--glow:rgba(255,201,31,.25);--btn:#ffc91f;--btnInk:#14191b">
+    <div class="art"><img class="icon" src="logos/storm-chaser.svg" alt="Storm Chaser logo"></div>
+    <div class="body">
+      <h2>Storm Chaser</h2>
+      <p>Chase tornadoes in a truck, play car soccer in the eye of the storm, or try to outrun one.</p>
+      <ul class="tags"><li>Solo</li><li>Up to 8 online</li></ul>
+      <span class="play">Play</span>
+    </div>
+  </a>
+</main>
+
+<style>
+footer{padding-block:8px 36px;color:var(--mut);font-size:15px}
+footer a{color:var(--ink)}
+</style>
+<footer class="wrap">Made by ghengis-gort. <a href="https://github.com/ghengis-gort">See the code on GitHub</a>.</footer>
+</body>
+</html>
