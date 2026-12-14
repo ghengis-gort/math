@@ -26,6 +26,24 @@
   color-scheme: dark;
 }
 [hidden] { display: none !important; }
+/* ---- campaign ---- */
+.campaign .cp-body { display: grid; grid-template-columns: minmax(170px, 220px) 1fr; gap: 14px; align-items: start; }
+.cp-list { display: flex; flex-direction: column; gap: 6px; max-height: 56vh; overflow: auto; padding-right: 2px; }
+.cp-m { display: grid; grid-template-columns: 28px 1fr 16px; align-items: center; gap: 8px; text-align: left; background: var(--glass-2); border: 1px solid var(--bezel); color: var(--ink); padding: 7px 10px; font: 13.5px var(--font-body); cursor: pointer; }
+.cp-m b { font: 700 12.5px var(--font-mono); color: var(--phos-dim); }
+.cp-m small { display: block; font: 10.5px var(--font-mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.cp-m i { font-style: normal; font-size: 12px; color: var(--muted); }
+.cp-m.on { border-color: var(--phos); box-shadow: inset 0 0 0 1px var(--phos); }
+.cp-m.done i { color: var(--phos); }
+.cp-m:disabled { opacity: .42; cursor: default; }
+.cp-card h3 { margin: 0 0 4px; font: 24px var(--font-display); letter-spacing: .04em; color: var(--phos); }
+.cp-meta { margin: 0 0 10px; font: 11.5px var(--font-mono); color: var(--amber); letter-spacing: .08em; text-transform: uppercase; }
+.cp-brief p { margin: 0 0 9px; font-size: 14px; line-height: 1.5; }
+.cp-brief .cp-goal { color: var(--phos); font-weight: 700; }
+.cp-fine { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+@media (max-width: 640px) { .campaign .cp-body { grid-template-columns: 1fr; } .cp-list { max-height: 28vh; } }
+.sky2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
+.sky2 .pick { min-width: 0; width: 100%; }
 /* ---- online ---- */
 .online .panel-body { display: flex; flex-direction: column; gap: 10px; }
 .ol-row { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 10px; font-size: 14px; }
@@ -40,6 +58,9 @@
 .ol-status.bad { color: var(--warn); }
 .ol-help { margin: 0; font-size: 12.5px; color: var(--muted); }
 @media (max-width: 520px) { .ol-two { grid-template-columns: 1fr; } }
+.ol-adv { font-size: 12.5px; color: var(--muted); }
+.ol-adv summary { cursor: pointer; font-family: var(--font-mono); letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.ol-adv .ol-row { margin-top: 8px; }
 #mp-board { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 11; width: min(560px, calc(100vw - 32px)); padding: 14px 16px; box-sizing: border-box; pointer-events: none; }
 #mp-board h3 { margin: 0 0 10px; font: 700 15px var(--font-body); color: var(--amber); }
 #mp-board table { width: 100%; border-collapse: collapse; font: 13px var(--font-mono); }
@@ -440,7 +461,10 @@ body.has-touch .no-touch { display: none; }
               <option value="carrier">Carrier Resolute · catapult</option>
               <option value="fob">FOB Eyrie · mountain helipad</option>
               <option value="city">Port Halden · over the city</option>
+              <option value="canyon">Red Rock Canyon · low level</option>
             </select>
+            <label for="q-tod">Sky</label>
+            <div class="sky2"><select id="q-tod" class="pick" aria-label="Time of day"></select><select id="q-wx" class="pick" aria-label="Weather"></select></div>
             <label>Threat</label>
             <div class="seg" role="radiogroup" aria-label="Difficulty">
               <label><input type="radio" name="q-diff" id="q-diff-easy" value="easy"><span>Easy</span></label>
@@ -455,6 +479,7 @@ body.has-touch .no-touch { display: none; }
             </div>
           </div>
           <div class="menu-row">
+            <button id="btn-campaign" class="osb" type="button">Campaign</button>
             <button id="btn-online" class="osb" type="button">Play online</button>
             <button id="btn-tutorial" class="osb" type="button">Flight school</button>
             <button id="btn-settings" class="osb" type="button">Settings</button>
@@ -493,10 +518,9 @@ body.has-touch .no-touch { display: none; }
 
   <section id="online" class="screen center dim" hidden>
     <div class="panel sheet online">
-      <div class="panel-head"><h2>Play online</h2><span class="sub">Dogfight other pilots on a Corner Speed server</span></div>
+      <div class="panel-head"><h2>Play online</h2><span class="sub">Dogfight other pilots · no server needed</span></div>
       <div class="panel-body">
-        <label class="ol-row"><span>Server</span><input id="ol-server" type="text" inputmode="url" placeholder="https://your-server.example.com" autocomplete="off" spellcheck="false"></label>
-        <label class="ol-row"><span>Callsign</span><input id="ol-name" type="text" maxlength="16" autocomplete="off" spellcheck="false"></label>
+                <label class="ol-row"><span>Callsign</span><input id="ol-name" type="text" maxlength="16" autocomplete="off" spellcheck="false"></label>
         <div class="ol-row"><span>Aircraft</span><b id="ol-jet"></b><small>pick it in the hangar</small></div>
         <button class="osb primary" id="ol-quick" type="button">Quick play<span class="k">PUBLIC MATCH</span></button>
         <div class="ol-two">
@@ -513,10 +537,27 @@ body.has-touch .no-touch { display: none; }
           </div>
         </div>
         <p class="ol-status" id="ol-status" role="status" aria-live="polite"></p>
-        <p class="ol-help" id="ol-here" hidden>Inside Claude the game cannot connect to outside servers. Start the server, then open the game from the server's own address (it serves this same game) to play online.</p>
-        <p class="ol-help">Share the 4-letter code with friends to fly the same match. In the air: <b>Y</b> chats, the pause menu shows the standings.</p>
+        <p class="ol-help" id="ol-here" hidden>Inside Claude the game cannot go online. Open it from ghengis-gort.github.io/math/corner-speed/ to play with friends.</p>
+        <p class="ol-help">Share the 4-letter code with friends to fly the same match, up to 8 pilots. No server to run: the game that creates a match hosts it, and if that pilot leaves, another takes over. In the air: <b>Y</b> chats, the pause menu shows the standings.</p>
+        <details class="ol-adv"><summary>Own server (optional)</summary><label class="ol-row"><span>Server</span><input id="ol-server" type="text" inputmode="url" placeholder="Leave empty to play without one" autocomplete="off" spellcheck="false"></label></details>
       </div>
       <div class="sheet-foot"><button class="osb" id="ol-back" type="button">Back<span class="k">ESC</span></button></div>
+    </div>
+  </section>
+
+  <section id="campaign" class="screen center dim" hidden>
+    <div class="panel sheet campaign">
+      <div class="panel-head"><h2>Campaign</h2><span class="sub">Operation Red Rock · <span id="cp-progress"></span></span></div>
+      <div class="panel-body cp-body">
+        <div class="cp-list" id="cp-list" role="listbox" aria-label="Missions"></div>
+        <div class="cp-card">
+          <h3 id="cp-title"></h3>
+          <p class="cp-meta" id="cp-meta"></p>
+          <div class="cp-brief" id="cp-brief"></div>
+          <p class="cp-fine">Fly it in the aircraft you picked in the hangar, with three lives at the threat level set on the title screen. Each mission you win opens the next.</p>
+        </div>
+      </div>
+      <div class="sheet-foot"><button class="osb primary" id="cp-fly" type="button">Fly mission<span class="k">ENTER</span></button><button class="osb" id="cp-back" type="button">Back<span class="k">ESC</span></button></div>
     </div>
   </section>
 
@@ -588,7 +629,7 @@ body.has-touch .no-touch { display: none; }
         <dl class="stats" id="debrief-stats"></dl>
         <div class="dc" id="debrief-career" hidden></div>
       </div>
-      <div class="sheet-foot"><button class="osb primary" id="debrief-again" type="button">Fly again<span class="k">ENTER</span></button><button class="osb" id="debrief-title" type="button">Title</button></div>
+      <div class="sheet-foot"><button class="osb primary" id="debrief-next" type="button" hidden>Next mission<span class="k">N</span></button><button class="osb primary" id="debrief-again" type="button">Fly again<span class="k">ENTER</span></button><button class="osb" id="debrief-title" type="button">Title</button></div>
     </div>
   </section>
 
@@ -614,7 +655,7 @@ body.has-touch .no-touch { display: none; }
           <button type="button" data-ph="look:vintage">Vintage</button><button type="button" data-ph="look:mono">Mono</button><button type="button" data-ph="look:noir">Noir</button></div></div>
         <div class="ph-row ph-wrap"><span>Frame</span><div class="ph-seg ph-chips">
           <button type="button" data-ph="frame:off">Screen</button><button type="button" data-ph="frame:239">2.39:1</button><button type="button" data-ph="frame:169">16:9</button><button type="button" data-ph="frame:43">4:3</button><button type="button" data-ph="frame:11">1:1</button><button type="button" data-ph="frame:45">4:5</button></div></div>
-        <label class="ph-row"><span>Time</span><select id="ph-tod"><option value="morning">Morning</option><option value="noon">Noon</option><option value="afternoon">Afternoon</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
+        <label class="ph-row"><span>Time</span><select id="ph-tod"><option value="dawn">Dawn</option><option value="morning">Morning</option><option value="noon">Noon</option><option value="afternoon">Afternoon</option><option value="sunset">Sunset</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
         <div class="ph-row"><span>Show</span><div class="ph-seg"><button type="button" data-ph="grid:true">Grid</button><button type="button" data-ph="hud:true">HUD</button><button type="button" data-ph="hires:true">2× size</button></div></div>
         <p class="ph-hint" id="ph-hint"></p>
         <div class="ph-foot"><button type="button" class="osb primary" id="ph-shoot">Take photo<span class="k">SPACE</span></button><button type="button" class="osb" id="ph-back">Back<span class="k">ESC</span></button></div>
@@ -633,6 +674,324 @@ body.has-touch .no-touch { display: none; }
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* rooms.js: small online rooms for browser games. No accounts, no server to run.
+
+   Everyone with the same four-letter code meets on a Supabase Realtime channel. The channel keeps track of
+   who's here and passes one-off messages ("the race starts now"). Each pair of browsers also tries to connect
+   directly (WebRTC), and fast-changing data like truck positions goes straight between them. If somebody's
+   network blocks that, their data goes through the channel instead, just less often, so everyone can play.
+
+   const room = Rooms.join('KTXR', { me:{n:'Lucas', c:0, v:2}, host:true, on:{ status, members, state, event } });
+     room.send(obj)          your latest state. Call it as often as you like.
+     room.emit(name, data)   a one-off everyone should get. Add a third argument, somebody's id, to send it to only them.
+     room.update({n, c})     change what the others see about you.
+     room.leave()
+   on.status(s)              'connecting' 'live' 'reconnecting' 'failed' 'full'
+   on.members(list)          everyone here, you included: {id, n, c, v, x, me, host}
+   on.state(id, obj)         someone's latest state
+   on.event(id, name, data)  someone's one-off                                                              */
+window.Rooms = (() => {
+  'use strict';
+  // The Supabase project the rooms run on. This key is meant to be public.
+  const SERVER = 'lpkxszqlfahuoxakzktd.supabase.co';
+  const KEY = 'sb_publishable_iGifmtRR4yrNAbOVbtfEYw_NwHt8m-g';
+  const PREFIX = 'corner-';        // change this in another game so the rooms don't mix
+  const MAX = 8;                  // players in a room
+  const BUDGET = 70;              // channel messages a second we allow ourselves (the free plan stops at 100)
+  const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+  const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so a code never spells anything
+
+  const bytes = n => [...crypto.getRandomValues(new Uint8Array(n))];
+  const newCode = () => bytes(4).map(b => LETTERS[b % 20]).join('');
+  const clean = s => {
+    s = String(s || '').toUpperCase().replace(/[^A-Z]/g, '');
+    return s.length === 4 && [...s].every(c => LETTERS.includes(c)) ? s : '';
+  };
+  const clock = () => performance.now();
+
+  function join(code, { me = {}, host = false, on = {}, direct = true } = {}) {
+    const id = bytes(8).map(b => (b % 36).toString(36)).join('');
+    const topic = 'realtime:' + PREFIX + code.toLowerCase();
+    const born = Date.now();
+    const members = new Map();   // id -> {id, n, c, h, j}
+    const links = new Map();     // id -> direct connection
+    const doubts = new Map();    // id -> when the channel said they left
+    const tally = { cast: 0, relayed: 0, direct: 0 };
+    let ws = null, ref = 0, joinRef = '', pulse = '', heard = true;
+    let live = false, ever = false, over = false, synced = false;
+    let tries = 0, dialT = 0, beatT = 0, trackT = 0, lastCast = 0, slow = 1, seq = 0;
+    const seen = new Set();      // one-offs already delivered, in case they arrive both ways
+
+    const tell = (what, ...a) => { try { if (on[what]) on[what](...a); } catch (e) { console.error(e); } };
+    const push = (event, payload, r = String(++ref)) => {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic, event, payload, ref: r, join_ref: joinRef }));
+    };
+    const cast = (event, payload) => {
+      tally.cast++;
+      push('broadcast', { type: 'broadcast', event, payload: Object.assign({ f: id }, payload) });
+    };
+
+    /* ---- the channel ---- */
+    function dial() {
+      clearTimeout(dialT);
+      if (over) return;
+      hangUp();
+      let s;
+      try { s = ws = new WebSocket(`wss://${SERVER}/realtime/v1/websocket?apikey=${KEY}&vsn=1.0.0`); } catch (e) { return lost(); }
+      s.onopen = () => {
+        if (s !== ws) return;
+        joinRef = String(++ref);
+        push('phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: id, enabled: true }, postgres_changes: [], private: false } }, joinRef);
+      };
+      s.onmessage = e => {
+        if (s !== ws) return;
+        let m;
+        try { m = JSON.parse(e.data); } catch (err) { return; }
+        take(m);
+      };
+      s.onclose = () => { if (s === ws) { ws = null; lost(); } };
+      dialT = setTimeout(() => { if (s === ws && !live) lost(); }, 10000);
+    }
+    function hangUp() {
+      const o = ws;
+      ws = null;
+      if (o) { o.onclose = o.onmessage = null; try { o.close(); } catch (e) {} }
+    }
+    function lost() {
+      hangUp();
+      live = false;
+      clearInterval(beatT);
+      clearTimeout(dialT);
+      if (over) return;
+      tries++;
+      tell('status', ever ? 'reconnecting' : tries > 2 ? 'failed' : 'connecting');
+      dialT = setTimeout(dial, Math.min(8000, 450 * 2 ** Math.min(tries, 5)) * (0.7 + Math.random() * 0.6));
+    }
+    function take(m) {
+      const p = m.payload || {};
+      if (m.event === 'phx_reply') {
+        if (m.ref === pulse) heard = true;
+        if (m.ref !== joinRef || live) return;
+        if (p.status !== 'ok') return lost();
+        clearTimeout(dialT);
+        live = ever = heard = true;
+        tries = 0;
+        track();
+        clearInterval(beatT);
+        beatT = setInterval(() => {
+          if (!heard) return lost();
+          heard = false;
+          pulse = String(++ref);
+          if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: pulse }));
+        }, 20000);
+        tell('status', 'live');
+      } else if (m.event === 'presence_state') {
+        const here = Object.keys(p).filter(k => k !== id);
+        if (!synced && here.length >= MAX) { leave(); return tell('status', 'full'); }
+        synced = true;
+        here.forEach(k => meet(k, p[k].metas));
+        for (const k of members.keys()) if (!here.includes(k)) doubt(k);
+        changed();
+      } else if (m.event === 'presence_diff') {
+        const came = p.joins || {}, went = p.leaves || {};
+        for (const k in came) if (k !== id) meet(k, came[k].metas);
+        for (const k in went) if (k !== id && !came[k]) doubt(k);
+        changed();
+      } else if (m.event === 'broadcast') {
+        const d = p.payload || {};
+        if (typeof d.f !== 'string' || d.f === id || (d.to && d.to !== id)) return;
+        if (p.event === 'rtc') signal(d);
+        else if (!members.has(d.f)) return;
+        else if (p.event === 's') {
+          const L = links.get(d.f);
+          if (L && L.open && clock() - L.last < 900) return; // already have fresher news directly
+          tally.relayed++;
+          tell('state', d.f, d.d || {});
+        } else if (p.event === 'ev') deliver(d.f, d);
+      } else if (m.event === 'system' && p.status === 'error') {
+        slow = Math.min(4, slow * 1.5);
+      } else if (m.event === 'phx_error' || m.event === 'phx_close') {
+        if (m.topic === topic) lost();
+      }
+    }
+    function deliver(from, d) {
+      const q = String(d.q || '');
+      if (q) {
+        if (seen.has(q)) return;
+        seen.add(q);
+        if (seen.size > 400) seen.delete(seen.values().next().value);
+      }
+      tell('event', from, String(d.n), d.d || {});
+    }
+    function track() {
+      clearTimeout(trackT);
+      push('presence', { type: 'presence', event: 'track', payload: Object.assign({}, me, { h: host ? 1 : 0, j: born }) });
+    }
+
+    /* ---- who's here ---- */
+    function meet(k, metas) {
+      const d = (metas && metas[metas.length - 1]) || {}, fresh = !members.has(k);
+      if (fresh && members.size >= MAX - 1) return;
+      doubts.delete(k);
+      members.set(k, { id: k, n: typeof d.n === 'string' ? d.n.slice(0, 12) : '', c: Number.isFinite(d.c) ? d.c : 0, v: Number.isFinite(d.v) ? d.v : 0, x: typeof d.x === 'string' ? d.x.slice(0, 24) : '', h: d.h ? 1 : 0, j: Number.isFinite(d.j) ? d.j : Infinity });
+      if (fresh && direct && typeof RTCPeerConnection === 'function' && id < k) offer(k, 0);
+    }
+    function doubt(k) { if (members.has(k) && !doubts.has(k)) doubts.set(k, clock()); }
+    // Someone whose channel blinked but whose direct connection still works hasn't really left.
+    const sweep = setInterval(() => {
+      let gone = false;
+      for (const [k, since] of doubts) {
+        const L = links.get(k);
+        if (clock() - since < 1500 || (L && L.open && clock() - L.last < 2500)) continue;
+        doubts.delete(k);
+        members.delete(k);
+        unlink(k);
+        gone = true;
+      }
+      if (gone) changed();
+    }, 600);
+    const self = () => ({ id, n: me.n, c: me.c, v: me.v || 0, x: me.x || '', h: host ? 1 : 0, j: born });
+    // The host is whoever made the room. If they leave, it's whoever has been here longest.
+    const line = () => [self(), ...members.values()].sort((a, b) => b.h - a.h || a.j - b.j || (a.id < b.id ? -1 : 1));
+    const list = () => line().map((m, i) => ({ id: m.id, n: m.n, c: m.c, v: m.v, x: m.x, me: m.id === id, host: i === 0 }));
+    const changed = () => tell('members', list());
+
+    /* ---- direct connections ---- */
+    function unlink(k) {
+      const L = links.get(k);
+      if (!L) return;
+      links.delete(k);
+      clearTimeout(L.t);
+      try { L.pc.close(); } catch (e) {}
+    }
+    function wire(k) {
+      unlink(k);
+      const pc = new RTCPeerConnection({ iceServers: ICE });
+      const dc = pc.createDataChannel('s', { negotiated: true, id: 7, ordered: false, maxRetransmits: 0 });
+      const rc = pc.createDataChannel('e', { negotiated: true, id: 8 });
+      const L = { pc, dc, rc, open: false, last: 0, t: 0 };
+      dc.onopen = () => { L.open = true; L.last = clock(); };
+      dc.onclose = () => { L.open = false; };
+      dc.onmessage = e => {
+        L.last = clock();
+        if (typeof e.data !== 'string' || e.data.length > 1500 || !members.has(k)) return;
+        let d;
+        try { d = JSON.parse(e.data); } catch (err) { return; }
+        if (d && typeof d === 'object') { tally.direct++; tell('state', k, d); }
+      };
+      rc.onmessage = e => {
+        if (typeof e.data !== 'string' || e.data.length > 1500 || !members.has(k)) return;
+        let d;
+        try { d = JSON.parse(e.data); } catch (err) { return; }
+        if (d && typeof d === 'object') deliver(k, d);
+      };
+      links.set(k, L);
+      return L;
+    }
+    const gathered = pc => new Promise(done => {
+      if (pc.iceGatheringState === 'complete') return done();
+      const t = setTimeout(done, 2000);
+      pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); done(); } });
+    });
+    async function offer(k, n) {
+      const L = wire(k), again = () => { if (links.get(k) === L && !L.open && n < 2 && members.has(k)) offer(k, n + 1); };
+      L.pc.onconnectionstatechange = () => {
+        if (L.pc.connectionState !== 'failed') return;
+        L.open = false;
+        clearTimeout(L.t);
+        L.t = setTimeout(again, 2500);
+      };
+      try {
+        await L.pc.setLocalDescription(await L.pc.createOffer());
+        await gathered(L.pc);
+      } catch (e) { return; }
+      if (links.get(k) !== L) return;
+      cast('rtc', { to: k, o: L.pc.localDescription.sdp });
+      L.t = setTimeout(again, 9000 + n * 6000);
+    }
+    async function signal(d) {
+      const k = d.f;
+      try {
+        if (typeof d.o === 'string' && direct && typeof RTCPeerConnection === 'function') {
+          const L = wire(k);
+          L.pc.onconnectionstatechange = () => { if (L.pc.connectionState === 'failed') L.open = false; };
+          await L.pc.setRemoteDescription({ type: 'offer', sdp: d.o });
+          await L.pc.setLocalDescription(await L.pc.createAnswer());
+          await gathered(L.pc);
+          if (links.get(k) === L) cast('rtc', { to: k, a: L.pc.localDescription.sdp });
+        } else if (typeof d.a === 'string') {
+          const L = links.get(k);
+          if (L && L.pc.signalingState === 'have-local-offer') await L.pc.setRemoteDescription({ type: 'answer', sdp: d.a });
+        }
+      } catch (e) {}
+    }
+
+    /* ---- what the game uses ---- */
+    function send(o) {
+      const s = JSON.stringify(o), now = clock(), n = members.size + 1;
+      let missed = 0;
+      for (const k of members.keys()) {
+        const L = links.get(k);
+        if (L && L.open && L.dc.readyState === 'open') {
+          if (L.dc.bufferedAmount < 8000) try { L.dc.send(s); } catch (e) { missed++; }
+        } else missed++;
+      }
+      if (!missed || !live) return;
+      const hz = Math.max(0.8, Math.min(8, BUDGET / (n * n) / slow));
+      if (now - lastCast >= 1000 / hz) { lastCast = now; cast('s', { d: o }); }
+    }
+    function emit(name, data, to) {
+      const msg = { n: name, d: data, q: id + '-' + ++seq }, s = JSON.stringify(msg);
+      let missed = false;
+      for (const k of to ? [to] : members.keys()) {
+        const L = links.get(k);
+        if (L && L.open && L.rc.readyState === 'open') { try { L.rc.send(s); continue; } catch (e) {} }
+        missed = true;
+      }
+      if (missed && live) cast('ev', to ? Object.assign({ to }, msg) : msg);
+      return live || !missed;
+    }
+    function update(patch) {
+      Object.assign(me, patch);
+      clearTimeout(trackT);
+      trackT = setTimeout(() => { if (live) track(); }, 350);
+      changed();
+    }
+    const wake = () => { if (!document.hidden && !over && !live && (!ws || ws.readyState > 1)) dial(); };
+    function leave() {
+      if (over) return;
+      over = true;
+      [dialT, trackT].forEach(clearTimeout);
+      [beatT, sweep].forEach(clearInterval);
+      for (const k of [...links.keys()]) unlink(k);
+      push('phx_leave', {});
+      hangUp();
+      live = false;
+      members.clear();
+      document.removeEventListener('visibilitychange', wake);
+      removeEventListener('online', wake);
+      removeEventListener('pagehide', leave);
+    }
+    document.addEventListener('visibilitychange', wake);
+    addEventListener('online', wake);
+    addEventListener('pagehide', leave);
+    me = Object.assign({}, me);
+    setTimeout(() => tell('status', 'connecting'), 0);
+    dial();
+
+    return {
+      id, code, send, emit, update, leave,
+      get live() { return live; },
+      get members() { return list(); },
+      get host() { return line()[0].id; },
+      get stats() { return Object.assign({ direct: [...links.values()].filter(L => L.open).length, others: members.size }, { sent: tally.cast, gotRelayed: tally.relayed, gotDirect: tally.direct }); },
+      dropChannel() { if (ws) ws.close(); }, // for testing
+    };
+  }
+  return { join, newCode, clean, MAX };
+})();
+</script>
 <script>
 'use strict';
 /* ============================================================================
@@ -674,6 +1033,9 @@ const CONFIG = {
     { id: 'eyrie', name: 'FOB Eyrie', x: -9600, z: -14400, elevation: 560, runwayLength: 0, runwayWidth: 0, headingDeg: 30, fob: true },
   ],
   city: { name: 'Port Halden', x: 4000, z: 10400, r: 2500, rim: 1300, elevation: 10, gridDeg: 8, seed: 4242 },
+  // Red Rock Canyon: desert mesas on the west of the island, cut by a canyon that opens to the sea (path runs west to east)
+  canyon: { name: 'Red Rock Canyon', x: -19500, z: -1500, r: 8500, rim: 680, floor: [16, 300], halfWidth: 240, wall: 520,
+    path: [[-29800, 1500], [-27400, 700], [-25300, 1900], [-23300, 500], [-21400, -1400], [-19700, -600], [-18000, -2700], [-16400, -2300], [-15000, -4200]] },
   carrier: {
     // Local frame: f forward toward the bow, s to starboard. Deck is flat at deckHeight.
     name: 'CVN-90 Resolute', x: -5200, z: 15800, headingDeg: 250,
@@ -1990,6 +2352,48 @@ function buildTerrainData(cfg, onProgress) {
     landH *= sstep(0.42, 0.8, land);
     const seaH = -10 - 230 * (1 - land) * (1 - land);
     let h = lerp(seaH, landH, sstep(0.35, 0.5, land));
+    // Red Rock Canyon: a desert plateau of terraced mesas, cut by a winding canyon that opens to the west coast
+    const cy = cfg.canyon;
+    if (cy) {
+      const cdx = x - cy.x, cdz = z - cy.z, dC = Math.sqrt(cdx * cdx + cdz * cdz);
+      if (dC < cy.r + 7000) {
+        const k = 1 - sstep(cy.r - 3400, cy.r, dC);          // 1 on the plateau, 0 outside it
+        const qx = x + fbm(x / 2600 + 11.3, z / 2600 - 4.2, 3) * 380, qz = z + fbm(x / 2600 - 7.7, z / 2600 + 2.9, 3) * 380;
+        // where along the canyon, and how far from its centre line
+        const P = cy.path; let best = 1e18, along = 0, acc = 0, total = 0;
+        for (let i = 0; i < P.length - 1; i++) total += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+        for (let i = 0; i < P.length - 1; i++) {
+          const ax = P[i][0], az = P[i][1], bx = P[i + 1][0], bz = P[i + 1][1], vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz, L = Math.sqrt(L2);
+          let t = ((qx - ax) * vx + (qz - az) * vz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const ex = qx - ax - vx * t, ez = qz - az - vz * t, d2 = ex * ex + ez * ez;
+          if (d2 < best) { best = d2; along = acc + t * L; }
+          acc += L;
+        }
+        const dc = Math.sqrt(best), fpos = along / total;
+        // the plateau: flat-topped terraces with steep risers
+        let plate = cy.rim + 120 * fbm(x / 5200 + 3.1, z / 5200 - 1.4, 3) + 40 * fbm(x / 1300 - 2.2, z / 1300 + 9.1, 2);
+        { const st = 55, u = plate / st, fi = Math.floor(u), fr = u - fi; plate = st * (fi + sstep(0.55, 0.92, fr)); }
+        let land = lerp(h, plate, k);
+        // side canyons: a maze of branches that leaves mesas and buttes standing
+        const ch = Math.abs(fbm(qx / 4300 + 2.2, qz / 4300 + 6.6, 3));
+        const side = (1 - sstep(0.02, 0.08, ch)) * k;
+        const floorH = lerp(cy.floor[0], cy.floor[1], Math.pow(fpos, 0.85)) + 8 * fbm(x / 900, z / 900, 2);
+        const sideFloor = floorH + 140 + 170 * sstep(0.1, 0.9, (fbm(qx / 2000 - 3.3, qz / 2000 + 1.1, 2) + 1) / 2);
+        if (side > 0 && land > sideFloor) {
+          const ss = 1 - side, s3 = ss * 3, si = Math.floor(s3), sf = s3 - si;
+          land = sideFloor + (land - sideFloor) * Math.min(1, (si + sstep(0.4, 0.85, sf)) / 3 * 0.85 + ss * 0.15);
+        }
+        // the main canyon: a sandy floor, then three steps up the walls to the rim
+        const hw = cy.halfWidth * (0.7 + 0.6 * (fbm(fpos * 9.0 + 1.7, 3.3, 2) * 0.5 + 0.5));
+        const tw = Math.min(1, Math.max(0, (dc - hw) / cy.wall));
+        if (tw < 1 && land > floorH) {
+          const s3 = tw * 3, si = Math.floor(s3), sf = s3 - si;
+          const prof = 0.18 * tw + 0.82 * Math.min(1, (si + sstep(0.42, 0.88, sf)) / 3);
+          land = Math.min(land, floorH + (land - floorH) * prof);
+        }
+        h = land;
+      }
+    }
 
     // flatten the airfield
     const along = dbx * abAx + dbz * abAz, across = -dbx * abAz + dbz * abAx;
@@ -2040,6 +2444,7 @@ function buildTerrainData(cfg, onProgress) {
       const dbx = -HALF + i * CELL - ab.x, dbz = -HALF + j * CELL - ab.z;
       if (Math.abs(dbx) < 3200 && Math.abs(dbz) < 1500) forest *= 0.1;
       if (cfg.city) { const cx = -HALF + i * CELL - cfg.city.x, cz = -HALF + j * CELL - cfg.city.z; forest *= sstep(cfg.city.r - 100, cfg.city.r + 700, Math.sqrt(cx * cx + cz * cz)); }
+      if (cfg.canyon) { const cx = -HALF + i * CELL - cfg.canyon.x, cz = -HALF + j * CELL - cfg.canyon.z; forest *= sstep(cfg.canyon.r - 2600, cfg.canyon.r + 1200, Math.sqrt(cx * cx + cz * cz)); }
       const o = (j * N + i) * 4;
       nf[o] = (nx * 0.5 + 0.5) * 255; nf[o + 1] = (ny * 0.5 + 0.5) * 255; nf[o + 2] = (nz * 0.5 + 0.5) * 255; nf[o + 3] = forest * 255;
     }
@@ -2160,23 +2565,23 @@ class TerrainData {
 /* Cloud field: clusters of spherical puffs. The renderer draws the same
    puffs; the simulation uses them for turbulence and the cockpit white-out. */
 class CloudField {
-  constructor(seed, terrain) {
-    const rng = makeRng(seed + 99), W = CONFIG.world;
+  constructor(seed, terrain, opts = {}) {
+    const rng = makeRng(seed + 99), W = CONFIG.world, sz = opts.size || 1, shadeK = opts.shade || 1, spread = opts.spread || 1.3;
     this.puffs = [];        // {x,y,z,r,shade}
     this.cell = 3000; this.grid = new Map();
     for (let c = 0; c < W.cloudCount; c++) {
       let cx = 0, cz = 0;
       for (let tries = 0; tries < 10; tries++) {
-        cx = (rng() - 0.5) * W.size * 1.3; cz = (rng() - 0.5) * W.size * 1.3;
+        cx = (rng() - 0.5) * W.size * spread; cz = (rng() - 0.5) * W.size * spread;
         if (Math.hypot(cx - CONFIG.airbase.x, cz - CONFIG.airbase.z) > 3500) break;
       }
-      const base = W.cloudBase + rng() * 600, size = 500 + rng() * 900;
+      const base = W.cloudBase + rng() * 600, size = (500 + rng() * 900) * sz;
       const n = 6 + Math.floor(rng() * 10);
       for (let i = 0; i < n; i++) {
         const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * size;
-        const r = 180 + rng() * 260 * (1 - d / size * 0.5);
+        const r = (180 + rng() * 260 * (1 - d / size * 0.5)) * Math.sqrt(sz);
         const y = base + r * 0.55 + rng() * (W.cloudTop - W.cloudBase) * 0.35 * (1 - d / size);
-        this.add({ x: cx + Math.cos(a) * d, y, z: cz + Math.sin(a) * d * 0.7, r, shade: 0.75 + rng() * 0.25 });
+        this.add({ x: cx + Math.cos(a) * d, y, z: cz + Math.sin(a) * d * 0.7, r, shade: (0.75 + rng() * 0.25) * shadeK });
       }
     }
   }
@@ -3165,6 +3570,7 @@ class AIPilot {
       if (o.pilot && o.pilot.target === ac) s *= 0.7;
       if (o === this.target) s *= 0.6;
       if (o.isPlayer) s *= 0.85;
+      if (o.priority) s *= o.priority;
       if (s < bestS) { bestS = s; best = o; }
     }
     return best;
@@ -3472,6 +3878,8 @@ const TIME_PRESETS = {
   noon:      { sun: [0.18, 0.92, 0.32], sunColor: [1.02, 0.99, 0.94], zenith: [0.17, 0.37, 0.72], horizon: [0.70, 0.79, 0.88], ground: [0.30, 0.32, 0.30], amb: [0.45, 0.54, 0.66], fog: 2.2e-5, light: 1.1 },
   afternoon: { sun: [0.52, 0.52, 0.68], sunColor: [1.05, 0.95, 0.82], zenith: [0.18, 0.36, 0.68], horizon: [0.74, 0.79, 0.84], ground: [0.30, 0.32, 0.30], amb: [0.44, 0.52, 0.64], fog: 2.3e-5, light: 1.1 },
   night:     { sun: [-0.35, 0.62, -0.5], sunColor: [0.30, 0.34, 0.46], zenith: [0.012, 0.018, 0.045], horizon: [0.06, 0.08, 0.13], ground: [0.035, 0.035, 0.045], amb: [0.11, 0.13, 0.2], fog: 2.4e-5, light: 0.42, night: 1 },
+  dawn:      { sun: [-0.82, 0.06, -0.47], sunColor: [1.08, 0.70, 0.56], zenith: [0.15, 0.21, 0.42], horizon: [0.92, 0.70, 0.66], ground: [0.20, 0.20, 0.22], amb: [0.36, 0.38, 0.52], fog: 3.0e-5, light: 0.8 },
+  sunset:    { sun: [0.91, 0.04, 0.32], sunColor: [1.25, 0.52, 0.22], zenith: [0.10, 0.13, 0.30], horizon: [1.0, 0.52, 0.30], ground: [0.18, 0.16, 0.18], amb: [0.34, 0.30, 0.40], fog: 2.9e-5, light: 0.85 },
   dusk:      { sun: [0.86, 0.11, 0.30], sunColor: [1.10, 0.62, 0.34], zenith: [0.13, 0.20, 0.40], horizon: [0.88, 0.66, 0.52], ground: [0.22, 0.20, 0.22], amb: [0.36, 0.36, 0.48], fog: 2.8e-5, light: 0.95 },
 };
 function presetSunDir(name) { const p = TIME_PRESETS[name] || TIME_PRESETS.afternoon; return new THREE.Vector3(...p.sun).normalize(); }
@@ -3550,6 +3958,7 @@ function applyTimePreset(name, scene, lights) {
     lights.hemi.intensity = 0.55;
   }
   if (scene && scene.fog) { scene.fog.color.setRGB(...p.horizon); scene.fog.density = p.fog * 0.75; }
+  applyWeatherTo(scene, lights);
 }
 
 /* ---------------------------------------------------------------- sky dome */
@@ -3576,6 +3985,133 @@ function makeSky() {
   return m;
 }
 
+/* ============================================================================
+   WEATHER: clear, overcast, fog, rain and thunderstorms on top of the time of day.
+   The sky and fog go grey, the clouds get thicker, lower and darker, rain streaks
+   past the canopy (faster the faster you fly), lightning lights up the clouds and
+   thunder follows at the speed of sound. Storms are bumpy.
+   ========================================================================== */
+const WEATHER = {
+  key: 'clear',
+  kinds: {
+    clear:    { name: 'Clear',        grey: 0,    dim: 1,    fog: 1,   light: 1,    clouds: 70,  base: 1700, top: 2700, size: 1,   shade: 1,    turb: 1,   rain: 0,   bolts: 0 },
+    overcast: { name: 'Overcast',     grey: 0.62, dim: 0.78, fog: 1.6, light: 0.55, clouds: 260, base: 1350, top: 2600, size: 1.4, shade: 0.8,  turb: 1.4, rain: 0,   bolts: 0 },
+    fog:      { name: 'Fog',          grey: 0.75, dim: 0.86, fog: 9,   light: 0.6,  clouds: 120, base: 1100, top: 2100, size: 1.3, shade: 0.85, turb: 0.8, rain: 0,   bolts: 0 },
+    rain:     { name: 'Rain',         grey: 0.78, dim: 0.62, fog: 3.2, light: 0.42, clouds: 300, base: 1050, top: 2900, size: 1.5, shade: 0.62, turb: 2,   rain: 0.7, bolts: 0 },
+    storm:    { name: 'Thunderstorm', grey: 0.85, dim: 0.45, fog: 4.2, light: 0.3,  clouds: 340, base: 900,  top: 4300, size: 1.7, shade: 0.45, turb: 3.4, rain: 1,   bolts: 1 },
+  },
+  base: null,           // CONFIG.weather as the game shipped it
+};
+const WEATHER_OPTIONS = Object.entries(WEATHER.kinds).map(([k, w]) => [k, w.name]);
+// called by applyTimePreset after it sets the time of day
+function applyWeatherTo(scene, lights) {
+  const w = WEATHER.kinds[WEATHER.key] || WEATHER.kinds.clear, A = ATMOS, g = (c) => { const l = c.r * 0.3 + c.g * 0.55 + c.b * 0.15; return l; };
+  const grey = (c, k, dim) => { const l = g(c); c.setRGB(lerp(c.r, l, k) * dim, lerp(c.g, l, k) * dim, lerp(c.b, l * 1.04, k) * dim); };
+  grey(A.uZenith.value, w.grey, w.dim); grey(A.uHorizon.value, w.grey, w.dim * 1.05); grey(A.uGround.value, w.grey * 0.6, w.dim);
+  grey(A.uSunColor.value, w.grey * 0.7, w.light + (1 - w.light) * 0.25);
+  A.uAmb.value.multiplyScalar(0.55 + 0.45 * w.dim);
+  A.uFogDensity.value *= w.fog;
+  WEATHER.night = A.uNight.value || 0;
+  WEATHER.amb0 = A.uAmb.value.clone(); WEATHER.hor0 = A.uHorizon.value.clone(); WEATHER.zen0 = A.uZenith.value.clone();
+  if (lights) { lights.sun.intensity *= w.light; lights.hemi.intensity *= 0.6 + 0.4 * w.dim; WEATHER.hemi0 = lights.hemi.intensity; WEATHER.lights = lights; }
+  if (scene && scene.fog) { scene.fog.color.copy(A.uHorizon.value); scene.fog.density = A.uFogDensity.value * 0.75; }
+  if (!WEATHER.base) WEATHER.base = { turbulence: CONFIG.weather.turbulence, cloudTurbulence: CONFIG.weather.cloudTurbulence };
+  CONFIG.weather.turbulence = WEATHER.base.turbulence * w.turb;
+  CONFIG.weather.cloudTurbulence = WEATHER.base.cloudTurbulence * (0.6 + 0.4 * w.turb);
+}
+class WeatherFX {
+  constructor(game) {
+    this.g = game; this.N = 1000; this.t = 0; this.flash = 0; this.boltT = 8; this.flick = -1; this.lastCam = null; this.camV = new THREE.Vector3();
+    const pos = new Float32Array(this.N * 6);
+    this.seed = new Float32Array(this.N * 3); for (let i = 0; i < this.seed.length; i++) this.seed[i] = Math.random();
+    this.geo = new THREE.BufferGeometry(); this.geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+    this.mat = new THREE.LineBasicMaterial({ color: 0xaab8c8, transparent: true, opacity: 0.32, depthWrite: false, fog: false });
+    this.rain = new THREE.LineSegments(this.geo, this.mat); this.rain.frustumCulled = false; this.rain.visible = false; this.rain.renderOrder = 6;
+    game.scene.add(this.rain);
+    // a lightning bolt: one jagged line, redrawn for every strike
+    this.boltGeo = new THREE.BufferGeometry(); this.boltGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(160 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    this.boltMat = new THREE.LineBasicMaterial({ color: 0xe8f0ff, transparent: true, opacity: 0, depthWrite: false, fog: false });
+    this.bolt = new THREE.Line(this.boltGeo, this.boltMat); this.bolt.frustumCulled = false; this.bolt.visible = false;
+    game.scene.add(this.bolt);
+  }
+  // swap the cloud field for this weather's (thicker, lower, darker)
+  clouds() {
+    const G = this.g, w = WEATHER.kinds[WEATHER.key] || WEATHER.kinds.clear, key = WEATHER.key;
+    if (this.cloudKey === key) return;
+    this.cloudKey = key;
+    const W = CONFIG.world;
+    W.cloudCount = w.clouds; W.cloudBase = w.base; W.cloudTop = w.top;
+    const field = new CloudField(W.seed + (key === 'clear' ? 0 : key.length * 7), G.terrain, { size: w.size, shade: w.shade, spread: key === 'clear' ? 1.3 : 0.95 });
+    if (G.cloudR) { G.scene.remove(G.cloudR.mesh); G.cloudR.mesh.geometry.dispose(); }
+    G.clouds = field; G.world.clouds = field;
+    G.cloudR = new CloudRenderer(field, G.scene);
+  }
+  update(dt, cam) {
+    const w = WEATHER.kinds[WEATHER.key] || WEATHER.kinds.clear, G = this.g;
+    this.t += dt;
+    if (!this.lastCam) this.lastCam = cam.position.clone();
+    if (dt > 0) { this.camV.copy(cam.position).sub(this.lastCam).divideScalar(dt); if (this.camV.length() > 600) this.camV.set(0, 0, 0); }
+    this.lastCam.copy(cam.position);
+    const hangar = G.state === 'title' && G.hangar && G.hangar.active;
+    // rain falls under the cloud deck, not above it
+    const wet = w.rain > 0 && !hangar && cam.position.y < CONFIG.world.cloudTop + 300;
+    this.rain.visible = wet;
+    if (G.audio && G.audio.setRain) G.audio.setRain(wet ? w.rain * clamp(1 - (cam.position.y - CONFIG.world.cloudBase) / 1500, 0.3, 1) : 0);
+    if (wet && dt > 0) {
+      const B = 46, H = 40, P = this.geo.attributes.position.array, S = this.seed;
+      const wind = G.world && G.world.windDir ? G.world.windDir : _s.a.set(0, 0, 0);
+      const fall = 9.5, vx = wind.x * 6 - this.camV.x, vy = -fall - this.camV.y, vz = wind.z * 6 - this.camV.z;
+      const vl = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1, len = clamp(vl * 0.011, 0.6, 3.2) / vl;
+      const x0 = cam.position.x - B / 2, y0 = cam.position.y - H / 2, z0 = cam.position.z - B / 2, n = Math.round(this.N * (0.35 + 0.65 * w.rain) * clamp(1.4 - vl / 350, 0.45, 1));
+      const wrap = (a, m) => ((a % m) + m) % m, ft = this.t;
+      for (let i = 0; i < this.N; i++) {
+        const o = i * 6;
+        if (i >= n) { P[o] = P[o + 3] = cam.position.x; P[o + 1] = P[o + 4] = -1e4; P[o + 2] = P[o + 5] = cam.position.z; continue; }
+        const x = x0 + wrap(S[i * 3] * 9000 + wind.x * 6 * ft - x0, B), y = y0 + wrap(S[i * 3 + 1] * 9000 - fall * ft - y0, H), z = z0 + wrap(S[i * 3 + 2] * 9000 + wind.z * 6 * ft - z0, B);
+        P[o] = x; P[o + 1] = y; P[o + 2] = z; P[o + 3] = x - vx * len; P[o + 4] = y - vy * len; P[o + 5] = z - vz * len;
+      }
+      this.geo.attributes.position.needsUpdate = true;
+      this.mat.opacity = (0.12 + 0.13 * w.rain) * (WEATHER.night ? 0.45 : 1);
+    }
+    // lightning: a flash in the clouds, sometimes a bolt to the ground, thunder later
+    if (w.bolts && !hangar) {
+      if ((this.boltT -= dt) <= 0) { this.strike(cam); this.boltT = 5 + Math.random() * 11; }
+      if (this.flick > 0 && (this.flick -= dt) <= 0) this.flash = Math.max(this.flash, 0.7);
+    }
+    if (this.flash > 0 || this.bolt.visible) {
+      this.flash = Math.max(0, this.flash - dt * 3.6);
+      const f = this.flash, A = ATMOS;
+      if (WEATHER.amb0) {
+        A.uAmb.value.copy(WEATHER.amb0).lerp(_wxFlash.set(0.9, 0.95, 1.1), f * 0.75);
+        A.uHorizon.value.copy(WEATHER.hor0).lerp(_wxFlash.set(0.78, 0.82, 0.95), f * 0.7);
+        A.uZenith.value.copy(WEATHER.zen0).lerp(_wxFlash.set(0.5, 0.55, 0.7), f * 0.6);
+        if (WEATHER.lights) WEATHER.lights.hemi.intensity = WEATHER.hemi0 * (1 + f * 2.5);
+        if (G.scene.fog) G.scene.fog.color.copy(A.uHorizon.value);
+      }
+      this.boltMat.opacity = Math.min(1, f * 1.6);
+      if (f <= 0) this.bolt.visible = false;
+    }
+  }
+  strike(cam) {
+    const G = this.g, a = Math.random() * Math.PI * 2, d = 2500 + Math.random() * 12000;
+    const x = cam.position.x + Math.sin(a) * d, z = cam.position.z - Math.cos(a) * d;
+    this.flash = 1; this.flick = 0.11;
+    if (Math.random() < 0.75 && G.world) {                // a bolt to the ground (the rest stay inside the cloud)
+      const P = this.boltGeo.attributes.position.array, top = CONFIG.world.cloudBase + 100, bot = Math.max(0, G.world.heightAt(x, z));
+      let px = x, pz = z, k = 0; const segs = 60;
+      for (let i = 0; i <= segs && k < 160; i++) {
+        const y = top + (bot - top) * i / segs;
+        P[k * 3] = px; P[k * 3 + 1] = y; P[k * 3 + 2] = pz; k++;
+        px += (Math.random() - 0.5) * 70; pz += (Math.random() - 0.5) * 70;
+      }
+      this.boltGeo.setDrawRange(0, k); this.boltGeo.attributes.position.needsUpdate = true;
+      this.bolt.visible = true; this.boltMat.opacity = 1;
+    }
+    if (G.audio && G.audio.thunder) G.audio.thunder(d);
+  }
+}
+const _wxFlash = new THREE.Color();
+
 /* ------------------------------------------------------- CDLOD terrain */
 class TerrainRenderer {
   constructor(data, scene, quality) {
@@ -3598,6 +4134,7 @@ class TerrainRenderer {
       uHeight: { value: hTex }, uN: { value: N }, uHalf: { value: data.half }, uCell: { value: data.cell },
       uNormalMap: { value: nTex }, uShadowMap: { value: sTex }, uCamPos: { value: new THREE.Vector3() },
       uRwy: { value: new THREE.Vector4(CONFIG.airbase.x, CONFIG.airbase.z, CONFIG.airbase.headingDeg * DEG, 0) },
+      uCanyon: { value: new THREE.Vector4(CONFIG.canyon.x, CONFIG.canyon.z, CONFIG.canyon.r, CONFIG.canyon.rim) },
     }, ATMOS);
     this.material = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
@@ -3624,7 +4161,7 @@ class TerrainRenderer {
         }`,
       fragmentShader: GLSL_ATMOS + GLSL_NOISE + `
         #include <logdepthbuf_pars_fragment>
-        uniform sampler2D uNormalMap; uniform sampler2D uShadowMap; uniform vec4 uRwy;
+        uniform sampler2D uNormalMap; uniform sampler2D uShadowMap; uniform vec4 uRwy; uniform vec4 uCanyon;
         varying vec3 vWorld; varying vec2 vUv;
         void main() {
           vec4 nf = texture2D(uNormalMap, vUv);
@@ -3658,6 +4195,17 @@ class TerrainRenderer {
           col = mix(col, snow, snowAmt);
           col = mix(sand, col, smoothstep(1.5, 8.0, h + (n3 - 0.5) * 6.0));
           col = mix(col * 0.55, col, smoothstep(-6.0, 0.0, h));
+          // Red Rock Canyon: banded sandstone walls, pale sand and scrub on the flats
+          float dk = (1.0 - smoothstep(uCanyon.z - 3600.0, uCanyon.z + 500.0, distance(p, uCanyon.xy))) * smoothstep(2.0, 12.0, h);
+          if (dk > 0.001) {
+            float band = h / 38.0 + n2 * 0.9 + n1 * 2.2;
+            vec3 rust = mix(vec3(0.56, 0.25, 0.14), vec3(0.71, 0.36, 0.2), fract(band));
+            vec3 strata = mix(rust, vec3(0.86, 0.67, 0.47), smoothstep(0.6, 0.68, fract(band * 0.37 + 0.3)) * 0.8);
+            strata *= 1.0 - smoothstep(0.44, 0.5, fract(band * 2.0)) * 0.22;
+            vec3 flatC = mix(vec3(0.79, 0.57, 0.37), vec3(0.88, 0.7, 0.5), dn);
+            flatC = mix(flatC, vec3(0.46, 0.42, 0.27), smoothstep(0.66, 0.82, n2) * 0.45);
+            col = mix(col, mix(flatC, strata, smoothstep(0.09, 0.28, slope)), dk);
+          }
           // airfield grass is mown and lighter
           vec2 rp = p - uRwy.xy; float ca = cos(uRwy.z), sn = sin(uRwy.z);
           vec2 rl = vec2(rp.x * sn - rp.y * ca, rp.x * ca + rp.y * sn);
@@ -9090,6 +9638,20 @@ class AudioEngine {
     return b;
   }
   loop(buf) { const s = this.ctx.createBufferSource(); s.buffer = buf; s.loop = true; return s; }
+  thunder(dist) {
+    if (!this.ready) return;
+    const d = Math.max(dist, 300), att = clamp(3500 / d, 0.15, 1), delay = Math.min(d / 343, 9);
+    this.burst(this.brown, { type: 'lowpass', freq: lerp(170, 650, clamp(1500 / d, 0, 1)), sweepTo: 45, gain: 0.95 * att, attack: 0.09, decay: 3.8, delay, q: 0.6 });
+    if (d < 4500) this.burst(this.white, { type: 'lowpass', freq: 2600, sweepTo: 280, gain: 0.45 * att, attack: 0.004, decay: 0.5, delay });
+  }
+  setRain(v) {                                    // rain on the canopy: a soft hiss
+    if (!this.ready) return;
+    if (!this.rainG) {
+      const c = this.ctx; this.rainN = this.loop(this.white); this.rainF = c.createBiquadFilter(); this.rainF.type = 'highpass'; this.rainF.frequency.value = 1700;
+      this.rainG = c.createGain(); this.rainG.gain.value = 0; this.rainN.connect(this.rainF); this.rainF.connect(this.rainG); this.rainG.connect(this.bus); this.rainN.start();
+    }
+    if (Math.abs((this.rainV || 0) - v) > 0.02) { this.rainV = v; this.rainG.gain.setTargetAtTime(v * 0.085, this.ctx.currentTime, 0.4); }
+  }
   makeGunBuffer() {
     const c = this.ctx, rate = CONFIG.weapons.gun.rateRpm / 60, sr = c.sampleRate;
     const n = Math.floor(sr / rate * 10), b = c.createBuffer(1, n, sr), d = b.getChannelData(0);
@@ -9832,7 +10394,7 @@ const PHYS_DT = 1 / CONFIG.physicsHz;
 const DEFAULT_SETTINGS = {
   assistLimiter: true, assistSas: true, assistTrim: true, gEffects: true,
   mouseFlight: false, mouseSens: 1, kbSens: 1, invertPitch: false, shake: true,
-  difficulty: 'normal', wingman: true, start: 'air', mode: 'waves', jet: 'F21', support: true, tips: true, lives: 3, missileCam: true, resupply: true, killCam: true, rumble: true, showFps: false, timeOfDay: 'afternoon', units: 'imperial',
+  difficulty: 'normal', wingman: true, start: 'air', mode: 'waves', jet: 'F21', support: true, tips: true, lives: 3, missileCam: true, resupply: true, killCam: true, rumble: true, showFps: false, timeOfDay: 'afternoon', weather: 'clear', units: 'imperial',
   quality: 'high', fov: 65, hudBrightness: 1, showMfd: true,
   volume: 0.8, muted: false, lockTone: true,
   pad: null, padId: '', view: 'chase',
@@ -9861,9 +10423,10 @@ const SETTINGS_SCHEMA = [
     { key: 'wingman', type: 'toggle', label: 'Wingman (Raven 2)' },
     { key: 'lives', type: 'select', label: 'Lives per sortie', options: [[1, 'One (hardcore)'], [3, 'Three'], [5, 'Five']], num: true, hint: 'After you are shot down you respawn above the field with a few seconds of protection.' },
     { key: 'resupply', type: 'toggle', label: 'Resupply after each wave', hint: 'Missiles, flares and some ammunition are topped up in the air when a wave is cleared. Land at the field for a full rearm and repair.' },
-    { key: 'start', type: 'select', label: 'Start', options: [['air', 'Airborne'], ['runway', 'Raven Field runway 09'], ['kestrel', 'Kestrel Bay runway 36'], ['carrier', 'Carrier catapult'], ['fob', 'FOB Eyrie helipad'], ['city', 'Over Port Halden']] },
+    { key: 'start', type: 'select', label: 'Start', options: [['air', 'Airborne'], ['runway', 'Raven Field runway 09'], ['kestrel', 'Kestrel Bay runway 36'], ['carrier', 'Carrier catapult'], ['fob', 'FOB Eyrie helipad'], ['city', 'Over Port Halden'], ['canyon', 'Red Rock Canyon (low level)']] },
     { key: 'support', type: 'toggle', label: 'Tanker and radar plane on station', hint: 'A friendly tanker (TEXACO) and an airborne radar picket (WATCHTOWER) orbit over the field. Fly into the box under the tanker\'s tail and match speed to refuel.' },
-    { key: 'timeOfDay', type: 'select', label: 'Time of day', options: [['morning', 'Morning'], ['noon', 'Noon'], ['afternoon', 'Afternoon'], ['dusk', 'Dusk'], ['night', 'Night']] },
+    { key: 'timeOfDay', type: 'select', label: 'Time of day', options: [['dawn', 'Dawn'], ['morning', 'Morning'], ['noon', 'Noon'], ['afternoon', 'Afternoon'], ['sunset', 'Sunset'], ['dusk', 'Dusk'], ['night', 'Night']] },
+    { key: 'weather', type: 'select', label: 'Weather', options: WEATHER_OPTIONS, hint: 'Overcast, fog, rain and thunderstorms: lower cloud, less to see, rain on the canopy and a bumpier ride. Lightning in storms.' },
     { key: 'units', type: 'select', label: 'Units', options: [['imperial', 'Knots and feet'], ['metric', 'km/h and metres']] },
   ] },
   { title: 'Display and audio', items: [
@@ -9944,6 +10507,7 @@ class Game {
     this.mcam = new THREE.PerspectiveCamera(60, 1.6, 0.5, 320000);
     this.scene.add(this.lights.sun, this.lights.sun.target, this.lights.hemi);
     initMaterials();
+    WEATHER.key = WEATHER.kinds[this.settings.weather] ? this.settings.weather : 'clear';
     applyTimePreset(this.settings.timeOfDay, this.scene, this.lights);
     this.hud = new Hud(document.getElementById('hud'), document.getElementById('mfd'), document.getElementById('fx'));
     this.resize();
@@ -9964,6 +10528,7 @@ class Game {
     this.terrainR = new TerrainRenderer(this.terrain, this.scene);
     this.water = makeWater(this.terrainR); this.scene.add(this.water);
     this.cloudR = new CloudRenderer(this.clouds, this.scene);
+    this.wx = new WeatherFX(this); this.wx.cloudKey = 'clear'; this.wx.clouds();
     this.airfield = makeAirfield(this.scene, this.world);
     this.airfield2 = makeAirfield(this.scene, this.world, CONFIG.bases[1]);
     this.fob = makeFOB(this.scene, CONFIG.bases[2]);
@@ -10021,7 +10586,7 @@ class Game {
       };`;
   }
   generateTerrain(onProgress) {
-    const cfg = { N: CONFIG.world.res + 1, size: CONFIG.world.size, seed: CONFIG.world.seed, airbase: CONFIG.airbase, extraBases: CONFIG.bases.slice(1), city: CONFIG.city, sunDir: presetSunDir(this.settings.timeOfDay).toArray() };
+    const cfg = { N: CONFIG.world.res + 1, size: CONFIG.world.size, seed: CONFIG.world.seed, airbase: CONFIG.airbase, extraBases: CONFIG.bases.slice(1), city: CONFIG.city, canyon: CONFIG.canyon, sunDir: presetSunDir(this.settings.timeOfDay).toArray() };
     return new Promise((resolve, reject) => {
       let worker = null;
       try { worker = new Worker(URL.createObjectURL(new Blob([this.workerSource()], { type: 'text/javascript' }))); } catch (e) { worker = null; }
@@ -10111,6 +10676,10 @@ class Game {
     this.$('hg-pprev').onclick = () => { if (this.hangar) this.hangar.repaint(-1); };
     this.$('hg-pnext').onclick = () => { if (this.hangar) this.hangar.repaint(1); };
     this.$('q-start').addEventListener('change', (e) => { this.settings.start = e.target.value; this.saveSettings(); this.buildSettings(); });
+    this.$('q-tod').innerHTML = [['dawn', 'Dawn'], ['morning', 'Morning'], ['noon', 'Noon'], ['afternoon', 'Afternoon'], ['sunset', 'Sunset'], ['dusk', 'Dusk'], ['night', 'Night']].map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
+    this.$('q-wx').innerHTML = WEATHER_OPTIONS.map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
+    this.$('q-tod').addEventListener('change', (e) => { this.settings.timeOfDay = e.target.value; this.saveSettings(); this.applySettings('timeOfDay'); this.buildSettings(); });
+    this.$('q-wx').addEventListener('change', (e) => { this.settings.weather = e.target.value; this.saveSettings(); this.applySettings('weather'); this.buildSettings(); });
     for (const r of document.querySelectorAll('input[name=q-diff],input[name=q-wing],input[name=q-mode]')) {
       r.addEventListener('change', () => {
         if (r.name === 'q-start') this.settings.start = r.value;
@@ -10188,7 +10757,9 @@ class Game {
     this.$('debrief-title').onclick = () => this.startTitle();
     window.addEventListener('keydown', (e) => {
       const scr = this.currentScreen();
-      if (e.code === 'Escape' && (scr === 'settings' || scr === 'controls' || scr === 'online')) { e.preventDefault(); this.input.cancelBind(); this.closeSheet(); }
+      if ((e.code === 'Enter' || e.code === 'NumpadEnter') && scr === 'campaign' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); this.campaignFly(this.campaignSel); }
+      else if (e.code === 'Escape' && (scr === 'settings' || scr === 'controls' || scr === 'online' || scr === 'campaign')) { e.preventDefault(); this.input.cancelBind(); this.closeSheet(); }
+      else if (e.code === 'KeyN' && scr === 'debrief' && !this.$('debrief-next').hidden) { e.preventDefault(); this.$('debrief-next').click(); }
       else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && (scr === 'title' || scr === 'debrief') && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); if (scr === 'title') this.launch(); else this.startMission(); }
       else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && scr === 'title' && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) { e.preventDefault(); this.cycleJet(e.code === 'ArrowLeft' ? -1 : 1); }
       else if ((e.code === 'KeyP' || e.code === 'Escape') && scr === 'pause' && !e.repeat) { e.preventDefault(); this.resume(); }
@@ -10203,6 +10774,7 @@ class Game {
     set(S.wingman ? 'q-wing-on' : 'q-wing-off');
     set('q-mode-' + (S.mode || 'waves'));
     this.$('q-jet').value = CONFIG.aircraft[S.jet] ? S.jet : 'F21';
+    if (this.$('q-tod')) { this.$('q-tod').value = TIME_PRESETS[S.timeOfDay] ? S.timeOfDay : 'afternoon'; this.$('q-wx').value = WEATHER.kinds[S.weather] ? S.weather : 'clear'; }
   }
   buildSettings() {
     const S = this.settings, root = this.$('settings-body');
@@ -10235,7 +10807,13 @@ class Game {
     if (key === 'all' || key === 'fov') { this.camera.fov = S.fov; this.camera.updateProjectionMatrix(); }
     if (key === 'all' || key === 'volume' || key === 'muted') this.audio.setVolume(S.volume, S.muted);
     if (key === 'all' || key === 'quality') this.applyQuality();
-    if (key === 'all' || key === 'timeOfDay') { applyTimePreset(S.timeOfDay, this.scene, this.lights); this.rebakeShadows(); }
+    if (key === 'all' || key === 'timeOfDay' || key === 'weather') {
+      WEATHER.key = WEATHER.kinds[S.weather] ? S.weather : 'clear';
+      applyTimePreset(S.timeOfDay, this.scene, this.lights);
+      if (key !== 'weather') this.rebakeShadows();
+      if (this.wx) this.wx.clouds();
+      if (key !== 'all') this.syncQuick();
+    }
     if (key === 'difficulty' || key === 'start' || key === 'wingman') this.syncQuick();
     if (key === 'mouseFlight' && !S.mouseFlight) this.input.releaseLock();
     if (key === 'tips' && S.tips) { this.tipsSeen = {}; this.saveJSON(STORE + '.tips', {}); }
@@ -10389,7 +10967,7 @@ class Game {
     this.mode = this.tutorialPending ? 'tutorial' : online ? 'online' : (S.mode || 'waves');
     if (!this.tutorialPending) this.forceJet = null;
     this.tutorialPending = false;
-    this.livesLeft = this.mode === 'free' || this.mode === 'race' || this.mode === 'tutorial' || this.mode === 'online' ? 99 : (+S.lives || 1);
+    this.livesLeft = this.mode === 'free' || this.mode === 'race' || this.mode === 'tutorial' || this.mode === 'online' ? 99 : this.mode === 'campaign' ? 3 : (+S.lives || 1);
     this.combo = { n: 0, t: -99 };
     this.feed = []; this.hitMark = 0; this.killMark = 0;
     const jet = this.forceJet || S.jet || 'F21';
@@ -10413,7 +10991,7 @@ class Game {
     if (this.mode !== 'online') this.spawnSupport();
     this.wave = 0; this.waveState = 'pending';
     this.waveTimer = startOnGround ? 25 : 9;
-    if (this.mode === 'free' || this.mode === 'race' || this.mode === 'tutorial' || this.mode === 'online') { this.waveState = 'free'; this.waveTimer = 1e9; }
+    if (this.mode === 'free' || this.mode === 'race' || this.mode === 'tutorial' || this.mode === 'online' || this.mode === 'campaign') { this.waveState = 'free'; this.waveTimer = 1e9; }
     if (this.mode === 'race') { this.buildRace(p); if (this.wingman) { this.world.aircraft.splice(this.world.aircraft.indexOf(this.wingman), 1); this.wingman = null; } }
     this.rearmT = 0; this.landedBonusGiven = false; this.wasAirborne = !startOnGround;
     this.stats = { score: 0, kills: 0, gunKills: 0, missileKills: 0, wingKills: 0, wavesCleared: 0, start: W.time, landings: 0, maxG: 1, damageTaken: 0 };
@@ -10428,6 +11006,8 @@ class Game {
     else if (this.mode === 'intercept') this.msg(`RAVEN 1, BOMBERS INBOUND TO ${this.raidTarget().near} · INTERCEPT`, { life: 6 });
     else if (this.mode === 'duel') this.msg('RAVEN 1, ONE BANDIT INBOUND · FIGHTS ON', { life: 5 });
     else if (this.mode === 'online' && this.net) this.net.startMessages();
+    else if (this.mode === 'campaign') { /* the mission says what to do */ }
+    else if (this.mode === 'race' && this.race.canyon) this.msg(`${CONFIG.canyon.name.toUpperCase()} RUN · ${this.race.gates.length} GATES DOWN THE CANYON · STAY LOW · K RESTARTS`, { life: 7 });
     else if (this.mode === 'race') this.msg(this.race.city ? `${CONFIG.city.name.toUpperCase()} CIRCUIT · ${this.race.gates.length} GATES · UNDER THE BRIDGE, ROUND THE SPIRE · K RESTARTS` : `RACE · ${this.race.gates.length} GATES · FLY THROUGH THE ORANGE RING · K RESTARTS`, { life: 7 });
     else if (this.mode === 'free') this.msg(this.touchUI && this.touchUI.active ? 'TRAINING · TAP DRONE FOR A TARGET' : 'TRAINING · PRESS J FOR A TARGET DRONE · K RESTARTS', { life: 7 });
     else this.msg('RAVEN 1, BANDITS INBOUND · CLEARED TO ENGAGE', { life: 5 });
@@ -10437,6 +11017,7 @@ class Game {
     if (S.mouseFlight) this.input.requestLock();
     this.updateLockHint();
     this.afterStart();
+    if (this.mode === 'campaign') this.campaignBegin();
   }
   tip(key, text) {
     if (!this.settings.tips || this.tipsSeen[key]) return false;
@@ -10514,6 +11095,15 @@ class Game {
       if (p.isHeli) { p.spawn(w.x, CITY.E + 220, w.z, hdg, 45); inp.throttle = p.ctl.throttle; }
       else { p.spawn(w.x, CITY.E + 600, w.z, hdg, Math.min(p.T.spawnSpeed || 210, 210)); inp.throttle = 0.8; p.ctl.throttle = 0.8; }
       this.startMsg = [[`RAVEN 1, ${CONFIG.city.name.toUpperCase()} APPROACH · THE TOWERS ARE SOLID`, { life: 6 }]];
+      return false;
+    }
+    if (start === 'canyon') {
+      // out over the sea at the canyon's mouth, pointed in
+      const P = CONFIG.canyon.path, a = P[0], b = P[1], hdg = wrap360(Math.atan2(b[0] - a[0], -(b[1] - a[1])) * RAD);
+      const x = a[0] - (b[0] - a[0]) * 0.35, z = a[1] - (b[1] - a[1]) * 0.35;
+      if (p.isHeli) { p.spawn(x, 110, z, hdg, 45); inp.throttle = p.ctl.throttle; }
+      else { p.spawn(x, 240, z, hdg, Math.min(p.T.spawnSpeed || 210, 210)); inp.throttle = 0.85; p.ctl.throttle = 0.85; }
+      this.startMsg = [[`RAVEN 1, ${CONFIG.canyon.name.toUpperCase()} · STAY LOW, STAY FAST`, { life: 6 }], ['FOLLOW THE CANYON EAST INTO THE MESAS · THE WALLS ARE 500 M HIGH', { life: 7, size: 13 }]];
       return false;
     }
     if (p.isHeli) { const hx = ab.x + 600, hz = ab.z - 1500; p.spawn(hx, W.heightAt(hx, hz) + 260, hz, 0, 45); inp.throttle = p.ctl.throttle; return false; }
@@ -10611,7 +11201,7 @@ class Game {
     if (this.state !== 'play') return;
     if (this.mode === 'online' && this.player) { const c = this.player.ctl; c.pitch = c.roll = c.yaw = 0; }
     this.state = 'paused'; this.input.releaseLock();
-    this.$('pause-sub').textContent = (this.race ? `Race · gate ${Math.min(this.race.idx + 1, this.race.gates.length)} of ${this.race.gates.length} · ${fmtTime(this.race.t)}` : (this.mode === 'free' ? 'Free flight' : (this.mode === 'intercept' ? 'Raid ' : this.mode === 'duel' ? 'Duel ' : 'Wave ') + this.wave + ' · ' + this.stats.score + ' pts')) + ' · ' + (this.player ? this.player.T.name : '');
+    this.$('pause-sub').textContent = this.mode === 'campaign' && this.campaign ? `Campaign · mission ${this.campaign.i + 1} · ${this.campaign.def.title} · ${this.player ? this.player.T.name : ''}` : (this.race ? `Race · gate ${Math.min(this.race.idx + 1, this.race.gates.length)} of ${this.race.gates.length} · ${fmtTime(this.race.t)}` : (this.mode === 'free' ? 'Free flight' : (this.mode === 'intercept' ? 'Raid ' : this.mode === 'duel' ? 'Duel ' : 'Wave ') + this.wave + ' · ' + this.stats.score + ' pts')) + ' · ' + (this.player ? this.player.T.name : '');
     this.$('pause-board').hidden = this.mode !== 'online';
     this.showScreen('pause');
     if (this.audio.ctx && this.mode !== 'online') this.audio.ctx.suspend();
@@ -10735,10 +11325,10 @@ class Game {
     const R = clamp(T.span * 2.0, 26, 100) * (cls === 'fast' ? 1.3 : 1.1);
     const rng = makeRng(cls === 'heli' ? 41 : cls === 'slow' ? 42 : 43);
     let x = ab.x + 2200, z = ab.z - 1500, hdg = 0.6;
-    const city = this.settings.start === 'city' && CITY.ready;
+    const city = this.settings.start === 'city' && CITY.ready, canyon = this.settings.start === 'canyon';
     this.startMsg = null;   // the course places you itself
-    const gates = city ? this.cityRaceGates(cls, R) : [];
-    for (let i = 0; i < (city ? 0 : 14); i++) {
+    const gates = city ? this.cityRaceGates(cls, R) : canyon ? this.canyonRaceGates(cls, R) : [];
+    for (let i = 0; i < (city || canyon ? 0 : 14); i++) {
       let best = null;
       for (let k = -4; k <= 4; k++) {
         const h = hdg + k * 0.24 + (rng() - 0.5) * 0.1;
@@ -10758,7 +11348,7 @@ class Game {
     for (let i = 0; i < gates.length - 1; i++) gates[i].dir.lerp(gates[i + 1].pos.clone().sub(gates[i].pos).normalize(), 0.5).normalize();
     // meshes
     const grp = new THREE.Group();
-    if (city && gates.length > 1) gates[0].dir.copy(gates[1].pos).sub(gates[0].pos).normalize();
+    if ((city || canyon) && gates.length > 1) gates[0].dir.copy(gates[1].pos).sub(gates[0].pos).normalize();
     gates.forEach((g, i) => {
       const last = i === gates.length - 1;
       const m = new THREE.Mesh(new THREE.TorusGeometry(g.R, g.R * 0.07, 10, 48), new THREE.MeshBasicMaterial({ color: last ? 0x6cff7a : 0xffffff, transparent: true, opacity: 0.55 }));
@@ -10768,9 +11358,9 @@ class Game {
       const gh = Math.max(W.heightAt(g.pos.x, g.pos.z), 0); post.scale.y = Math.max(g.pos.y - g.R - gh, 1); post.position.set(g.pos.x, gh + post.scale.y / 2, g.pos.z); grp.add(post); g.post = post;
     });
     this.scene.add(grp);
-    const rkey = p.typeKey + (city ? '@city' : '');
+    const rkey = p.typeKey + (city ? '@city' : canyon ? '@canyon' : '');
     const best = (this.records.race || {})[rkey];
-    this.race = { gates, idx: 0, t0: null, t: 0, grp, splits: [], best: best || null, done: false, cls, key: rkey, city };
+    this.race = { gates, idx: 0, t0: null, t: 0, grp, splits: [], best: best || null, done: false, cls, key: rkey, city, canyon };
     // start a little way short of the first gate, pointed at it
     const g0 = gates[0], back = g0.dir.clone().multiplyScalar(-Math.min(leg * 0.9, 1600));
     const sp = p.isHeli ? 50 : Math.min(T.spawnSpeed || 230, 230);
@@ -10801,6 +11391,28 @@ class Game {
     gate(-1000, -100, 60 * lo);
     if (Pr) gate(Pr.a + Pr.di * (Pr.len + 60), Pr.b + Pr.dj * (Pr.len + 60) + 50, 35 * lo, 0, false);
     gate(S.a, S.b, 470 * lo, Math.max(R, 40), true);
+    for (let i = 1; i < out.length; i++) out[i].dir.copy(out[i].pos).sub(out[i - 1].pos).normalize();
+    return out;
+  }
+  // Red Rock Canyon run: gates down the canyon floor, east from the sea. Each sits over the lowest ground across the canyon
+  canyonRaceGates(cls, R) {
+    const W = this.world, P = CONFIG.canyon.path, out = [], segs = [];
+    let total = 0;
+    for (let i = 0; i < P.length - 1; i++) { const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); segs.push(L); total += L; }
+    const n = cls === 'heli' ? 18 : 15, step = total / (n + 0.6), lift = cls === 'heli' ? 28 : cls === 'slow' ? 45 : 60;
+    let prevO = 0;
+    for (let k = 1; k <= n; k++) {
+      let d = step * k, i = 0;
+      while (i < segs.length - 1 && d > segs[i]) { d -= segs[i]; i++; }
+      const t = Math.min(1, d / segs[i]), dx = (P[i + 1][0] - P[i][0]) / segs[i], dz = (P[i + 1][1] - P[i][1]) / segs[i];
+      const x = P[i][0] + (P[i + 1][0] - P[i][0]) * t, z = P[i][1] + (P[i + 1][1] - P[i][1]) * t;
+      let bestO = 0, bestH = 1e9;
+      for (let o = -720; o <= 720; o += 30) { const hh = W.heightAt(x - dz * o, z + dx * o) + Math.abs(o - prevO) * 0.04; if (hh < bestH) { bestH = hh; bestO = o; } }
+      prevO = bestO;
+      const gx = x - dz * bestO, gz = z + dx * bestO;
+      let floor = -1e9; for (let o = -R; o <= R; o += R / 3) floor = Math.max(floor, W.heightAt(gx - dz * o, gz + dx * o));
+      out.push({ pos: new THREE.Vector3(gx, Math.max(floor, 0) + R + lift, gz), dir: new THREE.Vector3(dx, 0, dz), R });
+    }
     for (let i = 1; i < out.length; i++) out[i].dir.copy(out[i].pos).sub(out[i - 1].pos).normalize();
     return out;
   }
@@ -10886,6 +11498,7 @@ class Game {
   }
   // what the bombers are after: Raven Field, or Port Halden when you start over the city
   raidTarget() {
+    if (this.campaignTarget) return this.campaignTarget;
     if (this.settings.start === 'city' && CITY.ready) return { x: CONFIG.city.x, z: CONFIG.city.z, elevation: CITY.E, city: true, label: CONFIG.city.name.toUpperCase(), tag: 'CITY', near: 'THE CITY' };
     const ab = CONFIG.airbase; return { x: ab.x, z: ab.z, elevation: ab.elevation, city: false, label: 'THE FIELD', tag: 'FIELD', near: 'THE FIELD' };
   }
@@ -11368,7 +11981,7 @@ class Game {
       }
       if (this.net) this.net.frame(dt);
       this.handleEvents();
-      if (this.state === 'play') { this.updateExtras(dt); this.updateRadio(dt); if ((this.tipT = (this.tipT || 0) + dt) > 0.5) { this.tipT = 0; this.checkTips(); } this.updateRace(dt); this.updateRefuel(dt); this.updateWaves(dt); this.updatePilot(dt); if (this.player) this.stats.maxG = Math.max(this.stats.maxG, this.player.maxGSeen); }
+      if (this.state === 'play') { this.updateExtras(dt); this.updateRadio(dt); if ((this.tipT = (this.tipT || 0) + dt) > 0.5) { this.tipT = 0; this.checkTips(); } this.updateRace(dt); this.updateRefuel(dt); this.updateWaves(dt); if (this.campaign && this.mode === 'campaign') this.updateCampaign(dt); this.updatePilot(dt); if (this.player) this.stats.maxG = Math.max(this.stats.maxG, this.player.maxGSeen); }
       if (this.state === 'dead') {
         this.deadTimer -= dt;
         if (this.player && !this.player.crashed) this.rig.deathPos.lerp(this.player.pos, expDecay(3, dt));
@@ -11425,6 +12038,7 @@ class Game {
     }
     this.terrainR.update(cam);
     this.cloudR.update(cam);
+    if (this.wx) this.wx.update(simRunning || hangarOn ? dt : 0, cam);
     this.fx.update(simRunning ? dt * (this.slowT > 0 && this.state === 'play' ? 0.3 : 1) : 0, W, cam);
     if (this.wrecks) this.wrecks.update(simRunning ? dt * (this.slowT > 0 && this.state === 'play' ? 0.3 : 1) : 0);
     if (this.ejects) this.ejects.update(simRunning ? dt * (this.slowT > 0 && this.state === 'play' ? 0.3 : 1) : 0);
@@ -11511,6 +12125,7 @@ class Game {
     const baseTxt = this.mode === 'intercept' ? ` · ${this.raidTarget().tag} <b>${'■'.repeat(Math.max(0, this.baseHP))}${'□'.repeat(Math.max(0, 3 - this.baseHP))}</b>${this.raidNearest < 1e8 ? ` · BOMBER <b>${(this.raidNearest / 1000).toFixed(1)} KM</b>` : ''}` : '';
     const touch = this.touchUI && this.touchUI.active;
     if (this.mode === 'online' && this.net) { this.$('corner').innerHTML = this.net.cornerHtml(); return; }
+    if (this.mode === 'campaign' && this.campaign) { this.$('corner').innerHTML = this.campaignCorner(); return; }
     if (this.mode === 'tutorial') { this.$('corner').innerHTML = `FLIGHT SCHOOL<br>${p.T.name.toUpperCase()}<br>${touch ? 'SKIP MOVES ON A LESSON' : 'J SKIPS A LESSON · K RESTARTS'}`; return; }
     if (this.mode === 'race' && this.race) { const R = this.race; this.$('corner').innerHTML = `RACE · GATE <b>${Math.min(R.idx + 1, R.gates.length)}/${R.gates.length}</b><br>TIME <b>${fmtTime(R.t)}</b> · BEST <b>${fmtTime(R.best)}</b><br>${p.T.name.toUpperCase()}`; return; }
     const head = this.mode === 'free' ? `TRAINING · DRONES <b>${enemies}</b> · ${touch ? 'DRONE' : 'J'} LAUNCHES ONE` : `${this.mode === 'duel' ? 'DUEL' : this.mode === 'intercept' ? 'RAID' : 'WAVE'} <b>${this.wave}</b> · BANDITS <b>${enemies}</b>${baseTxt}${next}`;
@@ -13928,8 +14543,256 @@ Object.assign(Game.prototype, {
 });
 
 /* ============================================================================
-   ONLINE MULTIPLAYER (client side). Talks to the Corner Speed server
-   (server/server.js) over a WebSocket.
+   ONLINE WITHOUT A SERVER. Pilots meet in a room named by a 4-letter code (Rooms,
+   loaded above: a free relay plus direct browser-to-browser links). Whoever made the
+   room runs the match server inside their own game (RoomServer); if they leave, the
+   pilot who has been there longest takes over. RoomLink looks like a WebSocket to
+   NetClient, so the multiplayer code is the same with or without a real server.
+   - jet states go straight to every other pilot, stamped on the host's clock
+   - everything else (join, hits, missiles, deaths, chat) goes through the host
+   ========================================================================== */
+const ROOM_QUICK = 'QCKP';                // the public room Quick play joins
+const ROOM_LIMIT = { ffa: 15, teams: 30 }, ROOM_ROUND = 600, ROOM_BREAK = 12;
+class RoomServer {
+  constructor(link, seed) {
+    this.link = link; this.code = link.opts.code; this.isPublic = link.opts.how === 'quick';
+    this.players = new Map(); this.byRid = new Map(); this.nextId = 1;
+    this.mode = link.opts.mode === 'teams' ? 'teams' : 'ffa'; this.modeSet = link.opts.how === 'create';
+    this.round = 1; this.teams = { A: 0, B: 0 }; this.roundEnd = performance.now() + ROOM_ROUND * 1000; this.breakT = 0;
+    if (seed) this.seed(seed);
+    this.timer = setInterval(() => this.tick(), 1000);
+  }
+  // taking over from a host who left: the scores and pilot numbers carry on
+  seed(s) {
+    const B = s.board || {};
+    this.mode = s.mode === 'teams' ? 'teams' : 'ffa'; this.modeSet = true;
+    this.round = B.round || 1; this.teams = Object.assign({ A: 0, B: 0 }, B.teams || {});
+    this.roundEnd = performance.now() + Math.max(30, B.left || ROOM_ROUND) * 1000;
+    for (const p of B.players || []) {
+      if (!p.rid || !s.alive.has(p.rid)) continue;
+      const q = s.peers.get(p.id) || {};
+      this.players.set(p.id, { id: p.id, rid: p.rid, name: p.name, team: p.team || '', jet: q.jet || 'F21', livery: q.livery || '', alive: !q.dead, kills: p.kills | 0, deaths: p.deaths | 0, score: p.score | 0, joined: true });
+      this.byRid.set(p.rid, p.id); this.nextId = Math.max(this.nextId, p.id + 1);
+    }
+    this.gone = (B.players || []).filter(p => p.rid && !s.alive.has(p.rid)).map(p => p.id);
+  }
+  stop() { clearInterval(this.timer); }
+  limit() { return ROOM_LIMIT[this.mode]; }
+  left() { return Math.max(0, Math.round((this.roundEnd - performance.now()) / 1000)); }
+  joined() { return [...this.players.values()].filter(p => p.joined); }
+  info(p) { return { id: p.id, name: p.name, team: p.team, jet: p.jet, livery: p.livery, alive: p.alive }; }
+  board() {
+    return { players: this.joined().map(p => ({ id: p.id, rid: p.rid, name: p.name, team: p.team, kills: p.kills, deaths: p.deaths, score: p.score })),
+      teams: Object.assign({}, this.teams), left: this.left(), limit: this.limit(), round: this.round };
+  }
+  to(p, m) { this.link.toClient(p.rid, m); }
+  all(m, except) { for (const p of this.joined()) if (p !== except) this.to(p, m); }
+  sendBoard() { this.all(Object.assign({ t: 'board' }, this.board())); }
+  receive(rid, m) {
+    if (!m || typeof m !== 'object') return;
+    let p = this.players.get(this.byRid.get(rid));
+    if (m.t === 'hello') {
+      if (!p) {
+        p = { id: this.nextId++, rid, name: '', team: '', jet: 'F21', livery: '', alive: false, kills: 0, deaths: 0, score: 0, joined: false };
+        this.players.set(p.id, p); this.byRid.set(rid, p.id);
+      }
+      p.name = String(m.name || 'PILOT').replace(/[^\w .-]/g, '').slice(0, 16).toUpperCase() || 'PILOT';
+      return this.to(p, { t: 'welcome', id: p.id, s: performance.now() });
+    }
+    if (!p) return;
+    switch (m.t) {
+      case 'ping': this.to(p, { t: 'pong', c: m.c, s: performance.now() }); break;
+      case 'join': {
+        if (!this.modeSet && !this.joined().length) { this.mode = m.mode === 'teams' ? 'teams' : 'ffa'; this.modeSet = true; }
+        if (this.mode === 'teams' && !p.team) { const n = (t) => this.joined().filter(q => q.team === t).length; p.team = n('A') <= n('B') ? 'A' : 'B'; }
+        if (CONFIG.aircraft[m.jet]) p.jet = m.jet;
+        p.livery = typeof m.livery === 'string' ? m.livery.slice(0, 24) : '';
+        const fresh = !p.joined; p.joined = true;
+        // (the standings follow in their own message: one message must stay small)
+        this.to(p, { t: 'joined', you: p.id, code: this.code, mode: this.mode, team: p.team, isPublic: this.isPublic, board: null, players: this.joined().filter(q => q !== p).map(q => this.info(q)) });
+        if (fresh) { this.all({ t: 'pj', p: this.info(p) }, p); this.all({ t: 'chat', text: `${p.name} joined` }, p); }
+        this.sendBoard();
+        break;
+      }
+      case 'spawn':
+        if (CONFIG.aircraft[m.jet]) p.jet = m.jet;
+        if (typeof m.livery === 'string') p.livery = m.livery.slice(0, 24);
+        p.alive = true;
+        this.all({ t: 'spawn', id: p.id, jet: p.jet, livery: p.livery, team: p.team }, p);
+        break;
+      case 'hit': { const q = this.players.get(m.to); if (q && q !== p) this.to(q, { t: 'hit', from: p.id, a: +m.a || 0, part: m.part, p: m.p }); break; }
+      case 'msl': this.all({ t: 'msl', from: p.id, id: m.id, tg: m.tg, p: m.p, v: m.v }, p); break;
+      case 'mx': this.all({ t: 'mx', from: p.id, id: m.id, p: m.p }, p); break;
+      case 'die': {
+        if (!p.alive) break;
+        p.alive = false; p.deaths++;
+        const k = this.players.get(m.by);
+        if (k && k !== p && !(this.mode === 'teams' && k.team === p.team)) {
+          k.kills++; k.score += 100;
+          if (this.mode === 'teams' && k.team) this.teams[k.team]++;
+        } else p.score = Math.max(0, p.score - 25);   // crashed or team kill
+        this.all({ t: 'kill', v: p.id, by: k && k !== p ? k.id : 0, how: m.how || '', reason: String(m.reason || '').slice(0, 60) });
+        this.sendBoard();
+        this.checkEnd();
+        break;
+      }
+      case 'chat': { const t = String(m.text || '').slice(0, 120); if (t) this.all({ t: 'chat', from: p.id, text: t }); break; }
+      case 'leave': this.drop(p); break;
+    }
+  }
+  drop(p) {
+    if (!this.players.has(p.id)) return;
+    this.players.delete(p.id); this.byRid.delete(p.rid);
+    if (p.joined) { this.all({ t: 'pl', id: p.id }); this.all({ t: 'chat', text: `${p.name} left` }); this.sendBoard(); }
+  }
+  members(list) {                                        // whoever left the room leaves the match
+    const here = new Set(list.map(m => m.id));
+    for (const p of [...this.players.values()]) if (!here.has(p.rid)) this.drop(p);
+    if (this.gone) { for (const id of this.gone) this.all({ t: 'pl', id }); this.gone = null; this.sendBoard(); }
+  }
+  checkEnd() {
+    if (this.breakT) return;
+    const J = this.joined();
+    let winner = null;
+    if (this.mode === 'teams') { if (this.teams.A >= this.limit()) winner = 'A'; else if (this.teams.B >= this.limit()) winner = 'B'; }
+    else { const top = J.find(p => p.kills >= this.limit()); if (top) winner = top.id; }
+    if (winner == null && this.left() <= 0) {
+      if (this.mode === 'teams') winner = this.teams.A === this.teams.B ? 'draw' : this.teams.A > this.teams.B ? 'A' : 'B';
+      else { const best = J.slice().sort((a, b) => b.score - a.score || b.kills - a.kills)[0]; winner = best ? best.id : 'draw'; }
+    }
+    if (winner == null) return;
+    this.breakT = performance.now() + ROOM_BREAK * 1000;
+    this.all({ t: 'end', winner, board: this.board(), next: ROOM_BREAK });
+  }
+  tick() {
+    if (this.breakT) {
+      if (performance.now() < this.breakT) return;
+      this.breakT = 0; this.round++; this.teams = { A: 0, B: 0 };
+      for (const p of this.players.values()) { p.kills = 0; p.deaths = 0; p.score = 0; }
+      this.roundEnd = performance.now() + ROOM_ROUND * 1000;
+      this.all({ t: 'round', round: this.round, board: this.board() });
+      return;
+    }
+    this.checkEnd();
+    this.sendBoard();
+  }
+}
+
+class RoomLink {
+  constructor(opts, net) {
+    this.opts = opts; this.net = net; this.readyState = 0;
+    this.onopen = this.onmessage = this.onerror = this.onclose = null;
+    this.server = null; this.hostRid = ''; this.myNum = 0; this.members = [];
+    this.made = opts.how === 'create'; this.othersSeen = false; this.liveAt = 0; this.over = false;
+    const R = window.__roomsOverride || window.Rooms;
+    if (!R) { setTimeout(() => this.fail('Online play could not start in this browser.'), 0); return; }
+    this.room = R.join(opts.code, { me: { n: String(opts.name || '').slice(0, 12), c: 0, v: 0 }, host: this.made,
+      on: { status: (s) => this.onStatus(s), members: (l) => this.onMembers(l), state: (id, o) => this.onState(id, o), event: (id, n, d) => this.onEvent(id, n, d) } });
+  }
+  fail(text) {
+    if (this.over) return;
+    this.failText = text;
+    if (this.onerror) this.onerror({ message: text });
+    this.close(true);
+  }
+  onStatus(s) {
+    if (this.over) return;
+    if (s === 'full') return this.fail('That match is full (8 pilots).');
+    if (s === 'failed' && this.readyState === 0) return this.fail('Could not reach the online relay. Check your internet connection.');
+    if (s === 'live' && !this.liveAt) {
+      this.liveAt = performance.now();
+      if (this.made) this.becomeHost(null);
+      else setTimeout(() => this.decide(), 2600);
+    }
+  }
+  // joiners wait to hear who is in the room before talking to its host
+  decide() {
+    if (this.over || this.readyState !== 0) return;
+    if (this.othersSeen) return;
+    if (this.opts.how === 'quick') this.becomeHost(null);
+    else this.fail(`No match with the code ${this.opts.code}. Check the code, or create a match.`);
+  }
+  onMembers(list) {
+    if (this.over) return;
+    this.members = list;
+    if (list.some(m => !m.me)) this.othersSeen = true;
+    const trust = this.made || this.othersSeen || (this.opts.how === 'quick' && this.liveAt && performance.now() - this.liveAt > 2500);
+    const h = list.find(m => m.host && (!m.me || trust));
+    if (!h) return;
+    const me = list.find(m => m.me);
+    if (h.me && !this.server) this.becomeHost(this.readyState === 1 ? this.snapshot() : null);
+    else if (!h.me && h.id !== this.hostRid) {
+      const first = !this.hostRid;
+      if (this.server) { this.server.stop(); this.server = null; }
+      this.hostRid = h.id;
+      if (first && this.readyState === 0) this.open();
+      else this.resync();
+    }
+    if (this.server && me) this.server.members(list);
+  }
+  snapshot() {
+    const n = this.net;
+    return { mode: n.mode, board: n.board, peers: n.peers, alive: new Set(this.members.map(m => m.id)) };
+  }
+  becomeHost(seed) {
+    if (this.server) return;
+    const wasOpen = this.readyState === 1;
+    this.hostRid = this.room.id;
+    this.server = new RoomServer(this, seed);
+    if (!wasOpen) this.open();
+    else { this.resync(); if (this.net && this.net.inMatch) this.net.g.msg('THE HOST LEFT · YOUR GAME NOW HOSTS THE MATCH', { life: 6 }); }
+  }
+  resync() { if (this.net) { this.net.synced = false; this.net.pingT = 0; } }   // a new host means a new clock
+  open() {
+    if (this.readyState !== 0) return;
+    this.readyState = 1;
+    if (this.onopen) this.onopen();
+  }
+  clock() { return performance.now() + (this.net && this.net.synced ? this.net.offset : 0); }
+  // NetClient -> host (or straight to everyone, for jet states)
+  send(str) {
+    if (this.readyState !== 1) return;
+    let m; try { m = JSON.parse(str); } catch (e) { return; }
+    if (m.t === 's') {
+      if (this.myNum) this.room.send({ k: 's', n: this.myNum, at: Math.round(this.clock()), d: m.d });
+      return;
+    }
+    if (this.server) { const rid = this.room.id; setTimeout(() => { if (this.server) this.server.receive(rid, m); }, 0); }
+    else if (this.hostRid) this.room.emit('c', m, this.hostRid);
+  }
+  // host -> one pilot
+  toClient(rid, m) {
+    if (rid === this.room.id) setTimeout(() => this.deliver(m), 0);
+    else this.room.emit('m', m, rid);
+  }
+  deliver(m) {
+    if (this.over || this.readyState !== 1 || !m || typeof m !== 'object') return;
+    if (m.t === 'welcome') this.myNum = m.id;
+    if (this.onmessage) this.onmessage({ data: JSON.stringify(m) });
+  }
+  onState(rid, o) {
+    if (!o || o.k !== 's' || !Number.isFinite(o.n) || o.n === this.myNum || !Array.isArray(o.d)) return;
+    this.deliver({ t: 'S', p: [[o.n, +o.at || this.clock(), o.d]] });
+  }
+  onEvent(rid, name, d) {
+    if (name === 'm' && rid === this.hostRid) this.deliver(d);
+    else if (name === 'c' && this.server) this.server.receive(rid, d);
+  }
+  close(silent) {
+    if (this.over) return;
+    this.over = true;
+    const was = this.readyState;
+    this.readyState = 3;
+    if (this.server) { this.server.stop(); this.server = null; }
+    try { if (this.room) this.room.leave(); } catch (e) { /* gone */ }
+    if (!silent && was === 1 && this.onclose) this.onclose();
+    else if (silent && this.onclose) this.onclose();
+  }
+}
+
+/* ============================================================================
+   ONLINE MULTIPLAYER (client side). Talks to a match server: one inside the
+   host's game (RoomLink, above), or a Corner Speed server (server/server.js) over a WebSocket.
    Who decides what:
    - each game flies its own jet and sends its state 20 times a second;
      other players' jets are drawn from those states, smoothed 120 ms behind
@@ -13975,7 +14838,7 @@ class NetClient {
   }
   connect(url, name) {
     return new Promise((resolve, reject) => {
-      let ws; try { ws = new WebSocket(url); } catch (e) { reject(new Error('That server address does not work.')); return; }
+      let ws; try { ws = typeof url === 'object' ? new RoomLink(url, this) : new WebSocket(url); } catch (e) { reject(new Error('That server address does not work.')); return; }
       this.ws = ws; this.status = 'connecting';
       const fail = (msg) => { clearTimeout(to); if (this.status === 'connecting') { this.status = 'closed'; reject(new Error(msg)); } };
       const to = setTimeout(() => { try { ws.close(); } catch (e) { } fail('The server did not answer.'); }, 9000);
@@ -13985,7 +14848,7 @@ class NetClient {
         if (m.t === 'welcome' && this.status === 'connecting') { clearTimeout(to); this.me = m.id; this.status = 'open'; this.setClock(m.s, 0); resolve(m); }
         this.onMessage(m);
       };
-      ws.onerror = () => fail('Could not reach the server.');
+      ws.onerror = () => fail(ws.failText || 'Could not reach the server.');
       ws.onclose = () => { const was = this.status; fail('The server closed the connection.'); this.status = 'closed'; if (was === 'open') this.g.onNetClosed(); };
     });
   }
@@ -14298,10 +15161,10 @@ Object.assign(Game.prototype, {
   openOnline() {
     const S = this.settings;
     const own = /^https?:$/.test(location.protocol) && !/claude\.ai$|claudeusercontent\.com$|anthropic/.test(location.hostname);
-    this.$('ol-server').value = S.netServer || (own ? location.origin : '');
+    this.$('ol-server').value = S.netServer || '';
     this.$('ol-name').value = S.netName || ('RAVEN' + (10 + Math.floor(Math.random() * 89)));
     this.$('ol-jet').textContent = (CONFIG.aircraft[S.jet] || CONFIG.aircraft.F21).name;
-    const st = this.$('ol-status'); st.textContent = own || S.netServer ? '' : 'Enter the address of a Corner Speed server. The server folder that comes with the game runs one.'; st.className = 'ol-status';
+    const st = this.$('ol-status'); st.textContent = ''; st.className = 'ol-status';
     this.$('ol-here').hidden = !(!own && /claude\.ai$|claudeusercontent\.com$/.test(location.hostname));
     this.openSheet('online');
   },
@@ -14314,15 +15177,24 @@ Object.assign(Game.prototype, {
     const S = this.settings, st = this.$('ol-status');
     const say = (t, bad) => { st.textContent = t; st.className = 'ol-status' + (bad ? ' bad' : ''); };
     if (this.netBusy) return;
-    const url = this.wsUrl(this.$('ol-server').value), name = this.$('ol-name').value.replace(/[^\w .-]/g, '').trim().slice(0, 16).toUpperCase();
-    if (!url) return say('Enter the server address first.', true);
+    const server = this.$('ol-server').value.trim(), name = this.$('ol-name').value.replace(/[^\w .-]/g, '').trim().slice(0, 16).toUpperCase();
     if (!name) return say('Pick a callsign.', true);
-    const code = this.$('ol-code').value.replace(/[^a-z]/gi, '').toUpperCase();
-    if (how === 'code' && code.length < 4) return say('Type the 4-letter match code.', true);
     const mode = (document.querySelector('input[name="ol-mode"]:checked') || {}).value || 'ffa';
+    const R = window.__roomsOverride || window.Rooms;
+    let url, code = this.$('ol-code').value.replace(/[^a-z]/gi, '').toUpperCase();
+    if (server) {
+      url = this.wsUrl(server);
+      if (!url) return say('That server address does not work.', true);
+      if (how === 'code' && code.length < 4) return say('Type the 4-letter match code.', true);
+    } else {                                   // no server: the match runs in a room, hosted by whoever creates it
+      if (!R) return say('Online play could not start in this browser.', true);
+      if (how === 'code') { code = R.clean(code); if (!code) return say('Type the 4-letter match code. Codes never use vowels.', true); }
+      else code = how === 'quick' ? ROOM_QUICK : R.newCode();
+      url = { code, how, mode, name };
+    }
     S.netServer = this.$('ol-server').value.trim(); S.netName = name; this.saveSettings();
     this.netBusy = true; for (const b of document.querySelectorAll('#online .osb')) b.disabled = true;
-    say('Connecting…');
+    say(server ? 'Connecting…' : how === 'create' ? `Creating match ${code}…` : how === 'quick' ? 'Finding the public match…' : `Joining match ${code}…`);
     if (this.net) this.netLeave();
     const net = new NetClient(this);
     try {
@@ -14342,7 +15214,7 @@ Object.assign(Game.prototype, {
     } catch (e) {
       net.close();
       const inClaude = /claude\.ai$|claudeusercontent\.com$/.test(location.hostname);
-      say((e && e.message ? e.message : 'Could not connect.') + (inClaude ? ' Inside Claude the game cannot reach outside servers: open the game from your server’s own address instead.' : ''), true);
+      say((e && e.message ? e.message : 'Could not connect.') + (inClaude ? ' Inside Claude the game cannot go online: open it from ghengis-gort.github.io/math/corner-speed/ instead.' : ''), true);
     } finally { this.netBusy = false; for (const b of document.querySelectorAll('#online .osb')) b.disabled = false; }
   },
   bindOnlineUI() {
@@ -14368,6 +15240,434 @@ Object.assign(Game.prototype, {
     this.$('pause-board').onclick = () => { const el = this.$('mp-board'); if (el.hidden) this.showBoard(true, `Match ${this.net ? this.net.code : ''}`); else this.showBoard(false); };
   },
 });
+
+/* ============================================================================
+   CAMPAIGN: Operation Red Rock. Eight story missions built from the game's own
+   pieces: bomber raids, escorts, strikes in Red Rock Canyon (under SAM cover),
+   carrier work and a last fight with the enemy ace Mordax. Each one unlocks the
+   next. A mission sets its own start, time of day and weather while it is flown.
+   ========================================================================== */
+const CAMPAIGN = [
+  { id: 'wake', title: 'Wake-Up Call', kind: 'Intercept', tod: 'dawn', wx: 'clear', start: 'runway',
+    brief: ['Mordax’s air force crossed the strait at first light. Radar has two bombers and their escorts heading for Raven Field.', 'Get off the runway, climb, and stop the bombers. The field can take one hit, but not two.'],
+    goal: 'Shoot down the bombers before they hit Raven Field twice.',
+    phases: [{ type: 'raid', target: 'field', bombers: 2, escorts: 2, dist: 24000, hp: 2 }] },
+  { id: 'shepherd', title: 'Shepherd', kind: 'Escort', tod: 'morning', wx: 'overcast', start: 'air',
+    brief: ['Two MULE transports are flying fuel and spares from Raven Field to Kestrel Bay, along the south coast. Mordax wants them.', 'Stay with the transports. The fighters will go for them, not for you.'],
+    goal: 'Get at least one transport to Kestrel Bay.',
+    phases: [{ type: 'escort', ships: ['MULE', 'MULE'], from: 'raven', to: 'kestrel', waves: [[2, 16], [3, 55]] }] },
+  { id: 'redrock', title: 'Red Rock', kind: 'Strike', tod: 'afternoon', wx: 'clear', start: 'canyon',
+    brief: ['Mordax has put a radar and two SAM launchers in Red Rock Canyon. While they work, nothing of ours can fly over the west of the island.', 'The radar cannot see down into the canyon. Come in low from the sea and hit the site with the gun. Climb above the rim and the SAMs will fire.'],
+    goal: 'Destroy the radar, both SAM launchers and the fuel tanks in the canyon.',
+    phases: [{ type: 'strike', at: 0.58, sam: true }] },
+  { id: 'bluewater', title: 'Blue Water', kind: 'Carrier', tod: 'sunset', wx: 'clear', start: 'carrier',
+    brief: ['A pair of recon jets has been shadowing the carrier Resolute all day. Launch, deal with them, then bring your jet back aboard.', 'Land with the hook down (L) and catch one of the four wires.'],
+    goal: 'Shoot down both recon jets, then land on the Resolute.',
+    phases: [{ type: 'fight', near: 'carrier', enemies: [['regular', 'RAZORBACK'], ['regular', 'RAZORBACK']], dist: 9000 }, { type: 'trap' }] },
+  { id: 'nightraid', title: 'Night Raid', kind: 'Intercept', tod: 'night', wx: 'clear', start: 'kestrel',
+    brief: ['Mordax is going after Port Halden in the dark: three bombers and a heavy escort.', 'The city can take one hit, but not two. Keep clear of the tail gunners.'],
+    goal: 'Stop the bombers before they hit Port Halden twice.',
+    phases: [{ type: 'raid', target: 'city', bombers: 3, escorts: 3, dist: 21000, hp: 2 }] },
+  { id: 'storm', title: 'Storm Front', kind: 'Escort', tod: 'afternoon', wx: 'storm', start: 'air',
+    brief: ['Our bombers are going for Mordax’s forward base at FOB Eyrie, up in the mountains, hidden by a thunderstorm.', 'The storm hides them from radar, but not from fighters. Keep the bombers alive until they drop.'],
+    goal: 'Get at least one bomber over FOB Eyrie to drop its bombs.',
+    phases: [{ type: 'escort', ships: ['LEVIATHAN', 'LEVIATHAN'], from: 'raven', to: 'eyrie', bomb: true, waves: [[2, 20], [3, 60], [2, 100]] }] },
+  { id: 'canyonrun', title: 'Canyon Run', kind: 'Strike', tod: 'dusk', wx: 'clear', start: 'canyon',
+    brief: ['A fuel convoy is driving up Red Rock Canyon to the SAM sites. New launchers guard the canyon.', 'Catch the trucks before they reach the far end. Stay under the rim.'],
+    goal: 'Destroy at least four of the six trucks.',
+    phases: [{ type: 'convoy', trucks: 6, need: 4, sam: true }] },
+  { id: 'mordax', title: 'Mordax', kind: 'Duel', tod: 'sunset', wx: 'overcast', start: 'air',
+    brief: ['Mordax himself is airborne with two wingmen. This ends today.', 'Take the wingmen if you can, then Mordax. Then come home and land at Raven Field.'],
+    goal: 'Shoot down Mordax, then land at Raven Field.',
+    phases: [{ type: 'fight', near: 'field', enemies: [['ace', 'SCYTHE', true], ['veteran', 'RAZORBACK'], ['veteran', 'RAZORBACK']], dist: 13000 }, { type: 'land' }] },
+];
+const CAMPAIGN_KEYS = ['mode', 'start', 'timeOfDay', 'weather'];
+
+// Ground targets for a strike: no respawning; trucks can drive along a route
+class StrikeSite extends GroundRange {
+  constructor(game, list) {
+    const _ab = CONFIG.airbase;
+    super(game);                                          // builds the normal range: clear it and lay out ours
+    for (const t of this.targets) game.scene.remove(t.mesh);
+    this.targets = [];
+    const W = game.world;
+    for (const [kind, x, z, rot, extra] of list) {
+      const K = GT_KINDS[kind], y = W.heightAt(x, z), mesh = buildGroundTarget(kind);
+      mesh.position.set(x, y, z); mesh.rotation.y = rot * DEG; game.scene.add(mesh);
+      this.targets.push(Object.assign({ kind, label: K.label, pos: new THREE.Vector3(x, y, z), center: new THREE.Vector3(x, y + K.h * 0.5, z), r: K.r, h: K.h, hp: K.hp, maxHp: K.hp, alive: true, mesh, respawnT: 1e9, mats: null }, extra || {}));
+    }
+    this.maxY = Math.max(...this.targets.map(t => t.pos.y + t.h)) + 10;
+    W.ground = this;
+  }
+  update(dt) {
+    for (const t of this.targets) {
+      if (t.alive && t.mesh.userData.spin) t.mesh.userData.spin.rotation.z += dt * 1.2;
+      if (t.alive && t.route) {                           // a truck: drive along the route
+        t.s = Math.min(t.route.len, t.s + t.speed * dt);
+        const p = t.route.at(t.s), q = t.route.at(Math.min(t.route.len, t.s + 8));
+        const y = this.game.world.heightAt(p.x, p.z);
+        t.pos.set(p.x, y, p.z); t.center.set(p.x, y + t.h * 0.5, p.z); t.mesh.position.copy(t.pos);
+        t.mesh.rotation.y = Math.atan2(-(q.x - p.x), -(q.z - p.z));
+        if (t.s >= t.route.len) { t.escaped = true; t.alive = false; t.mesh.visible = false; }
+      }
+    }
+  }
+}
+// the lowest ground across the canyon, as a smooth route from the mouth to the head
+function canyonFloorRoute(world) {
+  const P = CONFIG.canyon.path, pts = [];
+  let prevO = 0;
+  for (let i = 0; i < P.length - 1; i++) {
+    const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]), dx = (P[i + 1][0] - P[i][0]) / L, dz = (P[i + 1][1] - P[i][1]) / L;
+    for (let d = 0; d < L; d += 160) {
+      const x = P[i][0] + dx * d, z = P[i][1] + dz * d;
+      let bo = 0, bh = 1e9;
+      for (let o = -720; o <= 720; o += 30) { const h = world.heightAt(x - dz * o, z + dx * o) + Math.abs(o - prevO) * 0.05; if (h < bh) { bh = h; bo = o; } }
+      prevO = bo; pts.push(new THREE.Vector3(x - dz * bo, 0, z + dx * bo));
+    }
+  }
+  for (let k = 0; k < 2; k++) for (let i = 1; i < pts.length - 1; i++) pts[i].lerpVectors(pts[i - 1], pts[i + 1], 0.5).lerp(pts[i], 0.5);   // smooth
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  const out = new THREE.Vector3();
+  return { pts, len: cum[cum.length - 1], at(s) {
+    let i = 1; while (i < pts.length - 1 && cum[i] < s) i++;
+    const t = clamp((s - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]), 0, 1);
+    return out.lerpVectors(pts[i - 1], pts[i], t);
+  } };
+}
+
+Object.assign(Game.prototype, {
+  campaignRecords() { return (this.records.campaign = this.records.campaign || { done: {} }); },
+  campaignUnlocked(i) { return i === 0 || !!this.campaignRecords().done[CAMPAIGN[i - 1].id]; },
+  openCampaign() {
+    const R = this.campaignRecords();
+    let sel = this.campaignSel;
+    if (sel == null || !this.campaignUnlocked(sel)) { sel = 0; while (sel < CAMPAIGN.length - 1 && R.done[CAMPAIGN[sel].id] && this.campaignUnlocked(sel + 1)) sel++; }
+    this.campaignSel = sel;
+    this.renderCampaign();
+    this.openSheet('campaign');
+  },
+  renderCampaign() {
+    const R = this.campaignRecords(), sel = this.campaignSel, M = CAMPAIGN[sel];
+    const TOD = { dawn: 'Dawn', morning: 'Morning', noon: 'Noon', afternoon: 'Afternoon', sunset: 'Sunset', dusk: 'Dusk', night: 'Night' };
+    const START = { runway: 'Raven Field runway', kestrel: 'Kestrel Bay runway', carrier: 'Carrier catapult', air: 'Airborne', canyon: 'Red Rock Canyon' };
+    this.$('cp-list').innerHTML = CAMPAIGN.map((m, i) => {
+      const open = this.campaignUnlocked(i), done = !!R.done[m.id];
+      return `<button type="button" class="cp-m${i === sel ? ' on' : ''}${done ? ' done' : ''}" data-i="${i}" ${open ? '' : 'disabled'}><b>${String(i + 1).padStart(2, '0')}</b><span>${escapeHtml(m.title)}<small>${open ? m.kind : 'Locked'}</small></span><i>${done ? '✓' : open ? '' : '\u{1F512}'}</i></button>`;
+    }).join('');
+    this.$('cp-title').textContent = `${String(sel + 1).padStart(2, '0')} · ${M.title}`;
+    this.$('cp-meta').textContent = `${M.kind} · ${TOD[M.tod]} · ${WEATHER.kinds[M.wx].name} · ${START[M.start]}`;
+    this.$('cp-brief').innerHTML = M.brief.map(t => `<p>${escapeHtml(t)}</p>`).join('') + `<p class="cp-goal">${escapeHtml(M.goal)}</p>`;
+    const n = Object.keys(R.done).filter(k => CAMPAIGN.some(m => m.id === k)).length;
+    this.$('cp-progress').textContent = n >= CAMPAIGN.length ? 'Campaign complete. Mordax is finished.' : `${n} of ${CAMPAIGN.length} missions flown`;
+    this.$('cp-fly').disabled = !this.campaignUnlocked(sel);
+  },
+  // fly a mission: its start, time and weather stand in for yours until you go back to the title
+  campaignFly(i) {
+    const M = CAMPAIGN[i]; if (!M || !this.campaignUnlocked(i)) return;
+    const S = this.settings;
+    if (!this.campaignStash) { this.campaignStash = {}; for (const k of CAMPAIGN_KEYS) this.campaignStash[k] = S[k]; }
+    S.mode = 'campaign'; S.start = M.start; S.timeOfDay = M.tod; S.weather = M.wx;
+    WEATHER.key = M.wx; applyTimePreset(M.tod, this.scene, this.lights); this.rebakeShadows(); if (this.wx) this.wx.clouds();
+    this.campaign = { i, def: M };
+    this.screenStack.length = 0;
+    this.launch();
+  },
+  campaignRestore() {
+    if (!this.campaignStash) return;
+    Object.assign(this.settings, this.campaignStash); this.campaignStash = null; this.campaign = null; this.campaignTarget = null;
+    WEATHER.key = WEATHER.kinds[this.settings.weather] ? this.settings.weather : 'clear';
+    applyTimePreset(this.settings.timeOfDay, this.scene, this.lights); this.rebakeShadows(); if (this.wx) this.wx.clouds();
+    this.saveSettings(); this.syncQuick();
+  },
+  campaignBegin() {
+    const C = this.campaign; if (!C) return;
+    Object.assign(C, { phase: -1, won: false, lost: false, endT: 0, samT: 0, samCool: 4, samWarned: false });
+    this.campaignTarget = null;
+    this.msg(`MISSION ${C.i + 1} · ${C.def.title.toUpperCase()}`, { life: 6, size: 22, color: 'rgba(255,190,70,0.97)' });
+    this.msg(C.def.goal.toUpperCase(), { life: 9, size: 14 });
+    this.campaignNext();
+  },
+  campaignNext() {
+    const C = this.campaign;
+    C.phase++;
+    if (C.phase >= C.def.phases.length) return this.campaignEnd(true);
+    const ph = C.ph = Object.assign({ t: 0 }, C.def.phases[C.phase]);
+    const W = this.world, p = this.player, S = this.settings;
+    const ab = CONFIG.airbase, bases = { raven: CONFIG.bases[0], kestrel: CONFIG.bases[1], eyrie: CONFIG.bases[2] };
+    if (ph.type === 'raid') {
+      this.campaignTarget = ph.target === 'city' && CITY.ready ? { x: CONFIG.city.x, z: CONFIG.city.z, elevation: CITY.E, city: true, label: CONFIG.city.name.toUpperCase(), tag: 'CITY', near: 'THE CITY' }
+        : { x: ab.x, z: ab.z, elevation: ab.elevation, city: false, label: 'THE FIELD', tag: 'FIELD', near: 'THE FIELD' };
+      this.baseHP = ph.hp || 3; this.raidWarned = false; this.raidNearest = 1e9;
+      this.campaignRaid(ph);                              // updateCampaign runs the raid code each frame
+    } else if (ph.type === 'escort') {
+      const a = bases[ph.from], b = bases[ph.to], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+      const alt = ph.bomb ? 3200 : 1700, hdg = wrap360(Math.atan2(ux, -uz) * RAD);
+      ph.ships = ph.ships.map((type, i) => {
+        const s = new Aircraft(type, { side: 'blue', callsign: (ph.bomb ? 'HAMMER ' : 'MULE ') + (i + 1) });
+        s.livery = 'navy'; s.priority = 0.4;
+        const off = (i - (ph.ships.length - 1) / 2) * 180;
+        s.spawn(a.x + ux * 2500 - uz * off, alt + i * 40, a.z + uz * 2500 + ux * off, hdg, CONFIG.aircraft[type].spawnSpeed || 170);
+        const pl = new AIPilot(s, 'regular', {}); pl.role = 'bomber'; pl.goal = new THREE.Vector3(b.x, alt, b.z); pl.cruiseAlt = alt;
+        W.add(s); return s;
+      });
+      ph.dest = new THREE.Vector3(b.x, b.elevation || 0, b.z); ph.home = new THREE.Vector3(a.x, alt, a.z); ph.name = b.name.toUpperCase();
+      ph.delivered = 0; ph.wave = 0;
+      // put the player on the formation's wing
+      const lead = ph.ships[0];
+      if (p && !p.isHeli) { p.spawn(lead.pos.x - ux * 600 - uz * 300, lead.pos.y + 250, lead.pos.z - uz * 600 + ux * 300, hdg, Math.max(lead.V, 200)); this.input.throttle = 0.8; p.ctl.throttle = 0.8; this.rig.init = false; }
+      this.msg(`${ph.ships.length} ${ph.bomb ? 'BOMBERS' : 'TRANSPORTS'} OUTBOUND TO ${ph.name} · STAY WITH THEM`, { life: 6 });
+    } else if (ph.type === 'strike' || ph.type === 'convoy') {
+      const route = canyonFloorRoute(W), list = [];
+      const put = (s, kind, side, along, rot) => { const c = route.at(s).clone(), n = route.at(Math.min(route.len, s + 20)).clone().sub(c).normalize(); list.push([kind, c.x - n.z * side, c.z + n.x * side, rot]); };
+      if (ph.type === 'strike') {
+        const s0 = route.len * ph.at;
+        put(s0 - 120, 'sam', 40, 0, 20); put(s0 + 160, 'sam', -50, 0, -30); put(s0, 'radar', 10, 0, 0); put(s0 + 40, 'fuel', 60, 0, 0); put(s0 - 40, 'fuel', 70, 0, 0);
+        put(s0 + 70, 'truck', -20, 0, 80); put(s0 - 60, 'tank', -30, 0, 120);
+        ph.need = list.filter(t => t[0] !== 'truck' && t[0] !== 'tank').length;
+      } else {
+        put(route.len * 0.5, 'sam', 50, 0, 10); put(route.len * 0.82, 'sam', -40, 0, 40);
+      }
+      if (this.range) this.range.dispose();
+      this.range = new StrikeSite(this, list);
+      if (ph.type === 'convoy') {
+        for (let i = 0; i < ph.trucks; i++) {
+          const K = GT_KINDS.truck, mesh = buildGroundTarget('truck'), s = route.len * 0.3 - i * 45;
+          this.scene.add(mesh);
+          const t = { kind: 'truck', label: 'TRUCK', pos: new THREE.Vector3(), center: new THREE.Vector3(), r: K.r, h: K.h, hp: K.hp, maxHp: K.hp, alive: true, mesh, respawnT: 1e9, mats: null, route, s, speed: 21, convoy: true };
+          this.range.targets.push(t);
+        }
+        this.range.update(0);
+        ph.killed = 0; ph.gone = 0;
+        this.msg('CONVOY IN THE CANYON, HEADING EAST · HIT THE TRUCKS', { life: 6 });
+      } else this.msg(`TARGETS ABOUT ${Math.round(route.len * ph.at / 1000)} KM UP THE CANYON · GUNS ONLY`, { life: 6 });
+      ph.sites = this.range.targets.filter(t => t.kind === 'sam');
+    } else if (ph.type === 'fight') {
+      const anchor = ph.near === 'carrier' ? new THREE.Vector3(CONFIG.carrier.x, 0, CONFIG.carrier.z) : new THREE.Vector3(ab.x, 0, ab.z);
+      const brg = Math.random() * Math.PI * 2, cx = anchor.x + Math.sin(brg) * ph.dist, cz = anchor.z - Math.cos(brg) * ph.dist;
+      ph.foes = ph.enemies.map(([skill, type, boss], i) => {
+        const a = makeAircraft(type, { side: 'red', callsign: boss ? 'ACE · MORDAX' : 'BANDIT ' + (i + 1) });
+        a.livery = boss ? 'ace' : type === 'SCYTHE' ? 'sand' : 'red';
+        a.spawn(cx + (i - 1) * 400, 3500 + i * 120, cz + (i % 2) * 300, wrap360(brg * RAD + 180), CONFIG.aircraft[type].spawnSpeed || 240);
+        new AIPilot(a, skill, { patrol: anchor.clone().setY(3500) });
+        a.missiles = boss ? 4 : S.difficulty === 'easy' ? 1 : 2;
+        if (boss) { a.isBoss = true; this.msg('WARNING · ENEMY ACE MORDAX IN THE AREA', { life: 6, size: 16, color: 'rgba(255,92,72,0.97)' }); if (this.bossSpawned) this.bossSpawned(); }
+        W.add(a); return a;
+      });
+      const bd = Math.round(wrap360(Math.atan2(cx - (p ? p.pos.x : 0), -(cz - (p ? p.pos.z : 0))) * RAD)).toString().padStart(3, '0');
+      this.msg(`${ph.foes.length} BANDIT${ph.foes.length > 1 ? 'S' : ''} · BEARING ${bd}`, { life: 6, size: 18, color: 'rgba(255,190,70,0.97)' });
+    } else if (ph.type === 'trap') {
+      if (p) { p.onTrap = (ac, wire) => this.onTrap(ac, wire); }
+      C.trapped = false;
+      this.msg('SPLASH · RETURN TO RESOLUTE AND TRAP · HOOK DOWN WITH L', { life: 8, size: 16 });
+    } else if (ph.type === 'land') {
+      this.msg('MORDAX IS DOWN · RETURN TO RAVEN FIELD AND LAND', { life: 8, size: 16 });
+    }
+  },
+  campaignRaid(ph) {
+    const W = this.world, S = this.settings, tg = this.campaignTarget;
+    const brg = Math.random() * Math.PI * 2, d = ph.dist, cx = tg.x + Math.sin(brg) * d, cz = tg.z - Math.cos(brg) * d;
+    const hdg = wrap360(brg * RAD + 180), alt = randRange(4200, 5200), fx = -Math.sin(brg), fz = Math.cos(brg), rx = -fz, rz = fx;
+    const gun = { easy: 'rookie', normal: 'regular', hard: 'veteran', ace: 'ace' }[S.difficulty] || 'regular';
+    const bombers = [];
+    for (let i = 0; i < ph.bombers; i++) {
+      const off = (i - (ph.bombers - 1) / 2) * 260;
+      const b = new Aircraft('LEVIATHAN', { side: 'red', callsign: 'BOMBER ' + (i + 1) });
+      b.livery = 'bomber'; b.spawn(cx + rx * off - fx * Math.abs(off) * 0.5, alt, cz + rz * off - fz * Math.abs(off) * 0.5, hdg, 205);
+      const pl = new AIPilot(b, gun, {}); pl.role = 'bomber'; pl.goal = new THREE.Vector3(tg.x, alt, tg.z);
+      W.add(b); bombers.push(b);
+    }
+    for (let i = 0; i < ph.escorts; i++) {
+      const type = i % 2 ? 'SCYTHE' : 'RAZORBACK', a = new Aircraft(type, { side: 'red', callsign: 'ESCORT ' + (i + 1) });
+      a.livery = type === 'SCYTHE' ? 'sand' : 'red';
+      const side = i % 2 ? 1 : -1;
+      a.spawn(cx + rx * side * (600 + i * 150) - fx * 500, alt + 300 + i * 60, cz + rz * side * (600 + i * 150) - fz * 500, hdg, 215);
+      new AIPilot(a, ['rookie', 'regular', 'veteran'][Math.min(2, i)], { role: 'wingman', leader: bombers[i % bombers.length], order: 'cover', slot: new THREE.Vector3(side * (450 + i * 100), 250, 300) });
+      a.missiles = S.difficulty === 'easy' ? 1 : 2;
+      W.add(a);
+    }
+    ph.bombers = bombers;
+    const bd = Math.round(wrap360(Math.atan2(cx - this.player.pos.x, -(cz - this.player.pos.z)) * RAD)).toString().padStart(3, '0');
+    this.msg(`RAID · ${bombers.length} BOMBERS · ${ph.escorts} ESCORTS · BEARING ${bd}`, { life: 7, size: 18, color: 'rgba(255,190,70,0.97)' });
+  },
+  updateCampaign(dt) {
+    const C = this.campaign, ph = C && C.ph; if (!ph || C.won || C.lost) { if (C && C.endT > 0 && (C.endT -= dt) <= 0 && this.state === 'play') this.campaignFinish(); return; }
+    ph.t += dt;
+    const W = this.world, p = this.player;
+    if (ph.type === 'raid') {
+      this.updateRaid(dt);
+      const live = ph.bombers.filter(b => b.alive && !(b.pilot && b.pilot.egress));
+      if (!live.length && this.baseHP > 0) this.campaignNext();
+    } else if (ph.type === 'escort') {
+      while (ph.wave < ph.waves.length && ph.t >= ph.waves[ph.wave][1]) this.campaignEscortWave(ph, ph.waves[ph.wave++][0]);
+      for (const s of ph.ships) {
+        if (!s.alive || s.done) continue;
+        const dh = Math.hypot(s.pos.x - ph.dest.x, s.pos.z - ph.dest.z);
+        if (dh < (ph.bomb ? 1600 : 2200)) {
+          s.done = true; ph.delivered++;
+          if (ph.bomb) {
+            for (let k = 0; k < 6; k++) { const x = ph.dest.x + randRange(-350, 350), z = ph.dest.z + randRange(-350, 350), q = new THREE.Vector3(x, W.heightAt(x, z), z); setTimeout(() => { this.fx.groundExplosion(q, false); this.audio.explosion(q.distanceTo(this.camera.position), 1.6); }, 400 + k * 230); }
+            s.pilot.goal = ph.home.clone(); s.pilot.egress = true;
+            this.msg(`${s.callsign} · BOMBS AWAY ON ${ph.name}`, { life: 5, size: 16, color: 'rgba(150,214,255,0.97)' });
+          } else {
+            this.msg(`${s.callsign} IS DOWN SAFE AT ${ph.name}`, { life: 5, size: 16, color: 'rgba(150,214,255,0.97)' });
+            const i = W.aircraft.indexOf(s); if (i >= 0) W.aircraft.splice(i, 1); s.alive = false; s.landedSafe = true;
+          }
+        }
+      }
+      const dead = ph.ships.filter(s => !s.alive && !s.landedSafe && !s.done).length;
+      if (!ph.lostMsg) ph.lostMsg = 0;
+      if (dead > ph.lostMsg) { ph.lostMsg = dead; if (dead < ph.ships.length) this.msg(`${ph.bomb ? 'BOMBER' : 'TRANSPORT'} DOWN · ${ph.ships.length - dead} LEFT`, { life: 5, size: 18, color: 'rgba(255,92,72,0.97)' }); }
+      const open = ph.ships.filter(s => s.alive && !s.done).length;
+      if (!open) { if (ph.delivered > 0) this.campaignNext(); else this.campaignEnd(false, `All the ${ph.bomb ? 'bombers' : 'transports'} were shot down`); }
+    } else if (ph.type === 'strike' || ph.type === 'convoy') {
+      const T = this.range ? this.range.targets : [];
+      if (ph.sam) this.campaignSam(dt, ph);
+      if (ph.type === 'strike') {
+        const left = T.filter(t => t.alive && t.kind !== 'truck' && t.kind !== 'tank').length;
+        if (left !== ph.left) { if (ph.left != null && left) this.msg(`${left} TARGET${left > 1 ? 'S' : ''} LEFT`, { life: 3, key: 'tleft' }); ph.left = left; }
+        if (!left) this.campaignNext();
+      } else {
+        const trucks = T.filter(t => t.convoy), killed = trucks.filter(t => !t.alive && !t.escaped).length, gone = trucks.filter(t => t.escaped).length;
+        if (killed !== ph.killed) { ph.killed = killed; if (killed < ph.need) this.msg(`TRUCK DESTROYED · ${ph.need - killed} MORE`, { life: 3, key: 'tleft' }); }
+        if (gone !== ph.gone) { ph.gone = gone; this.msg(`A TRUCK GOT AWAY · ${trucks.length - gone - killed} STILL IN THE CANYON`, { life: 4, color: 'rgba(255,92,72,0.97)' }); }
+        if (killed >= ph.need) this.campaignNext();
+        else if (trucks.length - gone < ph.need) this.campaignEnd(false, 'Too many trucks got through the canyon');
+      }
+    } else if (ph.type === 'fight') {
+      if (!ph.foes.some(a => a.alive)) this.campaignNext();
+    } else if (ph.type === 'trap') {
+      if (C.trapped && p && p.alive && p.V < 2) this.campaignNext();
+    } else if (ph.type === 'land') {
+      if (p && p.alive && p.wow && W.onBase(p.pos) === 'raven' && Math.hypot(p.vel.x, p.vel.z) < 3) this.campaignNext();
+    }
+  },
+  campaignEscortWave(ph, n) {
+    const W = this.world, S = this.settings, live = ph.ships.filter(s => s.alive && !s.done);
+    const lead = live[0] || ph.ships[0];
+    const h = Math.atan2(lead.vel.x, -lead.vel.z) + randRange(-0.9, 0.9), d = randRange(9000, 11500);
+    const cx = lead.pos.x + Math.sin(h) * d, cz = lead.pos.z - Math.cos(h) * d;
+    const skills = { easy: ['rookie', 'regular'], normal: ['regular', 'regular', 'veteran'], hard: ['regular', 'veteran', 'veteran'], ace: ['veteran', 'ace'] }[S.difficulty] || ['regular'];
+    for (let i = 0; i < n; i++) {
+      const type = i % 3 === 2 ? 'SCYTHE' : 'RAZORBACK', a = makeAircraft(type, { side: 'red', callsign: 'BANDIT ' + (i + 1) });
+      a.livery = type === 'SCYTHE' ? 'sand' : 'red';
+      a.spawn(cx + (i - n / 2) * 350, Math.max(lead.pos.y + 400 + i * 80, W.heightAt(cx, cz) + 900), cz + (i % 2) * 300, wrap360(h * RAD + 180), CONFIG.aircraft[type].spawnSpeed || 240);
+      new AIPilot(a, skills[i % skills.length], { patrol: lead.pos.clone() });
+      a.missiles = S.difficulty === 'easy' ? 1 : 2;
+      W.add(a);
+    }
+    this.msg(`${n} BANDITS INBOUND ON THE ${ph.bomb ? 'BOMBERS' : 'TRANSPORTS'}`, { life: 5, size: 18, color: 'rgba(255,190,70,0.97)' });
+    this.audio.chime();
+  },
+  // SAM sites: above the canyon rim near the sites, their radar sees you and they fire
+  campaignSam(dt, ph) {
+    const C = this.campaign, p = this.player, W = this.world;
+    if (!p || !p.alive) return;
+    const sites = ph.sites.filter(t => t.alive);
+    if (!sites.length) return;
+    let near = null, nd = 1e9;
+    for (const t of sites) { const d = t.pos.distanceTo(p.pos); if (d < nd) { nd = d; near = t; } }
+    const exposed = nd < 11000 && p.pos.y > CONFIG.canyon.rim + 140 && !W.terrain.blocked(near.center.clone().setY(near.pos.y + 12), p.pos, 150);
+    C.samT = exposed ? C.samT + dt : Math.max(0, C.samT - dt * 2);
+    C.samCool -= dt;
+    if (exposed && C.samT > 0.6 && !C.samWarned) { C.samWarned = true; this.msg('SAM RADAR · GET DOWN INTO THE CANYON', { life: 3, size: 18, color: 'rgba(255,92,72,0.97)' }); this.audio.beep(900, 0.12, 0.12, 'square'); }
+    if (!exposed && C.samT <= 0) C.samWarned = false;
+    if (exposed && C.samT > 2.4 && C.samCool <= 0) {
+      C.samCool = 7; C.samT = 1.2;
+      const from = near.pos.clone().setY(near.pos.y + 4), dir = p.pos.clone().sub(from).normalize(); dir.y = Math.max(dir.y, 0.45); dir.normalize();
+      const q = new THREE.Quaternion().setFromUnitVectors(FWD, dir);
+      const site = { side: 'red', missiles: 1, isPlayer: false, alive: true, pos: from, vel: dir.clone().multiplyScalar(40), fwd: dir, up: UP.clone().applyQuaternion(q), quat: q,
+        T: { name: 'SAM site' }, pilot: { skillKey: 'veteran' }, callsign: 'SAM', typeKey: 'SAM', id: -7, isSam: true };
+      const m = new Missile(W, site, p);
+      W.missiles.push(m);
+      W.emit('missileLaunch', { ac: site, missile: m, target: p });
+      this.msg('SAM LAUNCH', { life: 2.5, size: 20, color: 'rgba(255,92,72,0.97)' });
+    }
+  },
+  campaignEnd(won, why) {
+    const C = this.campaign; if (!C || C.won || C.lost) return;
+    if (won) {
+      C.won = true;
+      this.campaignRecords().done[C.def.id] = true; this.saveJSON(STORE + '.records', this.records);
+      this.msg('MISSION ACCOMPLISHED', { life: 6, size: 24, color: 'rgba(143,245,173,0.97)' });
+      if (this.stats) this.stats.score += 1000;
+      this.audio.chime();
+    } else {
+      C.lost = true; C.why = why;
+      this.msg(`MISSION FAILED · ${String(why).toUpperCase()}`, { life: 6, size: 18, color: 'rgba(255,92,72,0.97)' });
+    }
+    C.endT = 4;
+  },
+  campaignFinish() {
+    const C = this.campaign; if (!C) return;
+    this.endSortie(C.won ? `Mission accomplished: ${C.def.title}` : `Mission failed: ${C.why}`, null, !C.won);
+  },
+});
+// a mission ends where the debrief says so; this adds the campaign's buttons
+const _cpEndSortie = Game.prototype.endSortie;
+Game.prototype.endSortie = function (reason, killer, dead) {
+  const C = this.mode === 'campaign' || (this.campaign && this.settings.mode === 'campaign') ? this.campaign : null;
+  const r = _cpEndSortie.call(this, reason, killer, dead);
+  const next = this.$('debrief-next');
+  if (next) {
+    const ok = C && C.won && C.i < CAMPAIGN.length - 1;
+    next.hidden = !ok;
+    this.$('debrief-again').firstChild.textContent = C ? (C.won ? 'Fly it again' : 'Try again') : 'Fly again';
+    if (C) this.$('debrief-sub').textContent = `CAMPAIGN · MISSION ${C.i + 1} · ${C.def.title.toUpperCase()}`;
+    if (C) for (const d of this.$('debrief-stats').querySelectorAll('div')) {
+      const dt = d.querySelector('dt'), dd = d.querySelector('dd');
+      if (dt && dt.textContent === 'Waves cleared') { dt.textContent = 'Mission'; dd.textContent = `${C.i + 1} · ${C.def.title}${C.won ? ' ✓' : ''}`; }
+    }
+  }
+  return r;
+};
+const _cpStartTitle = Game.prototype.startTitle;
+Game.prototype.startTitle = function (...a) { this.campaignRestore(); return _cpStartTitle.apply(this, a); };
+const _cpOnTrap = Game.prototype.onTrap;
+Game.prototype.onTrap = function (ac, wire) { const r = _cpOnTrap.call(this, ac, wire); if (this.campaign && ac === this.player) this.campaign.trapped = true; return r; };
+
+Object.assign(Game.prototype, {
+  campaignCorner() {
+    const C = this.campaign, ph = C.ph, W = this.world;
+    const enemies = W.aircraft.filter(a => a.side === 'red' && a.alive).length;
+    let line = '';
+    if (ph && ph.type === 'raid') {
+      const left = ph.bombers.filter(b => b.alive && !(b.pilot && b.pilot.egress)).length, tg = this.campaignTarget || { tag: 'FIELD' };
+      line = `BOMBERS <b>${left}</b> · ${tg.tag} <b>${'■'.repeat(Math.max(0, this.baseHP))}${'□'.repeat(Math.max(0, (ph.hp || 3) - this.baseHP))}</b>${this.raidNearest < 1e8 ? ` · NEAREST <b>${(this.raidNearest / 1000).toFixed(1)} KM</b>` : ''}`;
+    } else if (ph && ph.type === 'escort') {
+      const ok = ph.ships.filter(s => s.alive || s.landedSafe || s.done).length, lead = ph.ships.find(s => s.alive && !s.done);
+      line = `${ph.bomb ? 'BOMBERS' : 'TRANSPORTS'} <b>${ok}/${ph.ships.length}</b>${lead ? ` · ${ph.name} <b>${(Math.hypot(lead.pos.x - ph.dest.x, lead.pos.z - ph.dest.z) / 1000).toFixed(1)} KM</b>` : ''} · BANDITS <b>${enemies}</b>`;
+    } else if (ph && ph.type === 'strike') {
+      const T = this.range ? this.range.targets.filter(t => t.alive && t.kind !== 'truck' && t.kind !== 'tank') : [], p = this.player;
+      line = `TARGETS LEFT <b>${T.length}</b>${T[0] && p ? ` · SITE <b>${(T[0].pos.distanceTo(p.pos) / 1000).toFixed(1)} KM</b>` : ''}`;
+    } else if (ph && ph.type === 'convoy') {
+      const T = this.range ? this.range.targets.filter(t => t.convoy) : [], k = T.filter(t => !t.alive && !t.escaped).length, p = this.player, lead = T.find(t => t.alive);
+      line = `TRUCKS <b>${k}/${ph.need}</b> · ON THE ROAD <b>${T.filter(t => t.alive).length}</b>${lead && p ? ` · NEAREST <b>${(Math.min(...T.filter(t => t.alive).map(t => t.pos.distanceTo(p.pos))) / 1000).toFixed(1)} KM</b>` : ''}`;
+    } else if (ph && ph.type === 'fight') line = `BANDITS <b>${ph.foes.filter(a => a.alive).length}</b>`;
+    else if (ph && ph.type === 'trap') line = `TRAP ABOARD RESOLUTE · HOOK <b>${this.player && this.player.hookDown ? 'DOWN' : 'UP'}</b>`;
+    else if (ph && ph.type === 'land') line = 'LAND AT <b>RAVEN FIELD</b>';
+    return `MISSION ${C.i + 1} · <b>${C.def.title.toUpperCase()}</b><br>${line}<br>LIVES <b>${this.livesLeft}</b> · SCORE <b>${this.stats.score.toLocaleString('en-US')}</b>`;
+  },
+  bindCampaignUI() {
+    this.$('btn-campaign').onclick = () => this.openCampaign();
+    this.$('cp-back').onclick = () => this.closeSheet();
+    this.$('cp-fly').onclick = () => this.campaignFly(this.campaignSel);
+    this.$('cp-list').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b && !b.disabled) { this.campaignSel = +b.dataset.i; this.renderCampaign(); } });
+    this.$('cp-list').addEventListener('dblclick', (e) => { const b = e.target.closest('[data-i]'); if (b && !b.disabled) this.campaignFly(+b.dataset.i); });
+    this.$('debrief-next').onclick = () => { const C = this.campaign; if (C && C.won && C.i < CAMPAIGN.length - 1) { this.campaignSel = C.i + 1; this.campaignFly(C.i + 1); } };
+  },
+});
+const _cpAfterUI = Game.prototype.afterUI;
+Game.prototype.afterUI = function (...a) { const r = _cpAfterUI.apply(this, a); this.bindCampaignUI(); return r; };
+// a mission's start, time and weather are never saved as yours
+const _cpSave = Game.prototype.saveSettings;
+Game.prototype.saveSettings = function () {
+  if (!this.campaignStash) return _cpSave.call(this);
+  const cur = {}; for (const k of CAMPAIGN_KEYS) { cur[k] = this.settings[k]; this.settings[k] = this.campaignStash[k]; }
+  try { _cpSave.call(this); } finally { Object.assign(this.settings, cur); }
+};
+const _cpLoad = Game.prototype.loadSettings;
+Game.prototype.loadSettings = function () { const S = _cpLoad.call(this); if (S.mode === 'campaign') S.mode = 'waves'; return S; };
 
 // ---------------------------------------------------------------- start
 (function start() {
