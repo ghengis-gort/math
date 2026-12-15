@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Putt Party</title>
+<meta name="description" content="Nine holes of glow-in-the-dark mini golf with bumpers, slopes, a windmill and portals. Pass the computer around with up to three friends. Free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Putt Party">
+<meta property="og:description" content="Nine holes of glow-in-the-dark mini golf. Pass the computer around with up to three friends.">
+<meta property="og:image" content="https://ghengis-gort.github.io/math/putt-party/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0a1f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Saira;src:url(../fonts/saira-var.woff2) format("woff2");font-weight:400 850;font-stretch:87.5% 125%;font-display:swap}
+:root{--bg:#0d0a1f;--panel:rgba(20,15,44,.86);--line:rgba(255,255,255,.14);--ink:#f7f2ff;--mut:#b9afd8;--pink:#ff6fb5;--blue:#5fe3ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.4 Saira,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+#hud{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:14px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));pointer-events:none}
+#hud>*{pointer-events:auto}
+.hole{display:flex;align-items:baseline;gap:10px;min-width:0}
+.hole b{font-size:22px;font-weight:800;font-stretch:115%;white-space:nowrap}
+.hole span{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turn{margin-left:auto;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 10px;border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.turn i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.turn b{font-size:18px;font-variant-numeric:tabular-nums}
+.ib{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.ib svg{width:22px;height:22px}
+.ib:hover{background:rgba(40,30,80,.9)}
+#snd[aria-pressed=false] .on,#snd[aria-pressed=true] .off{display:none}
+#tip{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px 16px;border-radius:999px;background:var(--panel);color:var(--mut);font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+#msg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);font-size:clamp(34px,7vw,64px);font-weight:820;font-stretch:120%;font-style:italic;color:#fff;text-shadow:0 0 18px var(--c,var(--pink)),0 0 40px var(--c,var(--pink));opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .25s,transform .25s}
+#msg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#msg small{display:block;margin-top:4px;font-size:.38em;font-style:normal;font-weight:600;text-align:center;text-shadow:0 0 10px var(--c,var(--pink))}
+
+.screen{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(9,6,22,.7);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);overflow:auto}
+.card{width:min(560px,100%);padding:28px 30px 30px;border-radius:24px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.5)}
+.arc{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--mut);font-size:15px;font-weight:600;text-decoration:none}
+.arc:hover{color:var(--ink)}
+.arc svg{width:8px;height:13px}
+h1{margin:0;font-size:clamp(48px,11vw,76px);line-height:.95;font-weight:820;font-stretch:125%;font-style:italic;color:#fff;text-shadow:0 0 16px var(--pink),0 0 42px rgba(255,111,181,.6)}
+.lead{margin:14px 0 24px;color:#ddd3f5;font-size:17px}
+.label{margin:0 0 8px;color:var(--mut);font-size:14px;font-weight:600}
+.seg{display:flex;gap:8px;margin-bottom:24px}
+.seg button{flex:1;min-height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:18px}
+.seg button[aria-pressed=true]{background:rgba(255,111,181,.18);box-shadow:inset 0 0 0 2px var(--pink)}
+.seg button i{display:inline-block;width:10px;height:10px;margin:0 2px;border-radius:50%;vertical-align:1px}
+.go{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--pink);color:#1a0820;font-size:21px;font-weight:800;font-stretch:112%;box-shadow:0 12px 30px -8px rgba(255,111,181,.7)}
+.go:hover{filter:brightness(1.07)}
+.best{margin:16px 0 0;color:var(--mut);font-size:15px;text-align:center}
+.keys{margin:14px 0 0;color:var(--mut);font-size:14px;text-align:center}
+
+#score .card{width:min(760px,100%)}
+#score h2{margin:0 0 4px;font-size:30px;font-weight:800;font-stretch:115%}
+#score p{margin:0 0 18px;color:var(--mut)}
+.tbl{overflow-x:auto;margin:0 -6px 22px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mut);font-weight:600;font-size:14px}
+tr.par td{color:var(--mut)}
+td.cur{background:rgba(255,255,255,.06)}
+td .dot{display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:50%;vertical-align:-1px}
+td.u{color:#8dffb0}td.o{color:#ffb38d}
+td.tot{font-weight:800}
+.row2{display:flex;gap:10px}
+.row2 .go{flex:1}
+.ghost{flex:1;min-height:58px;border:0;border-radius:16px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700}
+@media (max-width:560px){.hole span{display:none}.card{padding:22px 20px 24px}#tip{font-size:13px}}
+@media (prefers-reduced-motion:reduce){#msg{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Putt Party mini golf course"></canvas>
+
+<div id="hud" hidden>
+  <div class="hole"><b id="hNo">Hole 1</b><span id="hName"></span><span id="hPar"></span></div>
+  <div class="turn" aria-live="polite"><i id="tDot"></i><span id="tName"></span><b id="tStrokes">0</b></div>
+  <button class="ib" id="cardBtn" aria-label="Scorecard" title="Scorecard (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM5 9h14M5 14h14M10 4v16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  <button class="ib" id="snd" aria-label="Sound" aria-pressed="true"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="ib" id="menuBtn" aria-label="Menu" title="Menu (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+</div>
+<div id="tip" hidden>Drag back from anywhere and let go to putt</div>
+<div id="msg" aria-live="polite"></div>
+
+<section id="menu" class="screen">
+  <div class="card">
+    <a id="arcade" class="arc" href="https://ghengis-gort.github.io/math/" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Gort Arcade</a>
+    <h1>Putt Party</h1>
+    <p class="lead">Nine holes of glow-in-the-dark mini golf. Bumpers, slopes, sand, a windmill and a portal. Pass the computer around with up to three friends.</p>
+    <p class="label" id="plLabel">Players</p>
+    <div class="seg" id="players" role="group" aria-labelledby="plLabel"></div>
+    <button class="go" id="play">Play 9 holes</button>
+    <p class="best" id="best"></p>
+    <p class="keys">Drag back and let go to putt. On a keyboard: ← → aim, hold Space for power.</p>
+  </div>
+</section>
+
+<section id="score" class="screen" hidden>
+  <div class="card">
+    <h2 id="scH">Scorecard</h2>
+    <p id="scP"></p>
+    <div class="tbl"><table id="scT"></table></div>
+    <div class="row2"><button class="ghost" id="scMenu">Menu</button><button class="go" id="scGo">Next hole</button></div>
+  </div>
+</section>
+
+<script src="../kit/kit.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const C = 40, R = 8, CUP = 13, VMAX = 860, MAXSTROKES = 8;
+const BALLS = [['Pink', '#ff6fb5'], ['Blue', '#5fe3ff'], ['Yellow', '#ffd84d'], ['Green', '#9dff6b']];
+const SLOPE = { '>': [1, 0], '<': [-1, 0], '^': [0, -1], 'v': [0, 1] };
+const SAVE = 'puttParty.v1';
+
+/* ---- the course. # wall  . green  s sand  w water  i ice  > < ^ v slope  o bumper  T tee  H cup  P portal in  Q portal out ---- */
+const HOLES = [
+  { name: 'Warm Up', par: 2, glow: '#ff6fb5', map: [
+    '####################',
+    '###..............###',
+    '###.T..........H.###',
+    '###..............###',
+    '####################'] },
+  { name: 'Dogleg', par: 3, glow: '#5fe3ff', map: [
+    '######################',
+    '#.T......#############',
+    '#........#############',
+    '#........#############',
+    '#####....#############',
+    '#####....#############',
+    '#####...............##',
+    '#####...............##',
+    '#####............H..##',
+    '######################'] },
+  { name: 'Bumper Alley', par: 3, glow: '#ffd84d', map: [
+    '########################',
+    '#......................#',
+    '#.T...o....o....o......#',
+    '#.......o....o....o....#',
+    '#....o....o....o.....H.#',
+    '#......................#',
+    '########################'] },
+  { name: 'The Hill', par: 3, glow: '#9dff6b', map: [
+    '########################',
+    '#..........vvvvv.......#',
+    '#.T...<<<<<vvvvv....H..#',
+    '#.....<<<<<vvvvv.......#',
+    '#..........vvvvv.......#',
+    '########################'] },
+  { name: 'Sand Trap', par: 4, glow: '#ff9a4d', map: [
+    '########################',
+    '#.T......sss...........#',
+    '#........sss...........#',
+    '#......................#',
+    '###############........#',
+    '#..........sss.........#',
+    '#.H........sss.........#',
+    '#......................#',
+    '########################'] },
+  { name: 'Island Green', par: 3, glow: '#5fe3ff', map: [
+    '########################',
+    '#wwwwwwwwwwwwwwwwwwwwww#',
+    '#w.....wwwwwwww......ww#',
+    '#w.T...wwwwwwww...H..ww#',
+    '#w....................w#',
+    '#w....................w#',
+    '#w.....wwwwwwww......ww#',
+    '#wwwwwwwwwwwwwwwwwwwwww#',
+    '########################'] },
+  { name: 'Windmill', par: 3, glow: '#ff6fb5', mill: { x: 10.5, y: 3, len: 1.25, w: 1.9 }, map: [
+    '########################',
+    '#.........#............#',
+    '#.T....................#',
+    '#......................#',
+    '#.........#..........H.#',
+    '########################'] },
+  { name: 'Sliders', par: 3, glow: '#c08bff', sliders: [{ x: 9.5, y: 4.5, len: 1.7, ax: 2.3, period: 2.4, ph: 0 }, { x: 6.5, y: 8.5, len: 1.7, ax: 2.3, period: 2.0, ph: 1.7 }], map: [
+    '################',
+    '#..............#',
+    '#.T............#',
+    '#..............#',
+    '########...#####',
+    '#..............#',
+    '#..............#',
+    '#..............#',
+    '#####...########',
+    '#..............#',
+    '#..........H...#',
+    '################'] },
+  { name: 'Portal', par: 3, glow: '#ffd84d', map: [
+    '########################',
+    '#......#...............#',
+    '#.T..P.#.Q..iiiiiii....#',
+    '#......#....iiiiiii..H.#',
+    '########....iiiiiii....#',
+    '########...............#',
+    '########################'] }
+];
+
+/* ---- turning a map into walls, hazards and things ---- */
+function build(def, index) {
+  const rows = def.map, H = rows.length, W = Math.max(...rows.map(r => r.length));
+  const cell = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? '#' : (rows[y][x] || '#');
+  const open = (x, y) => cell(x, y) !== '#';
+  const L = { def, index, W, H, cell, segs: [], bumpers: [], tee: null, cup: null, pin: null, pout: null, minX: W, minY: H, maxX: 0, maxY: 0 };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const ch = cell(x, y), cx = (x + .5) * C, cy = (y + .5) * C;
+    if (ch === '#') continue;
+    L.minX = Math.min(L.minX, x); L.minY = Math.min(L.minY, y); L.maxX = Math.max(L.maxX, x + 1); L.maxY = Math.max(L.maxY, y + 1);
+    if (ch === 'T') L.tee = { x: cx, y: cy };
+    if (ch === 'H') L.cup = { x: cx, y: cy };
+    if (ch === 'o') L.bumpers.push({ x: cx, y: cy, r: 14, flash: 0 });
+    if (ch === 'P') L.pin = { x: cx, y: cy };
+    if (ch === 'Q') L.pout = { x: cx, y: cy };
+  }
+  // walls run along every edge between an open cell and a wall cell; neighbours on one line are joined into one wall
+  for (let y = 0; y <= H; y++) {
+    let run = -1;
+    for (let x = 0; x <= W; x++) {
+      const edge = x < W && open(x, y - 1) !== open(x, y);
+      if (edge && run < 0) run = x;
+      if (!edge && run >= 0) { L.segs.push([run * C, y * C, x * C, y * C]); run = -1; }
+    }
+  }
+  for (let x = 0; x <= W; x++) {
+    let run = -1;
+    for (let y = 0; y <= H; y++) {
+      const edge = y < H && open(x - 1, y) !== open(x, y);
+      if (edge && run < 0) run = y;
+      if (!edge && run >= 0) { L.segs.push([x * C, run * C, x * C, y * C]); run = -1; }
+    }
+  }
+  return L;
+}
+const cellAt = (L, x, y) => L.cell(Math.floor(x / C), Math.floor(y / C));
+
+/* ---- things that move: where each blade or slider is at time t, and how fast that spot moves ---- */
+function movers(L, t) {
+  const out = [];
+  const m = L.def.mill;
+  if (m) {
+    const cx = m.x * C, cy = m.y * C, len = m.len * C;
+    for (let k = 0; k < 4; k++) {
+      const a = t * m.w + k * Math.PI / 2;
+      out.push({ x1: cx, y1: cy, x2: cx + Math.cos(a) * len, y2: cy + Math.sin(a) * len, rot: { cx, cy, w: m.w } });
+    }
+  }
+  for (const s of L.def.sliders || []) {
+    const k = 2 * Math.PI / s.period, off = Math.sin(t * k + s.ph) * s.ax * C, vx = Math.cos(t * k + s.ph) * k * s.ax * C;
+    const cx = s.x * C + off, cy = s.y * C, h = s.len * C / 2;
+    out.push({ x1: cx - h, y1: cy, x2: cx + h, y2: cy, vx, vy: 0 });
+  }
+  return out;
+}
+
+/* ---- the state of the game ---- */
+const S = {
+  screen: 'menu', count: Number(Kit.load(SAVE + '.players', 1)) || 1, players: [], hole: 0, turn: 0, L: null, t: 0,
+  phase: 'aim', ball: null, strokes: 0, last: null, aim: null, keyAim: 0, power: 0, charging: false, chargeT: 0,
+  sinkT: 0, waterT: 0, portalT: 0, rollT: 0, trail: []
+};
+const save = Object.assign({ best: null, holes: [], rounds: 0 }, Kit.load(SAVE, {}) || {});
+
+function startRound() {
+  S.players = Array.from({ length: S.count }, (_, i) => ({ name: BALLS[i][0], color: BALLS[i][1], scores: [] }));
+  Kit.save(SAVE + '.players', S.count);
+  S.hole = 0; startHole();
+  show('play');
+}
+function startHole() {
+  S.L = build(HOLES[S.hole], S.hole); S.t = 0; S.turn = 0;
+  layout(); prerender();
+  startTurn(false);
+  $('hNo').textContent = `Hole ${S.hole + 1}`;
+  $('hName').textContent = HOLES[S.hole].name;
+  $('hPar').textContent = `Par ${HOLES[S.hole].par}`;
+}
+function startTurn(announce = true) {
+  const L = S.L;
+  S.ball = { x: L.tee.x, y: L.tee.y, vx: 0, vy: 0, scale: 1 };
+  S.last = { x: L.tee.x, y: L.tee.y }; S.strokes = 0; S.phase = 'aim'; S.trail = []; S.aim = null; S.charging = false; S.power = 0;
+  S.keyAim = Math.atan2(L.cup.y - L.tee.y, L.cup.x - L.tee.x);
+  refreshTurn();
+  if (announce && S.players.length > 1) say(`${cur().name}'s turn`, '', cur().color);
+}
+const cur = () => S.players[S.turn];
+function refreshTurn() {
+  $('tDot').style.background = cur().color; $('tDot').style.color = cur().color;
+  $('tName').textContent = S.players.length > 1 ? cur().name : 'Strokes';
+  $('tStrokes').textContent = S.strokes;
+}
+
+/* ---- messages in the middle of the screen ---- */
+let msgT = 0;
+function say(big, small = '', color = '#ff6fb5') {
+  const m = $('msg');
+  m.innerHTML = '';
+  m.append(big);
+  if (small) { const s = document.createElement('small'); s.textContent = small; m.append(s); }
+  m.style.setProperty('--c', color);
+  m.classList.add('on'); msgT = 1.6;
+}
+function resultName(n, par) {
+  if (n === 1) return 'Hole in one!';
+  const d = n - par;
+  return d <= -3 ? 'Albatross!' : d === -2 ? 'Eagle!' : d === -1 ? 'Birdie!' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : d === 2 ? 'Double bogey' : `${d} over par`;
+}
+
+/* ---- putting ---- */
+function shoot(angle, power) {
+  if (S.phase !== 'aim' || S.screen !== 'play') return;
+  power = Math.max(0, Math.min(1, power));
+  const sp = VMAX * Math.pow(power, 1.25);
+  S.ball.vx = Math.cos(angle) * sp; S.ball.vy = Math.sin(angle) * sp;
+  S.last = { x: S.ball.x, y: S.ball.y };
+  S.strokes++; S.phase = 'roll'; S.rollT = 0; S.rest = 0; S.keyAim = angle;
+  refreshTurn();
+  $('tip').style.opacity = 0;
+  Kit.tone({ f: 1300, f2: 500, t: 0.07, type: 'triangle', v: 0.12 + 0.25 * power });
+  Kit.noise({ t: 0.05, v: 0.12 + 0.2 * power, f: 3000, type: 'bandpass', q: 2 });
+}
+function finishBall(sunk) {
+  const p = cur(), par = HOLES[S.hole].par;
+  const n = sunk ? S.strokes : MAXSTROKES;
+  p.scores[S.hole] = n;
+  if (sunk) {
+    say(resultName(n, par), S.players.length > 1 ? p.name : '', n <= par ? '#8dffb0' : p.color);
+    [523, 659, 784, 1046].forEach((f, i) => Kit.tone({ f, t: 0.16, type: 'triangle', v: 0.16, delay: i * 0.08 }));
+  } else say('Picked up', `${MAXSTROKES} strokes`, '#ffb38d');
+  S.phase = 'done'; S.doneT = 1.3;
+}
+function nextTurn() {
+  if (S.turn < S.players.length - 1) { S.turn++; startTurn(true); return; }
+  showCard(true);
+}
+
+/* ---- physics ---- */
+function hitSeg(b, x1, y1, x2, y2, e, vx0, vy0) {
+  const sx = x2 - x1, sy = y2 - y1, l2 = sx * sx + sy * sy || 1;
+  let t = ((b.x - x1) * sx + (b.y - y1) * sy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const px = x1 + sx * t, py = y1 + sy * t;
+  let dx = b.x - px, dy = b.y - py, d2 = dx * dx + dy * dy;
+  if (d2 >= R * R) return 0;
+  let d = Math.sqrt(d2), nx, ny;
+  if (d < 1e-6) { const l = Math.sqrt(l2); nx = -sy / l; ny = sx / l; if (nx * b.vx + ny * b.vy > 0) { nx = -nx; ny = -ny; } d = 0; }
+  else { nx = dx / d; ny = dy / d; }
+  b.x = px + nx * R; b.y = py + ny * R;
+  const rvx = b.vx - vx0, rvy = b.vy - vy0, vn = rvx * nx + rvy * ny;
+  if (vn >= 0) return 0;
+  b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
+  b.vx = vx0 + (b.vx - vx0) * 0.985; b.vy = vy0 + (b.vy - vy0) * 0.985;
+  return -vn;
+}
+let bonkT = 0;
+function bonk(v, f = 260) {
+  if (v < 40 || bonkT > 0) return;
+  bonkT = 0.05;
+  Kit.tone({ f: f + Math.min(400, v * 0.3), t: 0.06, type: 'sine', v: Math.min(0.3, v / 1400) });
+}
+function physics(h) {
+  const L = S.L, b = S.ball;
+  const sp0 = Math.hypot(b.vx, b.vy);
+  const n = Math.max(1, Math.ceil(sp0 * h / (R * 0.45)));
+  const dt = h / n;
+  for (let k = 0; k < n; k++) {
+    const t = S.t - h + dt * (k + 1);
+    const c = cellAt(L, b.x, b.y);
+    let fr = 175, ax = 0, ay = 0;
+    if (c === 's') fr = 950; else if (c === 'i') fr = 28;
+    const sl = SLOPE[c]; if (sl) { ax += sl[0] * 290; ay += sl[1] * 290; }
+    const dx = L.cup.x - b.x, dy = L.cup.y - b.y, dc = Math.hypot(dx, dy);
+    if (dc < CUP + 4 && dc > 0.01) { ax += dx / dc * 700; ay += dy / dc * 700; }
+    b.vx += ax * dt; b.vy += ay * dt;
+    const sp = Math.hypot(b.vx, b.vy);
+    if (sp > 0) { const ns = Math.max(0, sp - fr * dt) * (1 - (c === 'i' ? 0.05 : 0.3) * dt); b.vx *= ns / sp; b.vy *= ns / sp; }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    for (const s of L.segs) bonk(hitSeg(b, s[0], s[1], s[2], s[3], 0.72, 0, 0));
+    for (const m of movers(L, t)) {
+      let vx = m.vx || 0, vy = m.vy || 0;
+      if (m.rot) {   // the blade's speed where the ball touches it
+        const sx = m.x2 - m.x1, sy = m.y2 - m.y1, l2 = sx * sx + sy * sy;
+        let u = ((b.x - m.x1) * sx + (b.y - m.y1) * sy) / l2; u = Math.max(0, Math.min(1, u));
+        const px = m.x1 + sx * u, py = m.y1 + sy * u;
+        vx = -m.rot.w * (py - m.rot.cy); vy = m.rot.w * (px - m.rot.cx);
+      }
+      bonk(hitSeg(b, m.x1, m.y1, m.x2, m.y2, 0.6, vx, vy), 180);
+    }
+    if (L.def.mill) {   // the hub in the middle of the windmill
+      const m = L.def.mill, hx = m.x * C, hy = m.y * C, ex = b.x - hx, ey = b.y - hy, ed = Math.hypot(ex, ey);
+      if (ed < R + 7 && ed > 0) {
+        const nx = ex / ed, ny = ey / ed; b.x = hx + nx * (R + 7); b.y = hy + ny * (R + 7);
+        const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; bonk(-vn, 180); }
+      }
+    }
+    for (const u of L.bumpers) {
+      const ex = b.x - u.x, ey = b.y - u.y, ed = Math.hypot(ex, ey);
+      if (ed < R + u.r && ed > 0) {
+        const nx = ex / ed, ny = ey / ed; b.x = u.x + nx * (R + u.r); b.y = u.y + ny * (R + u.r);
+        const vn = b.vx * nx + b.vy * ny;
+        if (vn < 0) {
+          b.vx -= 2.25 * vn * nx; b.vy -= 2.25 * vn * ny;   // bumpers give the ball a kick
+          const s2 = Math.hypot(b.vx, b.vy); if (s2 > VMAX) { b.vx *= VMAX / s2; b.vy *= VMAX / s2; }
+          u.flash = 1;
+          Kit.tone({ f: 620, f2: 980, t: 0.09, type: 'square', v: 0.12 });
+        }
+      }
+    }
+  }
+}
+function update(h) {
+  if (bonkT > 0) bonkT -= h;
+  if (msgT > 0 && (msgT -= h) <= 0) $('msg').classList.remove('on');
+  if (!S.L) return;
+  S.t += h;
+  for (const u of S.L.bumpers) u.flash = Math.max(0, u.flash - h * 3);
+  if (S.screen !== 'play') return;
+  const L = S.L, b = S.ball;
+  if (S.charging) { S.chargeT += h; const q = (S.chargeT / 1.3) % 2; S.power = q < 1 ? q : 2 - q; }
+  if (S.phase === 'aim' && !S.aim) {   // keyboard aiming
+    const k = Kit.keys, fine = k.has('ShiftLeft') || k.has('ShiftRight') ? 0.35 : 1.6;
+    if (k.has('ArrowLeft') || k.has('KeyA')) S.keyAim -= fine * h;
+    if (k.has('ArrowRight') || k.has('KeyD')) S.keyAim += fine * h;
+  }
+  if (S.phase === 'done') {
+    if ((S.doneT -= h) <= 0) { S.phase = 'wait'; nextTurn(); }
+  } else if (S.phase === 'roll') {
+    S.rollT += h;
+    physics(h);
+    S.trail.push(b.x, b.y); if (S.trail.length > 36) S.trail.splice(0, 2);
+    const c = cellAt(L, b.x, b.y), sp = Math.hypot(b.vx, b.vy);
+    if (S.portalT > 0) S.portalT -= h;
+    if (L.pin && S.portalT <= 0 && Math.hypot(b.x - L.pin.x, b.y - L.pin.y) < 13) {
+      const a = Math.atan2(b.vy, b.vx);
+      b.x = L.pout.x + Math.cos(a) * 14; b.y = L.pout.y + Math.sin(a) * 14; S.portalT = 0.6; S.trail = [];
+      Kit.tone({ f: 300, f2: 1400, t: 0.25, type: 'sine', v: 0.2 });
+    }
+    const dc = Math.hypot(b.x - L.cup.x, b.y - L.cup.y);
+    if (dc < CUP * 0.75 && sp < 430) { S.phase = 'sink'; S.sinkT = 0; b.vx = b.vy = 0; Kit.tone({ f: 200, f2: 90, t: 0.15, type: 'sine', v: 0.3 }); return; }
+    if (c === 'w') {
+      S.phase = 'water'; S.waterT = 0; b.vx = b.vy = 0;
+      Kit.noise({ t: 0.5, v: 0.35, f: 1600, f2: 250 });
+      say('Splash!', '+1 stroke', '#5fe3ff');
+      return;
+    }
+    if (c === '#') { b.x = S.last.x; b.y = S.last.y; b.vx = b.vy = 0; }   // escaped the course somehow: put it back
+    S.rest = sp < 5 ? S.rest + h : 0;
+    if (S.rest > 0.2 || S.rollT > 30) {
+      b.vx = b.vy = 0; S.trail = [];
+      if (S.strokes >= MAXSTROKES) { finishBall(false); return; }
+      S.phase = 'aim'; S.keyAim = Math.atan2(L.cup.y - b.y, L.cup.x - b.x);
+    }
+  } else if (S.phase === 'sink') {
+    S.sinkT += h; b.x += (L.cup.x - b.x) * Math.min(1, h * 12); b.y += (L.cup.y - b.y) * Math.min(1, h * 12);
+    b.scale = Math.max(0, 1 - S.sinkT * 2.2);
+    if (S.sinkT > 0.45) finishBall(true);
+  } else if (S.phase === 'water') {
+    S.waterT += h; b.scale = Math.max(0, 1 - S.waterT * 3);
+    if (S.waterT > 0.9) {
+      S.strokes++; refreshTurn();
+      b.x = S.last.x; b.y = S.last.y; b.scale = 1; S.trail = [];
+      if (S.strokes >= MAXSTROKES) finishBall(false); else S.phase = 'aim';
+    }
+  }
+}
+
+/* ---- drawing ---- */
+let view = { s: 1, ox: 0, oy: 0, d: 1, w: 0, h: 0 }, bake = null;
+// On a phone held upright, a wide hole is turned on its side so it fills the screen
+function layout() {
+  const r = Kit.sharp(cv); view.d = r.d; view.w = r.w; view.h = r.h;
+  if (!S.L) return;
+  const L = S.L, top = 66, pad = 14, bottom = 46;
+  const ww = (L.maxX - L.minX + 1) * C, wh = (L.maxY - L.minY + 1) * C;
+  const X0 = (L.minX - 0.5) * C, Y0 = (L.minY - 0.5) * C, aw = r.w - pad * 2, ah = r.h - top - bottom;
+  const flat = Math.min(aw / ww, ah / wh), turned = Math.min(aw / wh, ah / ww);
+  view.rot = turned > flat * 1.15;
+  if (view.rot) {
+    view.s = turned;
+    view.ox = r.w / 2 + (Y0 + wh / 2) * view.s;
+    view.oy = top + ah / 2 - (X0 + ww / 2) * view.s;
+  } else {
+    view.s = flat;
+    view.ox = r.w / 2 - (X0 + ww / 2) * view.s;
+    view.oy = top + ah / 2 - (Y0 + wh / 2) * view.s;
+  }
+}
+function worldMatrix() {
+  const k = view.s * view.d, e = Math.round(view.ox * view.d), f = Math.round(view.oy * view.d);
+  if (view.rot) ctx.setTransform(0, k, -k, 0, e, f); else ctx.setTransform(k, 0, 0, k, e, f);
+}
+function prerender() {
+  const L = S.L; if (!L) return;
+  const k = view.s * view.d;
+  bake = document.createElement('canvas');
+  bake.width = Math.ceil((L.maxX + 1) * C * k); bake.height = Math.ceil((L.maxY + 1) * C * k);
+  const g = bake.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
+  const glow = L.def.glow;
+  // a soft shadow under the whole course
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 30 * k; g.shadowOffsetY = 10 * k; g.fillStyle = '#0b2a1e';
+  for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) if (L.cell(x, y) !== '#') g.fillRect(x * C - .5, y * C - .5, C + 1, C + 1);
+  g.restore();
+  for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
+    const ch = L.cell(x, y); if (ch === '#') continue;
+    const X = x * C, Y = y * C;
+    const stripe = ((x + y) >> 1) % 2;
+    g.fillStyle = stripe ? '#1f9a5f' : '#1c8d57';
+    g.fillRect(X, Y, C + .6, C + .6);
+    if (ch === 's') {
+      g.fillStyle = '#dcc48d'; roundCell(g, L, x, y, 's');
+      g.fillStyle = 'rgba(150,115,60,.45)';
+      for (let i = 0; i < 9; i++) { const rx = hash(x * 13 + y * 7 + i) * C, ry = hash(x * 5 + y * 17 + i * 3) * C; g.fillRect(X + rx, Y + ry, 1.6, 1.6); }
+    } else if (ch === 'w') { g.fillStyle = '#1b56c4'; roundCell(g, L, x, y, 'w'); }
+    else if (ch === 'i') { g.fillStyle = '#a9e2ff'; g.fillRect(X, Y, C + .6, C + .6); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X + 6, Y + C - 8); g.lineTo(X + 16, Y + C - 18); g.moveTo(X + 20, Y + C - 6); g.lineTo(X + 34, Y + C - 20); g.stroke(); }
+    else if (SLOPE[ch]) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(X, Y, C, C); }
+    if (ch === 'T') { g.fillStyle = '#145c3b'; g.fillRect(X + 6, Y + 6, C - 12, C - 12); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1.5; g.strokeRect(X + 6, Y + 6, C - 12, C - 12); }
+  }
+  // walls: dark blocks with a glowing edge
+  g.lineCap = 'round';
+  g.save(); g.shadowColor = glow; g.shadowBlur = 16 * k; g.strokeStyle = glow; g.lineWidth = 6;
+  g.beginPath(); for (const s of L.segs) { g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); } g.stroke(); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2;
+  g.beginPath(); for (const s of L.segs) { g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); } g.stroke();
+}
+// sand and water get rounded corners where they meet the grass, so they look like real hazards and not tiles
+function roundCell(g, L, x, y, ch) {
+  const same = (dx, dy) => { const c = L.cell(x + dx, y + dy); return c === ch || c === '#'; };
+  const r = 14, X = x * C, Y = y * C;
+  const tl = !same(-1, 0) && !same(0, -1) ? r : 0, tr = !same(1, 0) && !same(0, -1) ? r : 0;
+  const br = !same(1, 0) && !same(0, 1) ? r : 0, bl = !same(-1, 0) && !same(0, 1) ? r : 0;
+  g.beginPath();
+  if (g.roundRect) g.roundRect(X - .3, Y - .3, C + .9, C + .9, [tl, tr, br, bl]); else g.rect(X - .3, Y - .3, C + .9, C + .9);
+  g.fill();
+}
+function hash(n) { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); }
+
+function draw() {
+  const r = Kit.sharp(cv);
+  if (r.w !== view.w || r.h !== view.h) { layout(); prerender(); }
+  const d = view.d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  const bg = ctx.createRadialGradient(r.w / 2, r.h * .45, 0, r.w / 2, r.h * .45, Math.max(r.w, r.h) * .7);
+  bg.addColorStop(0, '#1a1438'); bg.addColorStop(1, '#0a0818');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, r.w, r.h);
+  if (!S.L) return;
+  const L = S.L, s = view.s, t = S.t;
+  worldMatrix();
+  if (bake) ctx.drawImage(bake, 0, 0, bake.width / (s * d), bake.height / (s * d));
+  // moving water and slopes
+  for (let y = L.minY; y < L.maxY; y++) for (let x = L.minX; x < L.maxX; x++) {
+    const ch = L.cell(x, y), X = x * C, Y = y * C;
+    if (ch === 'w') {
+      ctx.strokeStyle = 'rgba(150,210,255,.35)'; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let i = 0; i < 2; i++) { const yy = Y + 12 + i * 16 + Math.sin(t * 2 + x * .9 + i) * 3; ctx.moveTo(X + 8, yy); ctx.quadraticCurveTo(X + 20, yy - 4, X + 32, yy); }
+      ctx.stroke();
+    } else if (SLOPE[ch]) {
+      const [ux, uy] = SLOPE[ch], ph = (t * 0.9) % 1;
+      ctx.strokeStyle = 'rgba(190,255,215,.32)'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 2; i++) {
+        const o = ((i * 0.5 + ph) % 1 - 0.5) * C, cx = X + C / 2 + ux * o, cy = Y + C / 2 + uy * o, a = 7;
+        ctx.moveTo(cx - ux * a + uy * a, cy - uy * a - ux * a); ctx.lineTo(cx, cy); ctx.lineTo(cx - ux * a - uy * a, cy - uy * a + ux * a);
+      }
+      ctx.stroke();
+    }
+  }
+  // portals
+  if (L.pin) for (const [p, col] of [[L.pin, '#ff9a4d'], [L.pout, '#5fe3ff']]) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.shadowColor = col; ctx.shadowBlur = 14;
+    for (let i = 0; i < 3; i++) { ctx.strokeStyle = col; ctx.globalAlpha = 0.9 - i * 0.25; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 14 - i * 4, t * (3 + i) + i, t * (3 + i) + i + 4.4); ctx.stroke(); }
+    ctx.restore();
+  }
+  // bumpers
+  for (const u of L.bumpers) {
+    ctx.save(); ctx.shadowColor = '#ff6fb5'; ctx.shadowBlur = 10 + u.flash * 18;
+    ctx.fillStyle = u.flash > 0 ? `rgb(255,${140 + u.flash * 115},${200 + u.flash * 55})` : '#e8448f';
+    ctx.beginPath(); ctx.arc(u.x, u.y, u.r + u.flash * 2, 0, 7); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(u.x, u.y, u.r - 4, 0, 7); ctx.stroke();
+  }
+  // the cup and its flag
+  const cp = L.cup;
+  ctx.fillStyle = '#0a1a12'; ctx.beginPath(); ctx.arc(cp.x, cp.y, CUP, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(cp.x + 1.5, cp.y + 1.5, CUP - 3, 0, 7); ctx.fill();
+  // things that move
+  for (const m of movers(L, t)) {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(m.x1 + 3, m.y1 + 4); ctx.lineTo(m.x2 + 3, m.y2 + 4); ctx.stroke();
+    ctx.strokeStyle = m.rot ? '#f3e9ff' : '#c08bff'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(m.x1, m.y1); ctx.lineTo(m.x2, m.y2); ctx.stroke();
+  }
+  if (L.def.mill) {
+    const m = L.def.mill; ctx.fillStyle = '#ff6fb5'; ctx.beginPath(); ctx.arc(m.x * C, m.y * C, 8, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(m.x * C, m.y * C, 3, 0, 7); ctx.fill();
+  }
+  // the flag sits above everything except the ball
+  const wave = Math.sin(t * 4) * 2;
+  ctx.save(); ctx.translate(cp.x, cp.y); if (view.rot) ctx.rotate(-Math.PI / 2);   // the flag always stands up on the screen
+  ctx.strokeStyle = '#eee'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -44); ctx.stroke();
+  ctx.fillStyle = cur() ? cur().color : '#ff6fb5';
+  ctx.beginPath(); ctx.moveTo(0, -44); ctx.quadraticCurveTo(12, -40 + wave, 24, -37 + wave); ctx.quadraticCurveTo(12, -33 - wave, 0, -30); ctx.fill();
+  ctx.restore();
+  // the ball, its trail and the aiming arrow
+  const b = S.ball;
+  if (b && S.screen === 'play') {
+    const col = cur().color;
+    for (let i = 0; i + 1 < S.trail.length; i += 2) {
+      const a = i / S.trail.length; ctx.fillStyle = col; ctx.globalAlpha = a * 0.35;
+      ctx.beginPath(); ctx.arc(S.trail[i], S.trail[i + 1], R * a, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (S.phase === 'aim') drawAim(b, col);
+    const rr = R * b.scale;
+    if (rr > 0.2) {
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(b.x + 2, b.y + 3, rr, 0, 7); ctx.fill();
+      const gr = ctx.createRadialGradient(b.x - rr * .35, b.y - rr * .4, rr * .1, b.x, b.y, rr);
+      gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#cfd3e0');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(b.x, b.y, rr, 0, 7); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(b.x, b.y, rr + 1.2, 0, 7); ctx.stroke();
+    }
+  }
+}
+function aimNow() {
+  if (S.aim) return { a: S.aim.a, p: S.aim.p };
+  return { a: S.keyAim, p: S.charging ? S.power : 0 };
+}
+function drawAim(b, col) {
+  const { a, p } = aimNow(), ux = Math.cos(a), uy = Math.sin(a);
+  // a dotted guide line shows where the ball starts out going
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  const n = S.aim || S.charging ? 6 : 4;
+  for (let i = 1; i <= n; i++) { ctx.beginPath(); ctx.arc(b.x + ux * (R + 8 + i * 11), b.y + uy * (R + 8 + i * 11), 1.8, 0, 7); ctx.fill(); }
+  if (p > 0) {
+    const len = 18 + p * 70, hue = 130 - p * 130;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(a);
+    ctx.fillStyle = `hsl(${hue} 95% 60%)`; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.moveTo(R + 4, -4); ctx.lineTo(R + 4 + len, -4); ctx.lineTo(R + 4 + len, -9); ctx.lineTo(R + 16 + len, 0);
+    ctx.lineTo(R + 4 + len, 9); ctx.lineTo(R + 4 + len, 4); ctx.lineTo(R + 4, 4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ---- pointer: drag back, let go ---- */
+const MAXDRAG = 170;
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  if (S.screen !== 'play' || S.phase !== 'aim') return;
+  cv.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  S.aim = { a: S.keyAim, p: 0 };
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = drag.x - e.clientX, dy = drag.y - e.clientY, len = Math.hypot(dx, dy);
+  if (len > 6) S.aim = { a: view.rot ? Math.atan2(-dx, dy) : Math.atan2(dy, dx), p: Math.min(1, len / MAXDRAG) };
+  else S.aim.p = 0;
+});
+const endDrag = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag = null;
+  const a = S.aim; S.aim = null;
+  if (a && a.p > 0.04 && e.type === 'pointerup') shoot(a.a, a.p);
+};
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+
+/* ---- keys ---- */
+addEventListener('keydown', e => {
+  if (S.screen === 'play') {
+    if (e.code === 'Space') { e.preventDefault(); if (!e.repeat && S.phase === 'aim' && !S.charging) { S.charging = true; S.chargeT = 0; S.power = 0; } }
+    if (e.code === 'Escape') openMenu();
+    if (e.code === 'KeyC') showCard(false);
+    if (e.code.startsWith('Arrow')) e.preventDefault();
+  } else if (S.screen === 'card' && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); $('scGo').click(); }
+  else if (S.screen === 'card' && e.code === 'Escape' && !S.cardEnd) closeCard();
+});
+addEventListener('keyup', e => {
+  if (e.code === 'Space' && S.charging) { S.charging = false; if (S.power > 0.04) shoot(S.keyAim, S.power); S.power = 0; }
+});
+
+/* ---- screens ---- */
+function show(screen) {
+  S.screen = screen;
+  $('menu').hidden = screen !== 'menu';
+  $('score').hidden = screen !== 'card';
+  $('hud').hidden = screen === 'menu';
+  $('tip').hidden = screen !== 'play';
+}
+function openMenu() {
+  if (S.screen !== 'menu') S.prev = S.screen;
+  S.wasPlaying = S.players.length > 0 && S.screen !== 'menu';
+  $('play').textContent = S.wasPlaying ? 'New game' : 'Play 9 holes';
+  menuResume.hidden = !S.wasPlaying;
+  show('menu');
+}
+const menuResume = document.createElement('button');
+menuResume.className = 'ghost'; menuResume.textContent = 'Keep playing'; menuResume.style.cssText = 'width:100%;margin-top:10px;min-height:50px';
+menuResume.hidden = true;
+menuResume.addEventListener('click', () => show(S.prev === 'card' ? 'card' : 'play'));
+$('play').after(menuResume);
+
+function showCard(betweenHoles) {
+  const last = S.hole === HOLES.length - 1;
+  S.cardEnd = betweenHoles;
+  const tot = p => p.scores.reduce((a, b) => a + (b || 0), 0);
+  const parTo = i => HOLES.slice(0, i + 1).reduce((a, h) => a + h.par, 0);
+  const done = S.players[S.players.length - 1].scores.length;   // holes everyone has finished
+  let html = '<thead><tr><th>Hole</th>' + HOLES.map((h, i) => `<th>${i + 1}</th>`).join('') + '<th>Total</th></tr></thead><tbody>';
+  html += '<tr class="par"><td>Par</td>' + HOLES.map(h => `<td>${h.par}</td>`).join('') + `<td>${parTo(HOLES.length - 1)}</td></tr>`;
+  for (const p of S.players) {
+    html += `<tr><td><span class="dot" style="background:${p.color}"></span>${p.name}</td>`;
+    HOLES.forEach((h, i) => {
+      const v = p.scores[i], cls = v == null ? '' : v < h.par ? 'u' : v > h.par ? 'o' : '';
+      html += `<td class="${cls}${i === S.hole ? ' cur' : ''}">${v == null ? '' : v}</td>`;
+    });
+    html += `<td class="tot">${tot(p)}</td></tr>`;
+  }
+  $('scT').innerHTML = html + '</tbody>';
+  if (betweenHoles && last) {
+    const best = Math.min(...S.players.map(tot)), winners = S.players.filter(p => tot(p) === best);
+    const rel = best - parTo(HOLES.length - 1);
+    $('scH').textContent = S.players.length > 1 ? (winners.length > 1 ? 'A tie!' : `${winners[0].name} wins!`) : 'Round finished';
+    $('scP').textContent = `${S.players.length > 1 ? 'Winning score' : 'You shot'} ${best}, ${rel === 0 ? 'even par' : Math.abs(rel) + (rel > 0 ? ' over par' : ' under par')}.`;
+    $('scGo').textContent = 'Play again';
+    recordRound();
+  } else if (betweenHoles) {
+    $('scH').textContent = `After hole ${S.hole + 1}`;
+    const leader = S.players.length > 1 ? S.players.slice().sort((a, b) => tot(a) - tot(b))[0] : null;
+    $('scP').textContent = leader ? `${leader.name} leads. Next: ${HOLES[S.hole + 1].name}, par ${HOLES[S.hole + 1].par}.` : `Next: ${HOLES[S.hole + 1].name}, par ${HOLES[S.hole + 1].par}.`;
+    $('scGo').textContent = 'Next hole';
+  } else {
+    $('scH').textContent = 'Scorecard'; $('scP').textContent = `Hole ${S.hole + 1}, ${done} of ${HOLES.length} holes done.`;
+    $('scGo').textContent = 'Back to the hole';
+  }
+  show('card');
+  $('scGo').focus();
+}
+function closeCard() { show('play'); }
+$('scGo').addEventListener('click', () => {
+  if (!S.cardEnd) return closeCard();
+  if (S.hole === HOLES.length - 1) { startRound(); return; }
+  S.hole++; startHole(); show('play');
+  say(`Hole ${S.hole + 1}`, `${HOLES[S.hole].name}, par ${HOLES[S.hole].par}`, HOLES[S.hole].glow);
+});
+$('scMenu').addEventListener('click', openMenu);
+$('cardBtn').addEventListener('click', () => showCard(false));
+$('menuBtn').addEventListener('click', openMenu);
+$('play').addEventListener('click', () => { Kit.unlock(); startRound(); say('Hole 1', `${HOLES[0].name}, par ${HOLES[0].par}`, HOLES[0].glow); });
+
+function recordRound() {
+  save.rounds = (save.rounds | 0) + 1;
+  for (const p of S.players) {
+    const total = p.scores.reduce((a, b) => a + b, 0);
+    if (save.best == null || total < save.best) save.best = total;
+    p.scores.forEach((v, i) => { if (save.holes[i] == null || v < save.holes[i]) save.holes[i] = v; });
+  }
+  Kit.save(SAVE, save); showBest();
+}
+function showBest() {
+  const par = HOLES.reduce((a, h) => a + h.par, 0);
+  $('best').textContent = save.best == null ? `Par for the course is ${par}.` : `Best round: ${save.best} (par ${par}). Rounds played: ${save.rounds}.`;
+}
+
+/* ---- menu: how many players ---- */
+const pl = $('players');
+for (let n = 1; n <= 4; n++) {
+  const bt = document.createElement('button');
+  bt.innerHTML = `${n}<br>` + BALLS.slice(0, n).map(c => `<i style="background:${c[1]}"></i>`).join('');
+  bt.setAttribute('aria-label', n + (n === 1 ? ' player' : ' players'));
+  bt.addEventListener('click', () => { S.count = n; [...pl.children].forEach((c, i) => c.setAttribute('aria-pressed', String(i + 1 === n))); });
+  bt.setAttribute('aria-pressed', String(n === S.count));
+  pl.append(bt);
+}
+const snd = $('snd');
+snd.setAttribute('aria-pressed', String(!Kit.muted));
+snd.addEventListener('click', () => { Kit.unlock(); Kit.setMuted(!Kit.muted); snd.setAttribute('aria-pressed', String(!Kit.muted)); });
+Kit.arcade($('arcade'));
+showBest();
+addEventListener('resize', () => { layout(); prerender(); });
+
+// the menu shows the first hole behind it
+S.L = build(HOLES[0], 0); layout(); prerender();
+Kit.loop(1 / 120, update, draw);
+
+window.__pp = { S, HOLES, build, shoot, startRound, startHole, showCard, update, setHole: i => { S.hole = i; startHole(); show('play'); } };
+})();
+</script>
+</body>
+</html>

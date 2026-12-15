@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gort Arcade</title>
-<meta name="description" content="Play Bridge Builder, Boost Arena, Corner Speed and Storm Chaser free in your browser. No account, no download.">
+<meta name="description" content="Free games in your browser: bridge building, car soccer, jets, storm chasing, mini golf, a space shooter, tower defense and tank battles. No account, no download.">
 <meta name="theme-color" content="#110b1c">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gort Arcade">
 <meta property="og:title" content="Gort Arcade">
-<meta property="og:description" content="Four games, free in your browser: Bridge Builder, Boost Arena, Corner Speed and Storm Chaser.">
+<meta property="og:description" content="Free games in your browser: bridge building, car soccer, jets, storm chasing, mini golf, a space shooter, tower defense and tank battles.">
 <meta property="og:url" content="https://ghengis-gort.github.io/math/">
 <meta property="og:image" content="https://ghengis-gort.github.io/math/shots/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -71,8 +71,9 @@ html:not(.js) .stage img:first-child{opacity:1}
   rgb(17 11 28/.12)}
 
 /* the shelf: one tile per game */
-.shelf{display:flex;align-items:flex-start;gap:10px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:11px;width:94px;padding-top:6px;color:var(--haze);font-size:13.5px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.shelf{position:relative;display:flex;align-items:flex-start;gap:6px;margin:-14px calc(-1 * var(--pad)) 0;padding:14px var(--pad) 10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:var(--pad);-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent)}
+.shelf::-webkit-scrollbar{display:none}
+.tile{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:11px;width:92px;scroll-snap-align:start;padding-top:6px;color:var(--haze);font-size:13.5px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .tile:focus-visible{outline:0}
 .tile:focus-visible .icon{outline:3px solid var(--ink);outline-offset:9px}
 .icon{position:relative;width:72px;height:72px;border-radius:20px;background:#151a22;box-shadow:0 0 0 1px rgb(255 255 255/.14),0 10px 24px rgb(0 0 0/.45);transition:transform .2s ease,box-shadow .2s ease}
@@ -147,9 +148,9 @@ footer p{margin:0}
   .hero::before{background:radial-gradient(70% 40% at 0% 60%,color-mix(in oklab,var(--accent) 14%,transparent),transparent 72%)}
   .stage{left:0;bottom:auto;height:56.25vw}
   .stage::after{background:linear-gradient(0deg,var(--night) 0,rgb(17 11 28/0) 55%),linear-gradient(180deg,rgb(17 11 28/.35) 0,rgb(17 11 28/0) 30%)}
-  .shelf{justify-content:space-between;gap:4px}
-  .tile{flex:1 1 0;width:auto;font-size:12.5px}
-  .icon{width:min(66px,16vw);height:min(66px,16vw);border-radius:28%}
+  .shelf{gap:2px}
+  .tile{width:80px;font-size:12.5px}
+  .icon{width:62px;height:62px;border-radius:28%}
   .panes{max-width:none;margin-top:30px}
   .pane h2{font-size:clamp(40px,11vw,64px)}
   .pitch{font-size:16.5px}
@@ -179,6 +180,10 @@ footer p{margin:0}
     <img data-game="boost-arena" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/boost-arena-960.webp 960w, shots/boost-arena-1600.webp 1600w">
     <img data-game="corner-speed" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/corner-speed-960.webp 960w, shots/corner-speed-1600.webp 1600w">
     <img data-game="storm-chaser" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/storm-chaser-960.webp 960w, shots/storm-chaser-1600.webp 1600w">
+    <img data-game="putt-party" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/putt-party-960.webp 960w, shots/putt-party-1600.webp 1600w">
+    <img data-game="nova-strike" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/nova-strike-960.webp 960w, shots/nova-strike-1600.webp 1600w">
+    <img data-game="fort-gort" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/fort-gort-960.webp 960w, shots/fort-gort-1600.webp 1600w">
+    <img data-game="ricochet-tanks" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/ricochet-tanks-960.webp 960w, shots/ricochet-tanks-1600.webp 1600w">
   </div>
 
   <nav class="shelf" aria-label="Pick a game">
@@ -186,6 +191,10 @@ footer p{margin:0}
     <a class="tile" href="#boost-arena" data-game="boost-arena" aria-current="false"><span class="icon"><img src="logos/boost-arena.svg" alt="" width="72" height="72"></span>Boost Arena</a>
     <a class="tile" href="#corner-speed" data-game="corner-speed" aria-current="false"><span class="icon"><img src="logos/corner-speed-icon.svg" alt="" width="72" height="72"></span>Corner Speed</a>
     <a class="tile" href="#storm-chaser" data-game="storm-chaser" aria-current="false"><span class="icon"><img src="logos/storm-chaser.svg" alt="" width="72" height="72"></span>Storm Chaser</a>
+    <a class="tile" href="#putt-party" data-game="putt-party" aria-current="false"><span class="icon"><img src="putt-party/icon.svg" alt="" width="72" height="72"></span>Putt Party</a>
+    <a class="tile" href="#nova-strike" data-game="nova-strike" aria-current="false"><span class="icon"><img src="nova-strike/icon.svg" alt="" width="72" height="72"></span>Nova Strike</a>
+    <a class="tile" href="#fort-gort" data-game="fort-gort" aria-current="false"><span class="icon"><img src="fort-gort/icon.svg" alt="" width="72" height="72"></span>Fort Gort</a>
+    <a class="tile" href="#ricochet-tanks" data-game="ricochet-tanks" aria-current="false"><span class="icon"><img src="ricochet-tanks/icon.svg" alt="" width="72" height="72"></span>Ricochet Tanks</a>
   </nav>
 
   <div class="panes">
@@ -228,6 +237,46 @@ footer p{margin:0}
       </div>
       <ul class="tags"><li class="upd"><a href="#new">Updated Dec 15</a></li><li>5 games</li><li>Daily challenges</li><li>Up to 8 online</li></ul>
     </article>
+
+    <article class="pane" id="putt-party" data-accent="#ff6fb5" data-updated="2026-12-15">
+      <h2>Putt Party</h2>
+      <p class="pitch">Nine holes of glow-in-the-dark mini golf with bumpers, slopes, sand traps, a windmill and a portal. Drag back and let go to putt, and pass the computer around with up to three friends.</p>
+      <div class="go">
+        <a class="play" href="putt-party/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1.5 1.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L3 .74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Play<span class="sr"> Putt Party</span></a>
+        <div class="prog" hidden></div>
+      </div>
+      <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>9 holes</li><li>Up to 4 players</li><li>Works on phones</li></ul>
+    </article>
+
+    <article class="pane" id="nova-strike" data-accent="#a98bff" data-updated="2026-12-15">
+      <h2>Nova Strike</h2>
+      <p class="pitch">Fly a starfighter through waves of enemy ships, grab power-ups and homing missiles, and take down the boss at the end of every stage. Your ship fires on its own; you just have to stay alive.</p>
+      <div class="go">
+        <a class="play" href="nova-strike/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1.5 1.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L3 .74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Play<span class="sr"> Nova Strike</span></a>
+        <div class="prog" hidden></div>
+      </div>
+      <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>3 stages, 3 bosses</li><li>Controllers work</li><li>Works on phones</li></ul>
+    </article>
+
+    <article class="pane" id="fort-gort" data-accent="#ff6b5b" data-updated="2026-12-15">
+      <h2>Fort Gort</h2>
+      <p class="pitch">Monsters are marching on the fort. Build arrow towers, cannons, frost crystals, lightning coils and ballistas along the road, upgrade them, and hold out for 25 waves.</p>
+      <div class="go">
+        <a class="play" href="fort-gort/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1.5 1.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L3 .74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Play<span class="sr"> Fort Gort</span></a>
+        <div class="prog" hidden></div>
+      </div>
+      <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>5 towers</li><li>3 maps</li><li>25 waves each</li></ul>
+    </article>
+
+    <article class="pane" id="ricochet-tanks" data-accent="#c3f53b" data-updated="2026-12-15">
+      <h2>Ricochet Tanks</h2>
+      <p class="pitch">Tanks in a maze where every bullet bounces off the walls. Last tank alive wins the round. Play up to three friends on one keyboard, take on bots, or play online with a room code.</p>
+      <div class="go">
+        <a class="play" href="ricochet-tanks/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1.5 1.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L3 .74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Play<span class="sr"> Ricochet Tanks</span></a>
+        <div class="prog" hidden></div>
+      </div>
+      <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>Up to 4 players</li><li>Online with friends</li><li>Bots</li></ul>
+    </article>
   </div>
 </section>
 
@@ -238,6 +287,10 @@ footer p{margin:0}
     <li class="day">
       <time datetime="2026-12-15">Dec 15</time>
       <ul>
+        <li class="entry"><span class="pic"><img src="ricochet-tanks/icon.svg" alt=""></span><h3><a href="#ricochet-tanks">Ricochet Tanks</a></h3><p>A new game: tanks in a maze where every bullet bounces. Up to three players on one keyboard, bots from easy to hard, or friends online with a room code.</p></li>
+        <li class="entry"><span class="pic"><img src="fort-gort/icon.svg" alt=""></span><h3><a href="#fort-gort">Fort Gort</a></h3><p>A new game: tower defense with five towers to build and upgrade, six kinds of monsters and three maps of 25 waves.</p></li>
+        <li class="entry"><span class="pic"><img src="nova-strike/icon.svg" alt=""></span><h3><a href="#nova-strike">Nova Strike</a></h3><p>A new game: a space shooter with power-ups, bombs and a boss at the end of each of its three stages. Works with a controller or on a phone.</p></li>
+        <li class="entry"><span class="pic"><img src="putt-party/icon.svg" alt=""></span><h3><a href="#putt-party">Putt Party</a></h3><p>A new game: nine holes of glow-in-the-dark mini golf for up to four players.</p></li>
         <li class="entry"><span class="pic arcade"><img src="icons/favicon.svg" alt=""></span><h3>Gort Arcade</h3><p>A new, darker look. Each game shows how far you've got, a dot marks games that changed since your last visit, and the arcade opens on the game you played last. You can also install it as an app.</p></li>
         <li class="entry"><span class="pic"><img src="logos/bridge-builder.svg" alt=""></span><h3><a href="#bridge-builder">Bridge Builder</a></h3><p>A select tool to move, copy, paste, flip and delete parts. Test from quarter speed to 4×, replay any run and save it as a GIF, share bridges with a code or a link, and see the stress on any beam. Two new worlds: Pine Valley and Snowy Peaks.</p></li>
         <li class="entry"><span class="pic"><img src="logos/storm-chaser.svg" alt=""></span><h3><a href="#storm-chaser">Storm Chaser</a></h3><p>A town in the storm's path that comes apart in two stages, a Rescue game where you drive people to a shelter, ranks and daily challenges, and instant replays.</p></li>
@@ -286,6 +339,9 @@ footer p{margin:0}
   const STAR = svg('<path d="M12 2.4l2.95 6 6.6.95-4.78 4.65 1.13 6.57L12 17.47l-5.9 3.1 1.13-6.57L2.45 9.35l6.6-.95z" fill="var(--accent)"/>');
   const JET = svg('<path d="M12 1.8c.85 0 1.45 1.05 1.45 2.5v4.9l7.75 4.7v2.15l-7.75-2.3v4.35l2.45 1.85v1.65L12 20.6l-3.9 1v-1.65l2.45-1.85v-4.35l-7.75 2.3V13.9l7.75-4.7V4.3c0-1.45.6-2.5 1.45-2.5z" fill="var(--accent)"/>');
   const FUNNEL = svg('<path d="M3 5h18M5.5 9h13M8 13h8.5M10 17h4.5M11.5 21h1.5" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" fill="none"/>');
+  const FLAG = svg('<path d="M6 21V3" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M7 4h11l-3 4 3 4H7z" fill="var(--accent)"/>');
+  const CASTLE = svg('<path d="M3 21V8h3v3h3V8h3v3h3V8h3v13z" fill="var(--accent)"/>');
+  const TANK = svg('<rect x="2" y="6" width="15" height="12" rx="2" fill="var(--accent)"/><rect x="12" y="10.7" width="10" height="2.6" fill="var(--accent)"/><circle cx="9.5" cy="12" r="3.6" fill="none" stroke="#140d22" stroke-width="1.6"/>');
   const BB_LEVELS = ['creek', 'ravine', 'hauler', 'hill', 'island', 'school', 'jump', 'draw', 'quarry', 'gap', 'convoy', 'rope', 'twin', 'heavy', 'lower'];
   const CS_MISSIONS = ['wake', 'shepherd', 'redrock', 'bluewater', 'nightraid', 'storm', 'canyonrun', 'mordax'];
   const BA_TIERS = [['Bronze', '#c98a55'], ['Silver', '#b9c6d6'], ['Gold', '#f2c14e'], ['Platinum', '#5fd3e0'], ['Diamond', '#6fa8ff'], ['Champion', '#b07bff'], ['Grand Champion', '#ff5a5a']];
@@ -333,6 +389,26 @@ footer p{margin:0}
         frac: next ? (pts - SC_RANKS[i][0]) / (next[0] - SC_RANKS[i][0]) : 1 };
     }
   };
+  Object.assign(PROGRESS, {
+    'putt-party'() {
+      const s = store.get('puttParty.v1'); if (!s || typeof s !== 'object' || s.best == null) return null;
+      return { icon: FLAG, main: `Best round ${fmt(num(s.best))}`, sub: `Par is 27. ${count(num(s.rounds), 'round', 'rounds')} played`, frac: null };
+    },
+    'nova-strike'() {
+      const s = store.get('novaStrike.v1'); if (!s || typeof s !== 'object' || !num(s.best)) return null;
+      return { icon: JET, main: `High score ${fmt(num(s.best))}`, sub: `Best stage ${num(s.stage) || 1}, ${count(num(s.runs), 'run', 'runs')}`, frac: null };
+    },
+    'fort-gort'() {
+      const s = store.get('fortGort.v1'), m = (s && s.maps) || {}, ids = ['meadow', 'canyon', 'frost'];
+      const won = ids.filter(i => m[i] && m[i].won).length, stars = ids.reduce((a, i) => a + num(m[i] && m[i].stars), 0), best = Math.max(0, ...ids.map(i => num(m[i] && m[i].best)));
+      if (won) return { icon: STAR, main: `${stars} of 9 stars`, sub: `${won} of 3 maps won`, frac: stars / 9 };
+      return best ? { icon: CASTLE, main: `Best: wave ${best} of 25`, sub: 'No map won yet', frac: best / 25 } : null;
+    },
+    'ricochet-tanks'() {
+      const s = store.get('ricochetTanks.v1'); if (!s || typeof s !== 'object' || !(num(s.matches) || num(s.rounds))) return null;
+      return { icon: TANK, main: count(num(s.wins), 'match won', 'matches won'), sub: `${count(num(s.rounds), 'round', 'rounds')} won`, frac: null };
+    }
+  });
   function showProgress() {
     for (const p of panes) {
       const el = $('.prog', p); let r = null;
@@ -371,6 +447,8 @@ footer p{margin:0}
     markSeen(id);
     if (how.user) { try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// */ } }
     if (how.focus) tileOf(id).focus();
+    const sh = $('.shelf'), tl = tileOf(id), left = tl.offsetLeft - (sh.clientWidth - tl.offsetWidth) / 2;
+    if (tl.offsetLeft < sh.scrollLeft || tl.offsetLeft + tl.offsetWidth > sh.scrollLeft + sh.clientWidth) sh.scrollTo({ left, behavior: how.user && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   }
   function play(id) {
     store.set('gortArcade.last', id);

@@ -10,11 +10,15 @@ A home page for my browser games. Pick a game on the shelf and press Play. Every
 | Boost Arena | https://ghengis-gort.github.io/boost-arena/ (its own repo) |
 | Corner Speed | https://ghengis-gort.github.io/math/corner-speed/ (lives in this repo) |
 | Storm Chaser | https://ghengis-gort.github.io/storm-chaser/ (its own repo) |
+| Putt Party | https://ghengis-gort.github.io/math/putt-party/ (lives in this repo) |
+| Nova Strike | https://ghengis-gort.github.io/math/nova-strike/ (lives in this repo) |
+| Fort Gort | https://ghengis-gort.github.io/math/fort-gort/ (lives in this repo) |
+| Ricochet Tanks | https://ghengis-gort.github.io/math/ricochet-tanks/ (lives in this repo; online rooms use `rooms.js`, a copy of Storm Chaser's with its own room prefix) |
 
 ## How the page works
 
 - **The shelf.** One tile per game. Click a tile (or use the left and right arrow keys) to show that game: its screenshot fills the top of the page and the whole page takes on the game's color. Click the picked tile again, or press Play, to start the game.
-- **Your progress.** Every game saves on the same site (`ghengis-gort.github.io`), so the arcade can read it and show it under the Play button: stars in Bridge Builder, your rank in Boost Arena, missions in Corner Speed, and your rank and today's challenges in Storm Chaser. Nothing is sent anywhere.
+- **Your progress.** Every game saves on the same site (`ghengis-gort.github.io`), so the arcade can read it and show it under the Play button: stars in Bridge Builder, your rank in Boost Arena, missions in Corner Speed, your rank and today's challenges in Storm Chaser, your best round in Putt Party, your high score in Nova Strike, stars in Fort Gort and wins in Ricochet Tanks. Nothing is sent anywhere.
 - **Last played.** The arcade opens on the game you played last. A link like `…/math/#storm-chaser` opens on that game instead.
 - **Update dots.** A pink dot on a tile means the game changed since you last looked at it.
 - **Install.** In Chrome and Edge an "Install app" button shows up in the top bar. The app opens in its own window, and right-clicking its icon lists all four games.
@@ -31,6 +35,8 @@ A home page for my browser games. Pick a game on the shelf and press Play. Every
 | `fonts/` | Saira, the arcade's typeface (free to use under the SIL Open Font License in `fonts/OFL.txt`) |
 | `bridge-builder/` | Bridge Builder, copied from the bridge-builder repo. Copy it again after changing the game there. |
 | `corner-speed/` | Corner Speed itself, since it doesn't have a repo of its own |
+| `putt-party/`, `nova-strike/`, `fort-gort/`, `ricochet-tanks/` | The newer games. Each is one `index.html` plus its icon and link preview. |
+| `kit/kit.js` | Shared bits for the newer games: sound effects, saving, keys, the game loop and the link back to the arcade |
 | `.nojekyll` | Tells GitHub Pages to serve the files exactly as they are |
 
 The site is served from the `gh-pages` branch, so changes go live about a minute after they're pushed there.
