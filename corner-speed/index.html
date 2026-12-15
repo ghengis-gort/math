@@ -1,6 +1,14 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Corner Speed</title>
 <link rel="icon" href="icon.svg">
+<meta name="description" content="Dogfight in more than a dozen jets, fly an eight-mission campaign, thread Red Rock Canyon in any weather, and fight your friends online with a room code. Free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Corner Speed">
+<meta property="og:description" content="Dogfight in more than a dozen jets, fly an eight-mission campaign, thread Red Rock Canyon in any weather, and fight your friends online with a room code. Free in your browser.">
+<meta property="og:image" content="https://ghengis-gort.github.io/math/corner-speed/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -171,6 +179,10 @@ button, select, input { font: inherit; color: inherit; }
 .brand h1 span::before { content: ""; position: absolute; left: -0.9em; right: 100%; top: 26%; height: 52%; margin-right: 0.12em;
   background: repeating-linear-gradient(180deg, transparent 0 18%, rgba(143,245,173,0.55) 18% 26%, transparent 26% 44%); -webkit-mask: linear-gradient(90deg, transparent, #000); mask: linear-gradient(90deg, transparent, #000); }
 .brand h1 { text-shadow: 0 2px 0 rgba(0,0,0,0.5); }
+.arc { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+.arc[hidden] { display: none; }
+.arc svg { width: 7px; height: 11px; }
+.arc:hover, .arc:focus-visible { color: var(--phos); }
 .brand .tag { margin: 10px 0 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
 .menu { display: flex; flex-direction: column; gap: 8px; padding: 0 22px 18px; }
 .osb { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 14px 0 0; background: var(--glass-2); border: 1px solid var(--bezel-hi); cursor: pointer; text-align: left; font-family: var(--font-body); font-size: 15px; letter-spacing: 0.02em; transition: border-color .15s, background .15s; }
@@ -432,6 +444,8 @@ body.has-touch .no-touch { display: none; }
     <div class="title-col">
       <div class="panel">
         <div class="brand">
+          <a id="arcade" class="arc" href="https://ghengis-gort.github.io/math/" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Gort Arcade</a>
+          <script>(function () { var a = document.getElementById('arcade'); if (/(^|\.)github\.io$/.test(location.hostname)) { a.href = location.origin + '/math/'; a.hidden = false; } })();</script>
 <h1 class="logo-h1"><svg class="logotype" viewBox="-8 -2 120 38" role="img" aria-label="Corner Speed">
   <defs><linearGradient id="tT" x1="-6" y1="27" x2="24" y2="12" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8ff5ad" stop-opacity="0"/><stop offset="0.5" stop-color="#8ff5ad" stop-opacity="0.9"/><stop offset="1" stop-color="#8ff5ad"/></linearGradient><clipPath id="clT"><rect x="-2" y="0" width="200" height="14"/></clipPath></defs>
   <g class="lg-mark"><path class="lg-trail" pathLength="100" d="M-6.00,27 H20.5 A3.5,3.5 0 0 0 24.0,23.5 V12.00" fill="none" stroke="url(#tT)" stroke-width="3.8" opacity="1"/><path class="lg-trail" pathLength="100" d="M3.24,31.2 H20.5 A7.7,7.7 0 0 0 28.2,23.5 V15.78" fill="none" stroke="url(#tT)" stroke-width="1.1" opacity="0.75"/><path class="lg-trail" pathLength="100" d="M10.72,34.6 H20.5 A11.1,11.1 0 0 0 31.6,23.5 V18.84" fill="none" stroke="url(#tT)" stroke-width="0.8" opacity="0.45"/><g class="lg-jet" transform="translate(24 6.8) scale(0.34)"><path d="M0,-17 L1.9,-10 L2.4,-4 L13.5,4.6 L13.5,7.8 L2.8,5.2 L2.2,10.2 L6.4,13.6 L6.4,15.8 L0,14.4 L-6.4,15.8 L-6.4,13.6 L-2.2,10.2 L-2.8,5.2 L-13.5,7.8 L-13.5,4.6 L-2.4,-4 L-1.9,-10 Z" fill="#f4f8f5" stroke="#07100c" stroke-width="2.4" stroke-linejoin="round"/></g></g>

@@ -1,6 +1,6 @@
 # Gort Arcade
 
-A home page for my browser games. Click a game to play it. Everything is free and needs no account.
+A home page for my browser games. Pick a game on the shelf and press Play. Everything is free and needs no account.
 
 **Site:** https://ghengis-gort.github.io/math/
 
@@ -11,20 +11,39 @@ A home page for my browser games. Click a game to play it. Everything is free an
 | Corner Speed | https://ghengis-gort.github.io/math/corner-speed/ (lives in this repo) |
 | Storm Chaser | https://ghengis-gort.github.io/storm-chaser/ (its own repo) |
 
+## How the page works
+
+- **The shelf.** One tile per game. Click a tile (or use the left and right arrow keys) to show that game: its screenshot fills the top of the page and the whole page takes on the game's color. Click the picked tile again, or press Play, to start the game.
+- **Your progress.** Every game saves on the same site (`ghengis-gort.github.io`), so the arcade can read it and show it under the Play button: stars in Bridge Builder, your rank in Boost Arena, missions in Corner Speed, and your rank and today's challenges in Storm Chaser. Nothing is sent anywhere.
+- **Last played.** The arcade opens on the game you played last. A link like `…/math/#storm-chaser` opens on that game instead.
+- **Update dots.** A pink dot on a tile means the game changed since you last looked at it.
+- **Install.** In Chrome and Edge an "Install app" button shows up in the top bar. The app opens in its own window, and right-clicking its icon lists all four games.
+
 ## What's here
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The arcade page with a card for every game |
-| `logos/` | Each game's logo, shown on its card |
+| `index.html` | The arcade page |
+| `manifest.webmanifest` | Lets browsers install the arcade as an app |
+| `shots/` | Screenshots: `<game>-960.webp` and `<game>-1600.webp` for the page, `<game>.jpg` for link previews, `og.jpg` for the arcade's own link preview |
+| `logos/` | Each game's logo, used on the shelf |
+| `icons/` | The arcade's tab icon, app icons and the small game icons the installed app uses |
+| `fonts/` | Saira, the arcade's typeface (free to use under the SIL Open Font License in `fonts/OFL.txt`) |
 | `bridge-builder/` | Bridge Builder, copied from the bridge-builder repo. Copy it again after changing the game there. |
 | `corner-speed/` | Corner Speed itself, since it doesn't have a repo of its own |
 | `.nojekyll` | Tells GitHub Pages to serve the files exactly as they are |
 
 The site is served from the `gh-pages` branch, so changes go live about a minute after they're pushed there.
 
+## After updating a game
+
+1. In `index.html`, change that game's `data-updated="…"` date and the "Updated …" tag in its section. The update dot shows up for anyone who saw the old date.
+2. Add a line at the top of **What's new** (the `<ol class="log">` list).
+3. If you added Bridge Builder levels or Corner Speed missions, add their ids to `BB_LEVELS` or `CS_MISSIONS` in the script at the bottom of `index.html` so the progress counts them.
+
 ## Adding a game
 
 1. Put the game online somewhere: its own repo with GitHub Pages, or a folder in this repo.
-2. Add its logo to `logos/`. A square SVG or PNG works best.
-3. Copy one of the `<a class="game">` cards in `index.html`, then change the link, logo, name, description, tags and colors.
+2. Add its logo to `logos/` (square, SVG or PNG) and two screenshots to `shots/` (960×540 and 1600×900).
+3. In `index.html`, copy a tile in `<nav class="shelf">`, a screenshot in `<div class="stage">` and a game's `<article class="pane">`, then change the id, link, color (`data-accent`), text and tags. The id has to match in all three.
+4. To show progress for it, add a function for its id to `PROGRESS` in the script.

@@ -1,0 +1,22 @@
+{
+  "name": "Gort Arcade",
+  "short_name": "Gort Arcade",
+  "description": "Four games, free in your browser: Bridge Builder, Boost Arena, Corner Speed and Storm Chaser.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#110b1c",
+  "theme_color": "#110b1c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Bridge Builder", "url": "bridge-builder/", "icons": [{ "src": "icons/bridge-builder-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Boost Arena", "url": "../boost-arena/", "icons": [{ "src": "icons/boost-arena-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Corner Speed", "url": "corner-speed/", "icons": [{ "src": "icons/corner-speed-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Storm Chaser", "url": "../storm-chaser/", "icons": [{ "src": "icons/storm-chaser-96.png", "sizes": "96x96", "type": "image/png" }] }
+  ]
+}
