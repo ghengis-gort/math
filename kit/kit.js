@@ -3,6 +3,7 @@
    Kit.arcade(a)             shows a "back to the arcade" link, but only on the real site
    Kit.tone({...}), Kit.noise({...})   quick sound effects made on the fly, no sound files
    Kit.muted, Kit.setMuted(b), Kit.unlock()   sound on/off (shared by every game), start audio after a click
+   Kit.output(), Kit.noiseBuffer()     where a game plugs in sounds it keeps running itself
    Kit.keys                  a Set of the keys held right now (KeyboardEvent.code)
    Kit.loop(step, update, draw)        fixed-step game loop that pauses while the tab is hidden
    Kit.sharp(canvas)         sizes a canvas to its box at the screen's pixel density, returns {w, h, d}     */
@@ -35,6 +36,9 @@ window.Kit = (() => {
     if (ac.state === 'suspended') ac.resume();
     return ac;
   };
+  // for sounds a game keeps running itself (an engine, tyres): connect them here so the sound switch works on them too
+  K.output = () => (K.unlock(), out);
+  K.noiseBuffer = () => (K.unlock(), hiss);
   K.setMuted = m => {
     K.muted = !!m; K.save('gortArcade.muted', K.muted);
     if (out) out.gain.setTargetAtTime(K.muted ? 0 : 0.45, ac.currentTime, 0.02);

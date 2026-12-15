@@ -190,6 +190,7 @@ footer p{margin:0}
     <img data-game="nova-strike" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/nova-strike-960.webp 960w, shots/nova-strike-1600.webp 1600w">
     <img data-game="fort-gort" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/fort-gort-960.webp 960w, shots/fort-gort-1600.webp 1600w">
     <img data-game="ricochet-tanks" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/ricochet-tanks-960.webp 960w, shots/ricochet-tanks-1600.webp 1600w">
+    <img data-game="tire-smoke" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/tire-smoke-960.webp 960w, shots/tire-smoke-1600.webp 1600w">
   </div>
 
   <nav class="shelf" aria-label="Pick a game">
@@ -201,6 +202,7 @@ footer p{margin:0}
     <a class="tile" href="#nova-strike" data-game="nova-strike" aria-current="false"><span class="icon"><img src="nova-strike/icon.svg" alt="" width="72" height="72"></span>Nova Strike</a>
     <a class="tile" href="#fort-gort" data-game="fort-gort" aria-current="false"><span class="icon"><img src="fort-gort/icon.svg" alt="" width="72" height="72"></span>Fort Gort</a>
     <a class="tile" href="#ricochet-tanks" data-game="ricochet-tanks" aria-current="false"><span class="icon"><img src="ricochet-tanks/icon.svg" alt="" width="72" height="72"></span>Ricochet Tanks</a>
+    <a class="tile" href="#tire-smoke" data-game="tire-smoke" aria-current="false"><span class="icon"><img src="tire-smoke/icon.svg" alt="" width="72" height="72"></span>Tire Smoke</a>
   </nav>
 
   <div class="panes">
@@ -283,6 +285,16 @@ footer p{margin:0}
       </div>
       <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>Up to 4 players</li><li>Online with friends</li><li>Bots</li></ul>
     </article>
+
+    <article class="pane" id="tire-smoke" data-accent="#d9dee8" data-updated="2026-12-15">
+      <h2>Tire Smoke</h2>
+      <p class="pitch">Top-down racing where the fastest way round a corner is sideways. Race three rivals, chase your own ghost in time trials, score drift points, or race a friend on one keyboard.</p>
+      <div class="go">
+        <a class="play" href="tire-smoke/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1.5 1.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L3 .74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Play<span class="sr"> Tire Smoke</span></a>
+        <div class="prog" hidden></div>
+      </div>
+      <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>3 tracks</li><li>Drift mode</li><li>2 players</li></ul>
+    </article>
   </div>
 </section>
 
@@ -293,6 +305,7 @@ footer p{margin:0}
     <li class="day">
       <time datetime="2026-12-15">Dec 15</time>
       <ul>
+        <li class="entry"><span class="pic"><img src="tire-smoke/icon.svg" alt=""></span><h3><a href="#tire-smoke">Tire Smoke</a></h3><p>A new game: top-down drift racing on three tracks. Race rivals, beat your own ghost, rack up drift points, or race a friend on one keyboard.</p></li>
         <li class="entry"><span class="pic"><img src="ricochet-tanks/icon.svg" alt=""></span><h3><a href="#ricochet-tanks">Ricochet Tanks</a></h3><p>A new game: tanks in a maze where every bullet bounces. Up to three players on one keyboard, bots from easy to hard, or friends online with a room code.</p></li>
         <li class="entry"><span class="pic"><img src="fort-gort/icon.svg" alt=""></span><h3><a href="#fort-gort">Fort Gort</a></h3><p>A new game: tower defense with five towers to build and upgrade, six kinds of monsters and three maps of 25 waves.</p></li>
         <li class="entry"><span class="pic"><img src="nova-strike/icon.svg" alt=""></span><h3><a href="#nova-strike">Nova Strike</a></h3><p>A new game: a space shooter with power-ups, bombs and a boss at the end of each of its three stages. Works with a controller or on a phone.</p></li>
@@ -416,6 +429,13 @@ footer p{margin:0}
       return { icon: TANK, main: count(num(s.wins), 'match won', 'matches won'), sub: `${count(num(s.rounds), 'round', 'rounds')} won`, frac: null };
     }
   });
+  const CHECKER = svg('<path d="M5 21V3" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M6 4h14v9H6z" fill="var(--accent)"/><path d="M6 4h3.5v3H6zM13 4h3.5v3H13zM9.5 7H13v3H9.5zM16.5 7H20v3h-3.5zM6 10h3.5v3H6zM13 10h3.5v3H13z" fill="#140d22"/>');
+  PROGRESS['tire-smoke'] = function () {
+    const s = store.get('tireSmoke.v1'); if (!s || typeof s !== 'object' || !num(s.races)) return null;
+    const names = { harbor: 'Harbor Loop', canyon: 'Canyon Hairpins', speedway: 'Speedway' };
+    const laps = Object.entries(s.best || {}).filter(([k, v]) => names[k] && num(v)).sort((a, b) => a[1] - b[1]);
+    return { icon: CHECKER, main: count(num(s.wins), 'race won', 'races won'), sub: laps.length ? `Best lap ${num(laps[0][1]).toFixed(2)}s on ${names[laps[0][0]]}` : `${count(num(s.races), 'race', 'races')} driven`, frac: null };
+  };
   function showProgress() {
     for (const p of panes) {
       const el = $('.prog', p); let r = null;
@@ -492,6 +512,10 @@ footer p{margin:0}
   /* ---- start ---- */
   const asked = location.hash.slice(1), last = store.get('gortArcade.last');
   select(ids.includes(asked) ? asked : ids.includes(last) ? last : ids[0]);
+  if (ids.includes(asked)) {   // a link like #tire-smoke picks that game; it shouldn't also scroll the page down to its panel
+    const top = () => scrollTo(0, 0);
+    top(); requestAnimationFrame(top); addEventListener('load', () => setTimeout(top, 0), { once: true });
+  }
   showProgress();
   addEventListener('pageshow', e => { if (e.persisted) showProgress(); });
   addEventListener('storage', showProgress);

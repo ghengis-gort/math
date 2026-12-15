@@ -116,6 +116,17 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Tire Smoke",
+      "url": "tire-smoke/",
+      "icons": [
+        {
+          "src": "icons/tire-smoke-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
