@@ -49,6 +49,10 @@ h2{margin:0 0 6px;font-size:32px;font-weight:820;font-stretch:115%}
 .lead{margin:12px 0 18px;color:#dfe3da;font-size:17px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .grp{margin:0 0 14px}
+.grp.wide{grid-column:1/-1}
+.daily{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:10px}
+#dailyNote{margin:0;color:var(--mut);font-size:14px;line-height:1.45}
+@media (max-width:520px){.daily{grid-template-columns:1fr}.seg button{padding:0 4px}}
 @media (max-width:520px){.opts{grid-template-columns:1fr}}
 .lab{margin:0 0 6px;color:var(--mut);font-size:14px;font-weight:600}
 .seg{display:flex;gap:6px}
@@ -89,8 +93,10 @@ h2{margin:0 0 6px;font-size:32px;font-weight:820;font-stretch:115%}
       <div class="grp"><p class="lab">Bots</p><div class="seg" id="bots"></div></div>
       <div class="grp" id="skillGrp"><p class="lab">Bot skill</p><div class="seg" id="skill"></div></div>
       <div class="grp"><p class="lab">First to</p><div class="seg" id="target"></div></div>
+      <div class="grp wide"><p class="lab">Arena</p><div class="seg" id="arena"></div></div>
     </div>
     <button class="go" id="play">Play</button>
+    <div class="daily"><button class="ghost" id="dailyBtn">Daily gauntlet</button><p id="dailyNote"></p></div>
     <div class="online">
       <p class="lab">Play online with friends</p>
       <input id="name" maxlength="12" placeholder="Your name" autocomplete="off" aria-label="Your name">
@@ -111,7 +117,7 @@ h2{margin:0 0 6px;font-size:32px;font-weight:820;font-stretch:115%}
   </div>
 </section>
 <section id="over" class="screen" hidden>
-  <div class="card" style="width:min(440px,100%);text-align:center"><h2 id="oH"></h2><p class="lead" id="oP"></p><div class="row"><button class="go" id="again">Play again</button><button class="ghost" id="toMenu">Menu</button></div></div>
+  <div class="card" style="width:min(440px,100%);text-align:center"><h2 id="oH"></h2><p class="lead" id="oP"></p><div class="row"><button class="go" id="again">Play again</button><button class="ghost" id="share" hidden>Share</button><button class="ghost" id="toMenu">Menu</button></div></div>
 </section>
 
 <script src="../kit/kit.js"></script>
@@ -126,11 +132,25 @@ const COLORS = [['Green', '#5fd35f', '#2f8a2f'], ['Red', '#ff5d5d', '#a83232'], 
 const PU = ['laser', 'frag', 'missile', 'gatling'];
 const SAVE = 'ricochetTanks.v1';
 const Net = () => window.__roomsOverride || window.Rooms;
-const save = Object.assign({ wins: 0, rounds: 0, matches: 0, humans: 1, bots: 1, skill: 1, target: 5, name: '' }, Kit.load(SAVE, {}) || {});
+const save = Object.assign({ wins: 0, rounds: 0, matches: 0, humans: 1, bots: 1, skill: 1, target: 5, name: '', arena: 'mix', arenas: {} }, Kit.load(SAVE, {}) || {});
+// the daily gauntlet: five rounds, each with these bots (how many, how good)
+const GAUNTLET = [[1, 1], [2, 1], [1, 2], [2, 2], [3, 2]];
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 /* ---- the maze ---- */
-function genMaze(cols, rows, seed) {
+const STYLES = {
+  classic: { name: 'Maze', floor: '#dcd8cd', wall: '#3b3f4a' },
+  open:    { name: 'Open field', floor: '#d3dcc4', wall: '#4d5b3f' },
+  rooms:   { name: 'Bunker', floor: '#c9ced6', wall: '#2b313b' },
+  pillars: { name: 'Pillar hall', floor: '#e5d5b8', wall: '#7d4232' }
+};
+const STYLE_KEYS = Object.keys(STYLES);
+function genMaze(cols, rows, seed, style = 'classic') {
+  if (style === 'rooms' || style === 'pillars') {
+    const r = rng(seed);
+    for (let tries = 0; tries < 20; tries++) { const m = (style === 'rooms' ? genRooms : genPillars)(cols, rows, r); m.seed = seed; m.style = style; if (connected(m)) return m; }
+    style = 'classic';
+  }
   const r = rng(seed), right = [], bottom = [];
   for (let y = 0; y < rows; y++) { right.push(Array(cols).fill(1)); bottom.push(Array(cols).fill(1)); }
   const seen = new Set(), stack = [[Math.floor(r() * cols), Math.floor(r() * rows)]];
@@ -143,15 +163,56 @@ function genMaze(cols, rows, seed) {
     if (dx === 1) right[y][x] = 0; else if (dx === -1) right[y][nx] = 0; else if (dy === 1) bottom[y][x] = 0; else bottom[ny][x] = 0;
     seen.add(ny * cols + nx); stack.push([nx, ny]);
   }
-  // knock out extra walls so there are loops to drive around
+  // knock out extra walls so there are loops to drive around (lots of them on an open field)
+  const knock = style === 'open' ? 0.58 : 0.2;
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    if (x < cols - 1 && right[y][x] && r() < 0.2) right[y][x] = 0;
-    if (y < rows - 1 && bottom[y][x] && r() < 0.2) bottom[y][x] = 0;
+    if (x < cols - 1 && right[y][x] && r() < knock) right[y][x] = 0;
+    if (y < rows - 1 && bottom[y][x] && r() < knock) bottom[y][x] = 0;
   }
-  return { cols, rows, right, bottom, seed };
+  return { cols, rows, right, bottom, seed, style };
 }
-const packMaze = m => { let s = ''; for (let y = 0; y < m.rows; y++) for (let x = 0; x < m.cols; x++) s += m.right[y][x] * 2 + m.bottom[y][x]; return { c: m.cols, r: m.rows, w: s }; };
-const unpackMaze = p => { const right = [], bottom = []; for (let y = 0; y < p.r; y++) { right.push([]); bottom.push([]); for (let x = 0; x < p.c; x++) { const v = +p.w[y * p.c + x]; right[y].push(v >> 1 & 1); bottom[y].push(v & 1); } } return { cols: p.c, rows: p.r, right, bottom }; };
+// walls are cell edges; this sets the edge that leaves grid corner (px, py) going one way
+function blank(cols, rows) { const right = [], bottom = []; for (let y = 0; y < rows; y++) { right.push(Array(cols).fill(0)); bottom.push(Array(cols).fill(0)); } return { cols, rows, right, bottom }; }
+function edge(m, px, py, dir, v = 1) {
+  if (dir === 0 && px >= 1 && px <= m.cols - 1 && py >= 1) m.right[py - 1][px - 1] = v;          // up
+  if (dir === 1 && px >= 1 && px <= m.cols - 1 && py <= m.rows - 1) m.right[py][px - 1] = v;     // down
+  if (dir === 2 && py >= 1 && py <= m.rows - 1 && px >= 1) m.bottom[py - 1][px - 1] = v;         // left
+  if (dir === 3 && py >= 1 && py <= m.rows - 1 && px <= m.cols - 1) m.bottom[py - 1][px] = v;    // right
+}
+function genPillars(cols, rows, r) {   // short walls standing on their own, in rows
+  const m = blank(cols, rows);
+  // three cells apart, so no two pillars ever touch
+  const ox = 1 + Math.floor(r() * Math.min(2, cols % 3 + 1)), oy = 1 + Math.floor(r() * 2);
+  for (let py = oy; py < rows; py += 3) for (let px = ox; px < cols; px += 3) {
+    const k = r(), d = Math.floor(r() * 4);
+    const arms = k < 0.35 ? [d, [2, 3, 1, 0][d]] : k < 0.7 ? [0, 1, 2, 3].filter(a => a !== d) : [0, 1, 2, 3];
+    for (const a of arms) edge(m, px, py, a);
+  }
+  return m;
+}
+function genRooms(cols, rows, r) {   // rooms with doorways, and a bit of cover inside
+  const m = blank(cols, rows);
+  const vx = cols >= 9 ? [Math.round(cols / 3), Math.round(cols * 2 / 3)] : [Math.floor(cols / 2)], hy = [Math.floor(rows / 2)];
+  const spans = (a, cuts, n) => { const c = [0, ...cuts, n], out = []; for (let i = 0; i < c.length - 1; i++) out.push([c[i], c[i + 1]]); return out; };
+  for (const px of vx) for (const [a, b] of spans(px, hy, rows)) {
+    for (let y = a; y < b; y++) m.right[y][px - 1] = 1;
+    const doors = b - a >= 4 && r() < 0.5 ? 2 : 1;
+    for (let i = 0; i < doors; i++) m.right[a + Math.floor(r() * (b - a))][px - 1] = 0;
+  }
+  for (const py of hy) for (const [a, b] of spans(py, vx, cols)) {
+    for (let x = a; x < b; x++) m.bottom[py - 1][x] = 1;
+    const doors = b - a >= 4 && r() < 0.5 ? 2 : 1;
+    for (let i = 0; i < doors; i++) m.bottom[py - 1][a + Math.floor(r() * (b - a))] = 0;
+  }
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (x < cols - 1 && !vx.includes(x + 1) && r() < 0.06) m.right[y][x] = 1;
+    if (y < rows - 1 && !hy.includes(y + 1) && r() < 0.06) m.bottom[y][x] = 1;
+  }
+  return m;
+}
+function connected(m) { const d = bfs(m, 0, 0); return d.every(v => v >= 0); }
+const packMaze = m => { let s = ''; for (let y = 0; y < m.rows; y++) for (let x = 0; x < m.cols; x++) s += m.right[y][x] * 2 + m.bottom[y][x]; return { c: m.cols, r: m.rows, w: s, st: m.style || 'classic' }; };
+const unpackMaze = p => { const right = [], bottom = []; for (let y = 0; y < p.r; y++) { right.push([]); bottom.push([]); for (let x = 0; x < p.c; x++) { const v = +p.w[y * p.c + x]; right[y].push(v >> 1 & 1); bottom[y].push(v & 1); } } return { cols: p.c, rows: p.r, right, bottom, style: STYLES[p.st] ? p.st : 'classic' }; };
 function wallsOf(m) {
   const R = [], W = m.cols * CS, H = m.rows * CS, h = WALL / 2;
   R.push({ x: -h, y: -h, w: W + WALL, h: WALL }, { x: -h, y: H - h, w: W + WALL, h: WALL }, { x: -h, y: -h, w: WALL, h: H + WALL }, { x: W - h, y: -h, w: WALL, h: H + WALL });
@@ -257,11 +318,22 @@ function laser(w, t) {
   pts.push([b.x, b.y]);
   w.beams.push({ pts, t: 0.35, col: COLORS[t.slot][1] });
   sfx(w, 'laser', t.x, t.y);
-  for (const o of hitT) kill(w, o);
+  if (w === W && mine(t) && [...hitT].filter(o => o !== t).length >= 2) Kit.ach.earn('laser2');
+  for (const o of hitT) kill(w, o, { owner: t.i, kind: 'laser' });
 }
-function kill(w, t) {
+const mine = t => { const p = M.players[t.i]; return !!p && M.mode !== 'guest' && p.ctrl !== 'bot' && p.ctrl !== 'net'; };
+function kill(w, t, by) {
   if (!t.alive) return;
   t.alive = false; t.gat = 0;
+  if (by && w === W && M.state === 'play') {
+    const s = w.tanks[by.owner];
+    if (s && mine(s)) {
+      if (s === t) Kit.ach.earn('owngoal');
+      else if (by.kind === 'shrap' || by.kind === 'frag') Kit.ach.earn('frag');
+      else if (by.kind === 'missile') Kit.ach.earn('missile');
+      else if (by.kind !== 'laser' && (by.bounces || 0) >= 3) Kit.ach.earn('bank');
+    }
+  }
   for (let i = 0; i < 26; i++) { const a = Math.random() * 7, s = 40 + Math.random() * 160; w.fx.push({ k: 'bit', x: t.x, y: t.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0.8 + Math.random() * 0.5, col: i % 3 ? COLORS[t.slot][1] : '#555' }); }
   fx(w, 'ring', t.x, t.y, '#ffb347');
   sfx(w, 'boom', t.x, t.y);
@@ -311,7 +383,7 @@ function stepWorld(w, h) {
       for (const t of w.tanks) {
         if (!t.alive) continue;
         if (t.i === b.owner && b.age < (b.kind === 'missile' ? 1.2 : 0.1)) continue;
-        if ((t.x - b.x) ** 2 + (t.y - b.y) ** 2 < (TR + b.r) ** 2) { b.dead = true; if (b.kind === 'frag') burst(w, b); else kill(w, t); break; }
+        if ((t.x - b.x) ** 2 + (t.y - b.y) ** 2 < (TR + b.r) ** 2) { b.dead = true; if (b.kind === 'frag') burst(w, b); else kill(w, t, b); break; }
       }
     }
     if (b.age > b.life && !b.dead) { b.dead = true; if (b.kind === 'frag') burst(w, b); }
@@ -377,7 +449,7 @@ function simShot(w, t, a, maxB) {
   return null;
 }
 function botThink(w, t, h) {
-  const B = t.bot, sk = SKILL[save.skill], I = t.in;
+  const B = t.bot, sk = SKILL[M.daily ? GAUNTLET[Math.min(GAUNTLET.length, M.round) - 1][1] : save.skill], I = t.in;
   B.think -= h;
   // dodge bullets that are about to hit
   if (Math.random() < sk.dodge) for (const b of w.bullets) {
@@ -443,9 +515,46 @@ function botThink(w, t, h) {
 
 /* ---- local and online matches ---- */
 const M = { mode: 'local', players: [], scores: [], target: 5, round: 0, state: 'menu', bannerT: 0, net: null, me: -1 };
+function arenaWin(style) {
+  if (!STYLES[style]) return;
+  save.arenas = save.arenas || {}; save.arenas[style] = 1; Kit.save(SAVE, save);
+  if (STYLE_KEYS.every(k => save.arenas[k])) Kit.ach.earn('arenas');
+}
+const clock = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+function startDaily() {
+  M.mode = 'local'; M.round = 0; M.target = 99;
+  M.daily = { D: Kit.daily('ricochet-tanks'), won: 0, time: 0, lost: false };
+  nextRound();
+}
+function dailyRound() {
+  const g = GAUNTLET[M.round - 1], D = M.daily.D, touch = matchMedia('(pointer: coarse)').matches;
+  M.players = [{ slot: 0, name: 'You', ctrl: touch ? 'touch' : 'key0' }];
+  for (let i = 0; i < g[0]; i++) M.players.push({ slot: 1 + i, name: `Bot ${COLORS[1 + i][0].toLowerCase()}`, ctrl: 'bot' });
+  M.scores = M.players.map((p, i) => i ? 0 : M.daily.won);
+  const seed = (D.seed + M.round * 7919) % 2147483647, sizes = g[0] < 2 ? [[7, 5], [8, 5], [8, 6], [9, 5]] : [[9, 6], [10, 6], [10, 7], [11, 7]];
+  const sz = sizes[seed % sizes.length], m = genMaze(sz[0], sz[1], seed, STYLE_KEYS[(D.seed + M.round) % STYLE_KEYS.length]);
+  W = newRound(m, M.players, seed);
+  M.state = 'play';
+  banner(`Round ${M.round} of ${GAUNTLET.length}`, `${g[0]} ${['easy', 'normal', 'hard'][g[1]]} ${g[0] > 1 ? 'bots' : 'bot'}, ${STYLES[m.style].name.toLowerCase()}`, 1.8);
+  showScreen('play'); layout();
+}
+function dailyNext() {
+  if (!M.daily.lost && M.round < GAUNTLET.length) { nextRound(); return; }
+  const d = M.daily, secs = d.time;
+  M.state = 'over';
+  Kit.ach.earn('daily'); if (d.won >= GAUNTLET.length) Kit.ach.earn('gauntlet');
+  const res = `${d.won} of ${GAUNTLET.length} rounds` + (d.won ? ` in ${clock(secs)}` : '');
+  // more rounds first, then the faster time
+  const better = d.D.save({ score: d.won * 100000 - Math.min(99999, Math.round(secs * 10)), text: `Cleared ${res}` });
+  $('oH').textContent = d.won >= GAUNTLET.length ? 'Gauntlet cleared!' : 'Knocked out';
+  $('oP').textContent = `Daily gauntlet: you cleared ${res}.${better ? ' That\u2019s your best today.' : ''} Same mazes for everyone today.`;
+  $('again').hidden = false; $('again').textContent = 'Try again'; $('share').hidden = false; $('share').textContent = 'Share';
+  showScreen('over');
+  [523, 659, 784, 1046].forEach((f, i) => Kit.tone({ f, t: 0.22, type: 'triangle', v: 0.14, delay: i * 0.1 }));
+}
 function startLocal() {
   const humans = save.humans, bots = save.bots;
-  M.mode = 'local'; M.target = save.target; M.round = 0;
+  M.mode = 'local'; M.target = save.target; M.round = 0; M.daily = null;
   M.players = [];
   for (let i = 0; i < humans; i++) M.players.push({ slot: i, name: humans === 1 ? 'You' : COLORS[i][0], ctrl: 'key' + i });
   for (let i = 0; i < bots; i++) M.players.push({ slot: humans + i, name: `Bot ${COLORS[humans + i][0].toLowerCase()}`, ctrl: 'bot' });
@@ -455,9 +564,10 @@ function startLocal() {
 }
 function nextRound() {
   M.round++;
+  if (M.daily) { dailyRound(); return; }
   const n = M.players.length, sizes = n <= 2 ? [[7, 5], [8, 5], [8, 6], [9, 5]] : [[9, 6], [10, 6], [10, 7], [11, 7]];
   const seed = (Math.random() * 2 ** 31) | 0, sz = sizes[seed % sizes.length];
-  const m = genMaze(sz[0], sz[1], seed);
+  const m = genMaze(sz[0], sz[1], seed, STYLES[save.arena] ? save.arena : STYLE_KEYS[Math.floor(seed / 7) % STYLE_KEYS.length]);
   W = newRound(m, M.players, seed);
   M.state = 'play';
   banner(`Round ${M.round}`, '', 1.2);
@@ -466,6 +576,13 @@ function nextRound() {
 }
 function endRound() {
   const alive = W.tanks.filter(t => t.alive);
+  if (M.daily) {
+    const me = W.tanks[0];
+    if (me.alive && alive.length === 1) { M.daily.won++; M.daily.time += W.decidedT || W.t; M.scores[0] = M.daily.won; arenaWin(W.m.style); banner('Round cleared', `${M.daily.won} of ${GAUNTLET.length}, ${clock(M.daily.time)}`, 2, COLORS[0][1]); }
+    else { M.daily.lost = true; banner(me.alive ? 'Draw' : 'Knocked out', 'The gauntlet is over', 2); }
+    M.state = 'between'; M.betweenT = 2.4; renderScores(); return;
+  }
+  if (alive.length === 1 && (M.mode === 'local' ? mine(alive[0]) : M.mode === 'host' && alive[0].i === M.me)) { arenaWin(W.m.style); if (M.mode === 'host') Kit.ach.earn('online'); }
   if (alive.length === 1) { const p = alive[0].i; M.scores[p]++; banner(`${M.players[p].name} ${M.players[p].name === 'You' ? 'win' : 'wins'} the round`, '', 2, COLORS[M.players[p].slot][1]); if (M.mode === 'local' && M.players[p].ctrl !== 'bot') { save.rounds++; Kit.save(SAVE, save); } }
   else banner('Draw', 'Nobody scores', 2);
   M.state = 'between'; M.betweenT = 2.4;
@@ -479,6 +596,14 @@ function checkMatch() {
     $('oH').textContent = p.name === 'You' ? 'You win!' : `${p.name} wins!`;
     $('oP').textContent = M.players.map((q, i) => `${q.name} ${M.scores[i]}`).join(', ');
     if (M.mode === 'local') { save.matches++; if (p.ctrl !== 'bot') save.wins++; Kit.save(SAVE, save); }
+    if (M.mode === 'local' ? p.ctrl !== 'bot' : w === M.me) {
+      const bots = M.players.filter(q => q.ctrl === 'bot').length;
+      Kit.ach.earn('firstwin');
+      if (M.target >= 3 && M.scores.every((v, i) => i === w || !v)) Kit.ach.earn('shutout');
+      if (M.mode === 'local' && bots && save.skill === 2) Kit.ach.earn('hardwin');
+      if (M.mode === 'local' && bots >= 3) Kit.ach.earn('trio');
+    }
+    $('again').textContent = 'Play again'; $('share').hidden = true;
     if (M.mode === 'host') M.net.room.emit('over', { w });
     $('again').hidden = M.mode === 'guest';
     showScreen('over');
@@ -590,7 +715,7 @@ function hostLeft(list) {
 $('start').addEventListener('click', () => {
   const n = M.net; if (!n) return;
   const list = n.members.slice(0, 4);
-  M.mode = 'host'; M.target = save.target; M.round = 0;
+  M.mode = 'host'; M.target = save.target; M.round = 0; M.daily = null;
   M.players = list.map((m, i) => ({ slot: i, name: m.n || COLORS[i][0], ctrl: m.me ? (matchMedia('(pointer: coarse)').matches ? 'touch' : 'key0') : 'net', id: m.id }));
   M.me = list.findIndex(m => m.me); n.hostId = n.room.id;
   M.scores = M.players.map(() => 0);
@@ -600,7 +725,7 @@ $('start').addEventListener('click', () => {
 function netEvent(id, name, d) {
   const n = M.net; if (!n) return;
   if (name === 'start' && id !== n.room.id) {
-    M.mode = 'guest'; n.hostId = id; M.target = d.target; M.round = 0;
+    M.mode = 'guest'; n.hostId = id; M.target = d.target; M.round = 0; M.daily = null;
     M.players = d.p.map(([pid, nm], i) => ({ slot: i, name: nm, ctrl: 'net', id: pid }));
     M.me = M.players.findIndex(p => p.id === n.room.id);
     M.scores = M.players.map(() => 0); n.snaps = []; M.state = 'wait';
@@ -619,7 +744,8 @@ function checkMatchGuest(w) {
   M.state = 'over';
   $('oH').textContent = w === M.me ? 'You win!' : `${p.name} wins!`;
   $('oP').textContent = M.players.map((q, i) => `${q.name} ${M.scores[i]}`).join(', ');
-  $('again').hidden = true; showScreen('over');
+  if (w === M.me) { Kit.ach.earn('firstwin'); if (M.target >= 3 && M.scores.every((v, i) => i === w || !v)) Kit.ach.earn('shutout'); }
+  $('again').hidden = true; $('share').hidden = true; showScreen('over');
 }
 function netState(id, d) {
   const n = M.net; if (!n || !d) return;
@@ -636,6 +762,7 @@ function netState(id, d) {
     if (d.s) {
       const up = d.s.findIndex((v, i) => v > (M.scores[i] || 0));
       if (up >= 0) banner(up === M.me ? 'You win the round' : `${M.players[up].name} wins the round`, '', 2, COLORS[up][1]);
+      if (up >= 0 && up === M.me) { Kit.ach.earn('online'); if (n.maze) arenaWin(n.maze.style); }
       M.scores = d.s.slice();
     }
   }
@@ -748,7 +875,8 @@ function draw() {
   worldMatrix();
   // the floor
   ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(-WALL + 8, -WALL + 10, Wd + WALL * 2, Hd + WALL * 2);
-  ctx.fillStyle = '#dcd8cd'; ctx.fillRect(0, 0, Wd, Hd);
+  const ST = STYLES[m.style] || STYLES.classic;
+  ctx.fillStyle = ST.floor; ctx.fillRect(0, 0, Wd, Hd);
   ctx.strokeStyle = 'rgba(0,0,0,.06)'; ctx.lineWidth = 1; ctx.beginPath();
   for (let x = 1; x < m.cols * 2; x++) { ctx.moveTo(x * CS / 2, 0); ctx.lineTo(x * CS / 2, Hd); }
   for (let y = 1; y < m.rows * 2; y++) { ctx.moveTo(0, y * CS / 2); ctx.lineTo(Wd, y * CS / 2); }
@@ -758,7 +886,7 @@ function draw() {
   // walls with a shadow
   const walls = v.walls.R;
   ctx.fillStyle = 'rgba(0,0,0,.18)'; for (const w of walls) ctx.fillRect(w.x + 3, w.y + 4, w.w, w.h);
-  ctx.fillStyle = '#3b3f4a'; for (const w of walls) ctx.fillRect(w.x, w.y, w.w, w.h);
+  ctx.fillStyle = ST.wall; for (const w of walls) ctx.fillRect(w.x, w.y, w.w, w.h);
   // items
   for (const it of v.items) {
     const p = 1 + Math.sin(it.t * 4) * 0.06;
@@ -799,7 +927,7 @@ function menuBackdrop(r) {
 /* ---- the loop ---- */
 let fxT = 0;
 function update(h) {
-  if (M.state === 'between' && (M.betweenT -= h) <= 0) { if (M.mode === 'guest') {} else if (!checkMatch()) nextRound(); }
+  if (M.state === 'between' && (M.betweenT -= h) <= 0) { if (M.mode === 'guest') {} else if (M.daily) dailyNext(); else if (!checkMatch()) nextRound(); }
   if (bannerT > 0 && (bannerT -= h) <= 0) $('banner').hidden = true;
   if (M.mode === 'guest') {
     if (W && W.fx) { for (const e of W.fx) { e.t -= h; if (e.k === 'bit') { e.x += e.vx * h; e.y += e.vy * h; e.vx *= 0.94; e.vy *= 0.94; } } W.fx = W.fx.filter(e => e.t > 0); }
@@ -818,7 +946,8 @@ function update(h) {
   if (M.mode === 'host') W.netSounds = (W.netSounds || []).concat(snd).slice(-12);
   if (M.state === 'play') {
     const alive = W.tanks.filter(t => t.alive).length;
-    if (alive <= 1 && !W.ending) { W.ending = true; W.endT = 2.2; }
+    if (alive <= 1 && !W.ending) { W.ending = true; W.endT = 2.2; W.decidedT = W.t; }
+    if (M.daily && !W.tanks[0].alive && !W.ending) { W.ending = true; W.endT = 1.4; }   // out of the gauntlet: no need to watch the bots finish
     if (W.ending && (W.endT -= h) <= 0) endRound();
   }
   if (M.mode === 'host') netTick(h);
@@ -855,7 +984,7 @@ function showScreen(name) {
 }
 function openMenu() {
   if (M.net && M.mode !== 'local') { M.net.room.leave(); M.net = null; }
-  M.mode = 'local'; M.state = 'menu'; W = null;
+  M.mode = 'local'; M.state = 'menu'; W = null; M.daily = null;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   showScreen('menu'); buildMenu();
 }
@@ -873,6 +1002,8 @@ function buildMenu() {
   seg('bots', [[0, 'None'], [1, '1'], [2, '2'], [3, '3']].filter(([v]) => v + save.humans <= 4 && v + save.humans >= 2), save.bots, v => { save.bots = v; Kit.save(SAVE, save); });
   seg('skill', [[0, 'Easy'], [1, 'Normal'], [2, 'Hard']], save.skill, v => { save.skill = v; Kit.save(SAVE, save); });
   seg('target', [[3, '3'], [5, '5'], [10, '10']], save.target, v => { save.target = v; Kit.save(SAVE, save); });
+  seg('arena', [['mix', 'Mixed'], ['classic', 'Maze'], ['open', 'Open'], ['rooms', 'Bunker'], ['pillars', 'Pillars']], STYLES[save.arena] ? save.arena : 'mix', v => { save.arena = v; Kit.save(SAVE, save); });
+  { const b = Kit.daily('ricochet-tanks').best(); $('dailyNote').textContent = `Five rounds on today\u2019s mazes, from one bot up to three hard ones. Lose a round and it\u2019s over.${b ? ` Your best today: ${b.text.replace(/^Cleared/, 'cleared')}.` : ''}`; }
   $('skillGrp').hidden = save.bots === 0;
   const k = n => n.map(c => `<kbd>${c}</kbd>`).join('');
   const lines = [`${save.humans === 1 ? 'You' : 'Green'}: ${k(['W', 'A', 'S', 'D'])}${save.humans === 1 ? ' or arrows' : ''} to drive, ${k(['Space'])} to fire`];
@@ -888,7 +1019,27 @@ $('join').addEventListener('click', () => { Kit.unlock(); const R = Net(), c = R
 $('code').addEventListener('keydown', e => { if (e.code === 'Enter') $('join').click(); });
 $('leave').addEventListener('click', openMenu);
 $('copy').addEventListener('click', async () => { const url = location.origin + location.pathname + '#' + M.net.code; try { await navigator.clipboard.writeText(url); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = M.net.code; } setTimeout(() => $('copy').textContent = 'Copy link', 1600); });
-$('again').addEventListener('click', () => { if (M.mode === 'host') { showScreen('lobby'); $('start').click(); } else startLocal(); });
+$('again').addEventListener('click', () => { if (M.mode === 'host') { showScreen('lobby'); $('start').click(); } else if (M.daily) startDaily(); else startLocal(); });
+$('dailyBtn').addEventListener('click', () => { Kit.unlock(); startDaily(); });
+$('share').addEventListener('click', async () => {
+  const b = Kit.daily('ricochet-tanks').best(), r = await Kit.daily('ricochet-tanks').share(`Ricochet Tanks daily gauntlet: ${b ? b.text.replace(/^Cleared/, 'cleared') : ''}.`);
+  $('share').textContent = r === 'copied' ? 'Copied' : r === 'shared' ? 'Shared' : 'Couldn\u2019t copy';
+});
+Kit.ach.setup('ricochet-tanks', [
+  { id: 'firstwin', name: 'Tank commander', desc: 'Win a match.' },
+  { id: 'shutout', name: 'Shutout', desc: 'Win a match to 3 or more without anyone else scoring.' },
+  { id: 'hardwin', name: 'Bot breaker', desc: 'Win a match against hard bots.' },
+  { id: 'trio', name: 'Outnumbered', desc: 'Win a match against three bots.' },
+  { id: 'bank', name: 'Bank shot', desc: 'Hit a tank with a bullet that bounced three times.' },
+  { id: 'laser2', name: 'Skewer', desc: 'Hit two tanks with one laser.' },
+  { id: 'frag', name: 'Shrapnel', desc: 'Take out a tank with a frag bomb.' },
+  { id: 'missile', name: 'Lock on', desc: 'Take out a tank with a homing missile.' },
+  { id: 'owngoal', name: 'Own goal', desc: 'Get hit by your own bullet.' },
+  { id: 'arenas', name: 'World tour', desc: 'Win a round in all four arenas.' },
+  { id: 'online', name: 'Online ace', desc: 'Win a round online.' },
+  { id: 'daily', name: 'Daily driver', desc: 'Play a daily gauntlet.' },
+  { id: 'gauntlet', name: 'Gauntlet', desc: 'Clear all five rounds of a daily gauntlet.' }
+]);
 $('toMenu').addEventListener('click', () => { if (M.mode !== 'local' && M.net) { M.mode = 'lobby'; M.state = 'lobby'; W = null; showScreen('lobby'); renderLobby(); } else openMenu(); });
 $('menuBtn').addEventListener('click', openMenu);
 Kit.arcade($('arcade'));
@@ -896,10 +1047,11 @@ buildMenu();
 // a link with a room code in it opens the join box
 { const h = location.hash.slice(1).toUpperCase(); if (/^[A-Z]{4}$/.test(h)) { $('code').value = h; setTimeout(() => $('name').focus(), 50); } }
 showScreen('menu');
+if (location.hash === '#daily') $('dailyBtn').focus();
 layout();
 addEventListener('resize', layout);
 Kit.loop(1 / 120, update, draw);
-window.__rt = { M, get W() { return W; }, startLocal, stepWorld, simShot, genMaze, wallsOf, newRound, update, save };
+window.__rt = { M, get W() { return W; }, startLocal, startDaily, kill, STYLES, GAUNTLET, stepWorld, simShot, genMaze, wallsOf, newRound, update, save };
 })();
 </script>
 </body>
