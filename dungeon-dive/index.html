@@ -74,6 +74,11 @@ h2{margin:0 0 6px;font-size:34px;font-weight:820;font-stretch:118%}
 .hs td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--mut)}
 .hs td:first-child{color:var(--ink);font-weight:700}
 .hs td:last-child{text-align:right}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.sw{width:34px;height:34px;border:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.3)}
+.sw[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+.sw:disabled{opacity:.25;cursor:default}
+.mini{margin:16px 0 0;color:var(--mut);font-size:14px}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 18px}
 .sum div{padding:10px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}
 .sum b{display:block;font-size:22px}
@@ -119,6 +124,9 @@ h2{margin:0 0 6px;font-size:34px;font-weight:820;font-stretch:118%}
     <p class="lead">Eight floors down, a dragon sits on the Amulet of Gort. Every floor is new each time. Fight, grab what you find, and don't die: when you do, it's back to the top.</p>
     <button class="go" id="newRun">New dive</button>
     <button class="ghost" id="cont" hidden>Continue your dive</button>
+    <button class="ghost" id="dailyRun">Daily dive</button>
+    <p class="mini" id="dailyNote"></p>
+    <p class="mini">Outfit <span id="outfitNote"></span></p><div class="swatches" id="outfit"></div>
     <p class="keys mouseonly">Arrows, <kbd>WASD</kbd> or the number pad to move; walk into a monster to fight it. <kbd>X</kbd> explores for you, <kbd>R</kbd> rests until you heal, <kbd>Space</kbd> waits a turn, <kbd>&gt;</kbd> takes the stairs down and <kbd>1</kbd>–<kbd>9</kbd> use what's in your bag. You can also click where you want to go.</p>
     <p class="keys touchonly">Tap where you want to go, and tap a monster to fight it. Explore walks around for you; Rest waits until you heal.</p>
     <table class="hs" id="hs"></table>
@@ -128,7 +136,7 @@ h2{margin:0 0 6px;font-size:34px;font-weight:820;font-stretch:118%}
   <div class="card" style="width:min(420px,100%)"><h2>Bag</h2><h3>Wearing</h3><div class="gear" id="gear2"></div><h3>Carrying</h3><div class="bag" id="bag2"></div><button class="ghost" id="closeBag">Close</button></div>
 </section>
 <section id="dead" class="screen" hidden>
-  <div class="card" style="width:min(460px,100%);text-align:center"><h2 id="dH"></h2><p class="lead" id="dP"></p><div class="sum"><div><b id="dDepth">1</b><span>Floor</span></div><div><b id="dGold">0</b><span>Gold</span></div><div><b id="dScore">0</b><span>Score</span></div></div><button class="go" id="again">Dive again</button><button class="ghost" id="toMenu">Menu</button></div>
+  <div class="card" style="width:min(460px,100%);text-align:center"><h2 id="dH"></h2><p class="lead" id="dP"></p><div class="sum"><div><b id="dDepth">1</b><span>Floor</span></div><div><b id="dGold">0</b><span>Gold</span></div><div><b id="dScore">0</b><span>Score</span></div></div><button class="go" id="again">Dive again</button><button class="ghost" id="share" hidden>Share today's dive</button><button class="ghost" id="toMenu">Menu</button></div>
 </section>
 
 <script src="../kit/kit.js"></script>
@@ -138,7 +146,8 @@ h2{margin:0 0 6px;font-size:34px;font-weight:820;font-stretch:118%}
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const MW = 60, MH = 36, TS = 12, LAST = 8, SAVE = 'dungeonDive.v1', RUN = 'dungeonDive.run';
-const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+let RAND = Math.random;   // floors are built from this; the daily dive swaps in seeded numbers so everyone gets the same dungeon
+const rnd = (a, b) => a + Math.floor(RAND() * (b - a + 1)), pick = a => a[Math.floor(RAND() * a.length)], clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const save = Object.assign({ scores: [], deepest: 0, wins: 0, runs: 0 }, Kit.load(SAVE, {}) || {});
 
 /* ---- pixel art: 12x12, one letter per pixel ---- */
@@ -154,6 +163,9 @@ const ART = {
   ghost: ['....kkkk....', '...kccccck..', '..kcccccccc.', '..kckcckcck.', '..kccccccck.', '..kcckkkcck.', '..kcccccccck', '..kcccccccck', '..kcccccccck', '..kccccccck.', '..kckcckcck.', '..kk.kk.kk..'],
   troll: ['....kkkkk...', '...kmmmmmk..', '..kmmmmmmmk.', '..kmemmemmk.', '..kmmmmmmmk.', '..kmwmmmwmk.', '.kkmmmmmmmkk', 'kmmkmmmmmkmk', 'kmmkmmmmmkmk', '.kkkmmmmmkk.', '...kmmkmmk..', '...kkk.kkk..'],
   mage: ['.....kk.....', '....kPPk....', '...kPPPPk...', '..kPPPPPPk.c', '..kPkssskPkc', '..kPsesesPkn', '..kPPPPPPPkn', '.kPPPPPPPPkn', '.kPPPyyPPPkn', '.kPPPPPPPPkn', '..kPPPPPPk..', '..kkkkkkkk..'],
+  spider: ['............', '..k......k..', '...k....k...', 'k...kkkk...k', '.k.kPPPPk.k.', '..kPePPePk..', 'kkkPPPPPPkkk', '..kPPPPPPk..', '.k.kPPPPk.k.', 'k...kkkk...k', '...k....k...', '..k......k..'],
+  wolf: ['............', '............', '.........k..', '........kgk.', '.kkkkkkkggek', 'kgggggggggkk', 'kgGggggggk..', '.kgggggggk..', '.kgk.kgk.kgk', '.kgk.kgk.kgk', '.kk..kk..kk.', '............'],
+  golem: ['...kkkkkk...', '..kGGGGGGk..', '..kGeGGeGk..', '..kGGGGGGk..', 'kkkkGGGGkkkk', 'kGGkGgGGkGGk', 'kGGkGGgGkGGk', 'kGGkGGGGkGGk', '.kkkGGGGkkk.', '...kGGkGGk..', '...kGGkGGk..', '...kkk.kkk..'],
   dragon: ['..kk....kk..', '.kRk....kRk.', '.kRRkkkkRRk.', 'kRRRrrrrRRRk', 'kRrryrryrrRk', 'kRrrrrrrrrRk', '.kRrrwwrrRk.', '..kRrrrrRk..', '.kRkRrrRkRk.', 'kRRkRrrRkRRk', 'kRk.kRRk.kRk', '.k...kk...k.'],
   potion: ['............', '....kkkk....', '....kNNk....', '.....kk.....', '....kwwk....', '...kXXXXk...', '..kXXwXXXk..', '..kXwXXXXk..', '..kXXXXXXk..', '..kXXXXXXk..', '...kkkkkk...', '............'],
   scroll: ['............', '............', '..kkkkkkkk..', '.kwwwwwwwwk.', '.kwkkwkkwwk.', '.kwwwwwwwwk.', '.kwkkkwkkwk.', '.kwwwwwwwwk.', '.kwkwkkkwwk.', '.kwwwwwwwwk.', '..kkkkkkkk..', '............'],
@@ -168,11 +180,14 @@ const ART = {
   amulet: ['....kkkk....', '...kYk.kYk..', '..kY.....Yk.', '..kY.....Yk.', '...kY...Yk..', '....kYkYk...', '....kkyyk...', '...kytttyk..', '...kyttttyk.', '...kytttyk..', '....kyyyk...', '.....kkk....']
 };
 const SPR = {};
+// your tunic color: more unlock as you earn achievements
+const OUTFITS = [['#4a7fe0', '#2a4a90', 0], ['#d8423a', '#8a2626', 2], ['#3a9a4a', '#226030', 4], ['#a466f0', '#5a2e8a', 6], ['#f0a020', '#a86a10', 8], ['#2b2f38', '#15171d', 10], ['#f5d14a', '#a87c22', 12]];
 function sprite(name, swap) {
   const key = name + (swap || '');
   if (SPR[key]) return SPR[key];
   const c = document.createElement('canvas'); c.width = c.height = 12; const g = c.getContext('2d');
-  ART[name].forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; g.fillStyle = ch === 'X' ? swap : PAL[ch]; g.fillRect(x, y, 1, 1); }));
+  const o = name === 'hero' && swap != null ? OUTFITS[swap] || OUTFITS[0] : null;
+  ART[name].forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; g.fillStyle = ch === 'X' ? swap : o && ch === 'b' ? o[0] : o && ch === 'B' ? o[1] : PAL[ch]; g.fillRect(x, y, 1, 1); }));
   return SPR[key] = c;
 }
 
@@ -187,6 +202,9 @@ const MONS = {
   ghost:    { name: 'ghost', hp: 16, dmg: [4, 7], def: 0, sp: 110, xp: 12, d: [5, 8], walls: true },
   mage:     { name: 'dark mage', hp: 18, dmg: [3, 5], def: 1, sp: 100, xp: 16, d: [5, 8], bolt: [4, 8] },
   troll:    { name: 'troll', hp: 42, dmg: [5, 10], def: 4, sp: 90, xp: 25, d: [6, 8], regen: 1 },
+  spider:   { name: 'spider', hp: 9, dmg: [2, 4], def: 0, sp: 130, xp: 5, d: [2, 5] },
+  wolf:     { name: 'wolf', hp: 13, dmg: [3, 5], def: 1, sp: 120, xp: 8, d: [4, 6], pack: [2, 3] },
+  golem:    { name: 'stone golem', hp: 52, dmg: [6, 11], def: 6, sp: 70, xp: 30, d: [6, 8] },
   dragon:   { name: 'dragon', hp: 160, dmg: [8, 14], def: 5, sp: 100, xp: 200, d: [99, 99], fire: [10, 16], boss: true }
 };
 const ITEMS = {
@@ -211,7 +229,41 @@ const artOf = it => it.k === 'amulet' ? sprite('amulet') : it.k === 'gold' ? spr
 /* ---- making a floor ---- */
 let G = null;
 const at = (x, y) => y * MW + x;
+// floors 4 to 6 are caves: random rock smoothed until it looks dug out, keeping the biggest open space
+function genCave() {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    let map = new Uint8Array(MW * MH);
+    for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) map[at(x, y)] = RAND() < 0.56 ? 1 : 0;
+    for (let it = 0; it < 4; it++) {
+      const nm = new Uint8Array(MW * MH);
+      for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
+        let n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && map[at(x + dx, y + dy)]) n++;
+        nm[at(x, y)] = map[at(x, y)] ? (n >= 4 ? 1 : 0) : (n >= 5 ? 1 : 0);
+      }
+      map = nm;
+    }
+    // keep only the biggest connected cave
+    const comp = new Int16Array(MW * MH).fill(-1); let best = -1, bestN = 0;
+    for (let k = 0; k < MW * MH; k++) {
+      if (!map[k] || comp[k] >= 0) continue;
+      const q = [k]; comp[k] = k;
+      for (let h = 0; h < q.length; h++) { const x = q[h] % MW, y = (q[h] / MW) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (x + dx > 0 && y + dy > 0 && x + dx < MW - 1 && y + dy < MH - 1 && map[n] && comp[n] < 0) { comp[n] = k; q.push(n); } } }
+      if (q.length > bestN) { bestN = q.length; best = k; }
+    }
+    if (bestN < 650) continue;
+    const cells = [];
+    for (let k = 0; k < MW * MH; k++) { if (comp[k] !== best) map[k] = 0; else cells.push(k); }
+    // start at the far left, stairs as far away as you can walk
+    let sk = cells[0]; for (const k of cells) if (k % MW < sk % MW) sk = k;
+    const start = { cx: sk % MW, cy: (sk / MW) | 0 }, dist = bfs(map, start.cx, start.cy, false);
+    let fk = sk; for (const k of cells) if (dist[k] > dist[fk]) fk = k;
+    const stairs = { x: fk % MW, y: (fk / MW) | 0 }; map[fk] = 2;
+    return { map, rooms: [], cells: cells.filter(k => k !== fk), start, stairs, boss: false, cave: true };
+  }
+  return null;
+}
 function genFloor(depth) {
+  if (depth >= 4 && depth <= 6) { const c = genCave(); if (c) return c; }
   const map = new Uint8Array(MW * MH), rooms = [];
   const boss = depth === LAST;
   if (boss) rooms.push({ x: 18, y: 8, w: 24, h: 18 });
@@ -222,7 +274,7 @@ function genFloor(depth) {
   }
   for (const r of rooms) { r.cx = r.x + (r.w >> 1); r.cy = r.y + (r.h >> 1); for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) map[at(x, y)] = 1; }
   const dig = (a, b) => {
-    let x = a.cx, y = a.cy; const hFirst = Math.random() < 0.5;
+    let x = a.cx, y = a.cy; const hFirst = RAND() < 0.5;
     const stepX = () => { while (x !== b.cx) { x += Math.sign(b.cx - x); map[at(x, y)] = 1; } };
     const stepY = () => { while (y !== b.cy) { y += Math.sign(b.cy - y); map[at(x, y)] = 1; } };
     if (hFirst) { stepX(); stepY(); } else { stepY(); stepX(); }
@@ -253,9 +305,11 @@ function bfs(map, sx, sy, diag = true) {
 function populate(F, depth) {
   const mons = [], items = [], taken = new Set([at(F.start.cx, F.start.cy)]), lair = F.boss ? F.rooms[0] : null;
   const spot = (monster) => {
-    for (let t = 0; t < 200; t++) {
-      const r = pick(F.rooms); if (monster && (r === F.start || r === lair)) continue;
-      const x = rnd(r.x, r.x + r.w - 1), y = rnd(r.y, r.y + r.h - 1), k = at(x, y);
+    for (let t = 0; t < 300; t++) {
+      let x, y;
+      if (F.cells) { const k0 = pick(F.cells); x = k0 % MW; y = (k0 / MW) | 0; if (monster && Math.abs(x - F.start.cx) + Math.abs(y - F.start.cy) < 9) continue; }
+      else { const r = pick(F.rooms); if (monster && (r === F.start || r === lair)) continue; x = rnd(r.x, r.x + r.w - 1); y = rnd(r.y, r.y + r.h - 1); }
+      const k = at(x, y);
       if (F.map[k] !== 1 || taken.has(k)) continue; taken.add(k); return [x, y];
     }
     return null;
@@ -264,7 +318,7 @@ function populate(F, depth) {
   const n = F.boss ? 9 : Math.round(5 + depth * 1.6);
   for (let i = 0; i < n;) {
     const p = spot(true); if (!p) break;
-    const type = pick(pool(Math.random() < 0.1 && depth >= 3 && depth < LAST - 1 ? depth + 1 : depth)), T = MONS[type], sleep = Math.random() < 0.45;
+    const type = pick(pool(RAND() < 0.1 && depth >= 3 && depth < LAST - 1 ? depth + 1 : depth)), T = MONS[type], sleep = RAND() < 0.45;
     const lead = newMon(type, p[0], p[1], sleep); mons.push(lead); i++;
     // some monsters come in packs, standing next to each other
     for (let j = T.pack ? Math.min(rnd(T.pack[0], T.pack[1]), depth + 1) - 1 : 0; j > 0 && i < n + 2; j--) {
@@ -314,22 +368,26 @@ function computeFOV() {
 }
 
 /* ---- a dive ---- */
-function newRun() {
-  G = { depth: 0, p: { x: 0, y: 0, hp: 30, max: 30, lvl: 1, xp: 0, str: 0, gold: 0, weapon: 'dagger', armor: null, bag: ['heal'], rx: 0, ry: 0, flash: 0 }, turn: 0, kills: 0, log: [], fx: [], over: false };
+function newRun(daily) {
+  G = { dseed: daily ? Kit.daily('dungeon-dive').seed : 0, depth: 0, p: { x: 0, y: 0, hp: 30, max: 30, lvl: 1, xp: 0, str: 0, gold: 0, weapon: 'dagger', armor: null, bag: ['heal'], rx: 0, ry: 0, flash: 0 }, turn: 0, kills: 0, log: [], fx: [], over: false };
   save.runs++; Kit.save(SAVE, save);
   descend();
   say('You climb down into the dark. Find the stairs on each floor.', 'good');
 }
 function descend() {
   G.depth++;
+  if (G.dseed) RAND = Kit.rng(G.dseed + G.depth * 7919);
   const F = genFloor(G.depth);
   G.map = F.map; G.stairs = F.stairs; G.rooms = F.rooms; G.boss = F.boss;
   G.seen = new Uint8Array(MW * MH); G.vis = new Uint8Array(MW * MH); G.wander = rnd(110, 190); G.fx = [];
   G.p.x = G.p.rx = F.start.cx; G.p.y = G.p.ry = F.start.cy;
-  const P2 = populate(F, G.depth); G.mons = P2.mons; G.items = P2.items;
+  const P2 = populate(F, G.depth); G.mons = P2.mons; G.items = P2.items; G.cave = !!F.cave;
+  RAND = Math.random;
   computeFOV(); dmap();
+  if (G.depth >= 3) Kit.ach.earn('floor3');
+  if (G.depth >= 6) Kit.ach.earn('floor6');
   save.deepest = Math.max(save.deepest, G.depth); Kit.save(SAVE, save);
-  if (G.depth > 1) say(G.boss ? 'The bottom floor. Something huge is breathing in the dark.' : `Floor ${G.depth}.`, G.boss ? 'bad' : '');
+  if (G.depth > 1) say(G.boss ? 'The bottom floor. Something huge is breathing in the dark.' : G.depth === 4 ? 'Floor 4. The rooms give way to caves.' : G.depth === 7 ? 'Floor 7. The stone here is red and warm.' : `Floor ${G.depth}.`, G.boss ? 'bad' : '');
   Kit.tone({ f: 330, f2: 165, t: 0.5, type: 'triangle', v: 0.15 });
   saveRun(); ui();
 }
@@ -376,7 +434,7 @@ const low = k => ITEMS[k].name.toLowerCase(), an = k => ITEMS[k].kind === 'armor
 function pickUp() {
   const P = G.p;
   for (const it of G.items.filter(i => i.x === P.x && i.y === P.y)) {
-    if (it.k === 'gold') { P.gold += it.n; say(`You pick up ${it.n} gold.`, 'gold'); Kit.tone({ f: 1500, f2: 2200, t: 0.08, type: 'triangle', v: 0.1 }); }
+    if (it.k === 'gold') { P.gold += it.n; if (P.gold >= 500) Kit.ach.earn('gold500'); say(`You pick up ${it.n} gold.`, 'gold'); Kit.tone({ f: 1500, f2: 2200, t: 0.08, type: 'triangle', v: 0.1 }); }
     else if (it.k === 'amulet') { G.items = G.items.filter(i => i !== it); win(); return; }
     else {
       const I = ITEMS[it.k];
@@ -384,6 +442,7 @@ function pickUp() {
         const cur = I.kind === 'weapon' ? P.weapon : P.armor;
         if (!better(it.k, cur)) { if (!it.left) say(`You find ${an(it.k)}, but your ${low(cur)} is ${avg(it.k) === avg(cur) ? 'just as good' : 'better'}.`); it.left = true; continue; }
         if (I.kind === 'weapon') P.weapon = it.k; else P.armor = it.k;
+        if (it.k === 'hammer') Kit.ach.earn('hammer'); if (it.k === 'plate') Kit.ach.earn('plate');
         say(cur ? `You swap your ${low(cur)} for the ${low(it.k)}.` : `You put on the ${low(it.k)}.`, 'good');
       }
       else if (P.bag.length >= 9) { if (!it.left) say(`Your bag is full, so you leave the ${low(it.k)}.`); it.left = true; continue; }
@@ -413,7 +472,9 @@ function hurtMon(m, d, pre = '') {
   if (m.hp <= 0) {
     say(`${pre}You kill the ${T.name}.`, 'good'); G.kills++;
     gainXP(T.xp);
-    if (T.boss) { G.items.push({ k: 'amulet', x: m.x, y: m.y }); say('The dragon crashes down, and the Amulet of Gort falls to the floor.', 'gold'); }
+    if (m.type === 'troll') Kit.ach.earn('troll');
+    if (m.type === 'slime' && (G.slimes = (G.slimes || 0) + 1) >= 5) Kit.ach.earn('slime');
+    if (T.boss) { Kit.ach.earn('dragon'); G.items.push({ k: 'amulet', x: m.x, y: m.y }); say('The dragon crashes down, and the Amulet of Gort falls to the floor.', 'gold'); }
     if (Math.random() < 0.18 && !T.boss) G.items.push({ k: 'gold', x: m.x, y: m.y, n: rnd(3, 8) * G.depth });
     for (let i = 0; i < 14; i++) G.fx.push({ k: 'bit', x: m.x + .5, y: m.y + .5, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, t: 0.5, col: T.boss ? '#ff6b3d' : '#c9c2d4' });
     Kit.noise({ t: 0.2, v: 0.15, f: 600, f2: 120 });
@@ -429,6 +490,7 @@ function hurtMon(m, d, pre = '') {
 }
 function gainXP(n) {
   const P = G.p; P.xp += n;
+  if (P.lvl >= 7 && P.xp >= need(P.lvl)) Kit.ach.earn('level8');
   while (P.xp >= need(P.lvl)) {
     P.xp -= need(P.lvl); P.lvl++; P.max += 5; P.hp = Math.min(P.max, P.hp + 5 + Math.round(P.max * 0.25));
     if (P.lvl % 2) { P.str += 1; say(`You reach level ${P.lvl}! You hit harder now.`, 'good'); } else say(`You reach level ${P.lvl}! You feel tougher.`, 'good');
@@ -535,6 +597,7 @@ function useItem(i) {
     const hit = G.mons.filter(m => m.hp > 0 && see(m));
     if (!hit.length) say('Fire roars around you, but nothing is in sight.');
     for (const m of hit) { G.fx.push({ k: 'boom', x: m.x + .5, y: m.y + .5, t: 0.4 }); hurtMon(m, rnd(14, 22)); }
+    if (hit.length >= 3) Kit.ach.earn('fireball3');
     Kit.noise({ t: 0.6, v: 0.35, f: 900, f2: 80 });
   }
   endTurn();
@@ -544,6 +607,11 @@ function useItem(i) {
 const score = () => G.p.gold + (G.depth - 1) * 100 + G.p.lvl * 25 + (G.won ? 2000 : 0);
 function record() {
   const s = score();
+  if (G.dseed) {
+    if (Kit.daily('dungeon-dive').save({ score: s, text: `${G.won ? 'Got the Amulet' : 'Floor ' + G.depth}, ${s.toLocaleString('en-US')} points` })) G.dailyBest = true;
+    Kit.ach.earn('daily');
+  }
+  if (G.won) Kit.ach.earn('amulet');
   save.scores.push({ s, d: G.depth, l: G.p.lvl, w: !!G.won, t: Date.now() }); save.scores.sort((a, b) => b.s - a.s); save.scores = save.scores.slice(0, 5);
   if (G.won) save.wins++;
   Kit.save(SAVE, save); try { localStorage.removeItem(RUN); } catch (e) {}
@@ -562,18 +630,40 @@ function win() {
   fillSum(); [523, 659, 784, 1046, 1318].forEach((f, i) => Kit.tone({ f, t: 0.3, type: 'triangle', v: 0.15, delay: i * 0.12 }));
   setTimeout(() => screen('dead'), 500);
 }
-function fillSum() { $('dDepth').textContent = G.depth; $('dGold').textContent = G.p.gold; $('dScore').textContent = score().toLocaleString('en-US'); }
+function fillSum() {
+  $('dDepth').textContent = G.depth; $('dGold').textContent = G.p.gold; $('dScore').textContent = score().toLocaleString('en-US');
+  $('share').hidden = !G.dseed; $('share').textContent = 'Share today\u2019s dive';
+  if (G.dseed) $('dP').textContent += G.dailyBest ? ' That\u2019s your best daily dive today.' : '';
+}
+$('share').addEventListener('click', async () => {
+  const r = await Kit.daily('dungeon-dive').share(`Dungeon Dive: ${G.won ? 'got the Amulet' : 'reached floor ' + G.depth}, ${score().toLocaleString('en-US')} points.`);
+  $('share').textContent = r === 'copied' ? 'Copied. Paste it to your friends.' : r === 'shared' ? 'Shared' : 'Couldn\u2019t copy it here';
+});
+Kit.ach.setup('dungeon-dive', [
+  { id: 'floor3', name: 'Going down', desc: 'Reach floor 3.' },
+  { id: 'floor6', name: 'Into the caves', desc: 'Reach floor 6.' },
+  { id: 'level8', name: 'Seasoned', desc: 'Reach level 8.' },
+  { id: 'hammer', name: 'Heavy hitter', desc: 'Pick up the war hammer.' },
+  { id: 'plate', name: 'Tin can', desc: 'Put on plate armor.' },
+  { id: 'gold500', name: 'Treasure hunter', desc: 'Carry 500 gold.' },
+  { id: 'fireball3', name: 'Three at once', desc: 'Hit three monsters with one fireball.' },
+  { id: 'slime', name: 'Slime time', desc: 'Kill five slimes in one dive.' },
+  { id: 'troll', name: 'Troll slayer', desc: 'Kill a troll.' },
+  { id: 'dragon', name: 'Dragon slayer', desc: 'Kill the dragon.' },
+  { id: 'amulet', name: 'The Amulet of Gort', desc: 'Take the Amulet and win the dive.' },
+  { id: 'daily', name: 'Daily diver', desc: 'Finish a daily dive.' }
+]);
 
 /* ---- keeping a dive between visits ---- */
 function saveRun() {
   if (!G || G.over) return;
   const pack = a => Array.from(a).join('');
-  Kit.save(RUN, { depth: G.depth, map: pack(G.map), seen: pack(G.seen), stairs: G.stairs, boss: G.boss, p: G.p, mons: G.mons, items: G.items, turn: G.turn, kills: G.kills, wander: G.wander, log: G.log.slice(-8) });
+  Kit.save(RUN, { depth: G.depth, map: pack(G.map), seen: pack(G.seen), stairs: G.stairs, boss: G.boss, p: G.p, mons: G.mons, items: G.items, turn: G.turn, kills: G.kills, wander: G.wander, dseed: G.dseed || 0, cave: !!G.cave, slimes: G.slimes || 0, log: G.log.slice(-8) });
 }
 function loadRun() {
   const r = Kit.load(RUN, null); if (!r || !r.map) return false;
   try {
-    G = { depth: r.depth, map: Uint8Array.from(r.map, c => +c), seen: Uint8Array.from(r.seen, c => +c), vis: new Uint8Array(MW * MH), stairs: r.stairs, boss: r.boss, p: r.p, mons: r.mons, items: r.items, turn: r.turn, kills: r.kills, wander: r.wander || 150, log: r.log || [], fx: [], over: false };
+    G = { depth: r.depth, map: Uint8Array.from(r.map, c => +c), seen: Uint8Array.from(r.seen, c => +c), vis: new Uint8Array(MW * MH), stairs: r.stairs, boss: r.boss, p: r.p, mons: r.mons, items: r.items, turn: r.turn, kills: r.kills, wander: r.wander || 150, dseed: r.dseed || 0, cave: !!r.cave, slimes: r.slimes || 0, log: r.log || [], fx: [], over: false };
     G.p.rx = G.p.x; G.p.ry = G.p.y; for (const m of G.mons) { m.rx = m.x; m.ry = m.y; }
     computeFOV(); dmap(); say('You carry on down.'); ui(); return true;
   } catch (e) { return false; }
@@ -627,6 +717,9 @@ const view = { w: 0, h: 0, d: 1, s: 2, cx: 0, cy: 0 };
 function layout() { const r = Kit.sharp(cv); view.w = r.w; view.h = r.h; view.d = r.d; view.s = Math.max(1, Math.round(clamp(Math.min(r.w / ((r.w < 600 ? 16 : 26) * TS), r.h / (16 * TS)), 1.5, 5) * r.d)) / r.d; }
 function hash(n) { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); }
 let shakeT = 0;
+const theme = d => d >= 7 ? { f: ['#3b2b33', '#402e37', '#37282f'], w: '#62394a', m: '#4c2b38', e: '#2d1a22' }
+  : d >= 4 ? { f: ['#3d3328', '#41372b', '#393025'], w: '#5d4c38', m: '#4a3b2b', e: '#2d241a' }
+  : { f: ['#373042', '#3b3347', '#342d3e'], w: '#4b405c', m: '#3a3149', e: '#2a2235' };
 function draw(alpha, dt) {
   const r = Kit.sharp(cv);
   if (r.w !== view.w || r.h !== view.h || r.d !== view.d) layout();
@@ -644,23 +737,24 @@ function draw(alpha, dt) {
   const sh = G.shake > 0 ? (Math.random() - .5) * 6 : 0;
   ctx.setTransform(view.d, 0, 0, view.d, Math.round(view.d * (-view.cx + sh)), Math.round(view.d * (-view.cy + sh)));
   const x0 = Math.max(0, Math.floor(view.cx / s) - 1), x1 = Math.min(MW, Math.ceil((view.cx + r.w) / s) + 1), y0 = Math.max(0, Math.floor(view.cy / s) - 1), y1 = Math.min(MH, Math.ceil((view.cy + r.h) / s) + 1);
-  const t = performance.now() / 1000, flick = Math.sin(t * 7) * 0.03 + Math.sin(t * 13) * 0.02;
+  const t = performance.now() / 1000, flick = Math.sin(t * 7) * 0.03 + Math.sin(t * 13) * 0.02, TH = theme(G.depth);
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const i = at(x, y); if (!G.seen[i]) continue;
     const X = x * s, Y = y * s, v = G.map[i];
     if (v) {
       const h = hash(i);
-      ctx.fillStyle = h < 0.33 ? '#373042' : h < 0.66 ? '#3b3347' : '#342d3e'; ctx.fillRect(X, Y, s, s);
+      ctx.fillStyle = h < 0.33 ? TH.f[0] : h < 0.66 ? TH.f[1] : TH.f[2]; ctx.fillRect(X, Y, s, s);
       ctx.fillStyle = 'rgba(255,255,255,.035)'; if (h > 0.8) ctx.fillRect(X + s * .2, Y + s * .3, s * .17, s * .17); if (h < 0.15) ctx.fillRect(X + s * .6, Y + s * .65, s * .17, s * .17);
       if (v === 2) { ctx.fillStyle = '#120f18'; ctx.fillRect(X + s * .12, Y + s * .12, s * .76, s * .76); ctx.fillStyle = '#5a4f6b'; for (let j = 0; j < 4; j++) ctx.fillRect(X + s * (.16 + j * .05), Y + s * (.2 + j * .17), s * (.68 - j * .1), s * .08); }
     } else {
       // a wall: only drawn where it faces a floor
       const faces = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([dx, dy]) => G.map[at(clamp(x + dx, 0, MW - 1), clamp(y + dy, 0, MH - 1))]);
       if (!faces) continue;
-      ctx.fillStyle = '#4b405c'; ctx.fillRect(X, Y, s, s);
-      ctx.fillStyle = '#3a3149'; const bh = s / 3;
+      ctx.fillStyle = TH.w; ctx.fillRect(X, Y, s, s);
+      if (G.cave) { const hh = hash(i * 3.7); ctx.fillStyle = TH.m; ctx.fillRect(X + s * (.1 + hh * .4), Y + s * (.15 + hash(i) * .4), s * .35, s * .3); ctx.fillRect(X + s * (.55 - hh * .3), Y + s * (.6 - hash(i * 2) * .2), s * .3, s * .25); if (G.map[at(x, clamp(y + 1, 0, MH - 1))]) { ctx.fillStyle = TH.e; ctx.fillRect(X, Y + s * .82, s, s * .18); } continue; }
+      ctx.fillStyle = TH.m; const bh = s / 3;
       for (let j = 0; j < 3; j++) { ctx.fillRect(X, Y + j * bh + bh - 1, s, Math.max(1, s / 12)); const off = (j % 2) * s / 2; ctx.fillRect(X + off + s / 4, Y + j * bh, Math.max(1, s / 12), bh); }
-      if (G.map[at(x, clamp(y + 1, 0, MH - 1))]) { ctx.fillStyle = '#2a2235'; ctx.fillRect(X, Y + s * .82, s, s * .18); }
+      if (G.map[at(x, clamp(y + 1, 0, MH - 1))]) { ctx.fillStyle = TH.e; ctx.fillRect(X, Y + s * .82, s, s * .18); }
     }
   }
   // items you can see or remember
@@ -677,8 +771,8 @@ function draw(alpha, dt) {
     if (m.hp < m.max) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(X + s * .1, Y - s * .12, s * big * .8, s * .1); ctx.fillStyle = '#ff5d5d'; ctx.fillRect(X + s * .1, Y - s * .12, s * big * .8 * Math.max(0, m.hp / m.max), s * .1); }
   }
   // you
-  ctx.drawImage(sprite('hero'), P.rx * s, P.ry * s, s, s);
-  if (P.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = P.flash * 0.8; ctx.drawImage(sprite('hero'), P.rx * s, P.ry * s, s, s); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  ctx.drawImage(sprite('hero', save.outfit || 0), P.rx * s, P.ry * s, s, s);
+  if (P.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = P.flash * 0.8; ctx.drawImage(sprite('hero', save.outfit || 0), P.rx * s, P.ry * s, s, s); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   // darkness: remembered places are dim, the edge of your torchlight fades
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const i = at(x, y); if (!G.seen[i]) continue;
@@ -826,13 +920,19 @@ function screen(name) {
 function openMenu() {
   saveRun();
   $('cont').hidden = !Kit.load(RUN, null);
+  const n = Kit.ach.count(), db = Kit.daily('dungeon-dive').best();
+  $('dailyNote').textContent = db ? `Today\u2019s daily dive: your best is ${db.text}.` : 'Daily dive: the same dungeon for everyone today. How deep can you get?';
+  $('outfit').innerHTML = OUTFITS.map(([c, , need], i) => `<button class="sw" data-o="${i}" style="background:${c}" aria-pressed="${i === (save.outfit || 0)}" ${n >= need ? '' : 'disabled'} aria-label="${n >= need ? 'Outfit color' : `Locked: earn ${need} achievements`}" title="${n >= need ? '' : `Earn ${need} achievements to unlock`}"></button>`).join('');
+  $('outfitNote').textContent = `(more unlock with achievements: ${n} of ${Kit.ach.total()})`;
   const hs = $('hs'); hs.innerHTML = '';
   if (save.scores.length) hs.innerHTML = '<tr><td colspan="3" style="color:var(--mut);font-weight:600">Best dives</td></tr>' + save.scores.map(x => `<tr><td>${x.s.toLocaleString('en-US')}</td><td>${x.w ? 'Got the amulet' : 'Floor ' + x.d}</td><td>level ${x.l}</td></tr>`).join('');
   screen('menu');
 }
+$('dailyRun').addEventListener('click', () => { Kit.unlock(); try { localStorage.removeItem(RUN); } catch (e) {} newRun(true); say('Today\u2019s daily dive: the same dungeon for everyone.', 'gold'); screen('play'); layout(); });
+$('outfit').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b || b.disabled) return; save.outfit = +b.dataset.o; Kit.save(SAVE, save); openMenu(); });
 $('newRun').addEventListener('click', () => { Kit.unlock(); try { localStorage.removeItem(RUN); } catch (e) {} newRun(); screen('play'); layout(); });
 $('cont').addEventListener('click', () => { Kit.unlock(); if ((G && !G.over && !G.demo && G.map) || loadRun()) { screen('play'); layout(); } });
-$('again').addEventListener('click', () => { newRun(); screen('play'); layout(); });
+$('again').addEventListener('click', () => { newRun(G && G.dseed); screen('play'); layout(); });
 $('toMenu').addEventListener('click', () => { demo(); openMenu(); });
 $('menuBtn').addEventListener('click', openMenu);
 const snd = $('snd'); snd.setAttribute('aria-pressed', String(!Kit.muted));
