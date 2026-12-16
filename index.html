@@ -131,6 +131,35 @@ html:not(.js) .pane+.pane{margin-top:56px}
 .entry h3 a:hover{text-decoration:underline}
 .entry p{margin:0;max-width:66ch;font-size:16px;color:#d4cce2}
 
+.extra{max-width:1080px;padding:40px var(--pad) 8px}
+.extra h2{margin:0;font-size:clamp(27px,2.6vw,33px);font-weight:750;font-stretch:112%;line-height:1.15}
+.extra>p{margin:8px 0 26px;color:var(--haze)}
+.extra[hidden]{display:none}
+.dailies{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.dcard{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:4px 14px;height:100%;padding:14px 16px;border-radius:16px;background:var(--deck);box-shadow:inset 0 0 0 1px var(--rule);color:inherit;text-decoration:none;transition:box-shadow .15s,background .15s}
+.dcard:hover{background:#21183a;box-shadow:inset 0 0 0 1.5px var(--c,var(--accent))}
+.dcard img{grid-row:span 2;width:44px;height:44px;border-radius:12px}
+.dcard b{font-size:16px;font-weight:700;line-height:1.3}
+.dcard span{grid-column:2;font-size:14px;line-height:1.35;color:var(--haze)}
+.dcard .done{grid-column:3;grid-row:1/span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c,var(--accent));color:#120c1e}
+.dcard .done svg{width:16px;height:16px}
+.dcard.did span{color:var(--ink)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.case{border-radius:16px;background:var(--deck);box-shadow:inset 0 0 0 1px var(--rule)}
+.case summary{display:grid;grid-template-columns:44px 1fr;gap:2px 14px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none}
+.case summary::-webkit-details-marker{display:none}
+.case summary img{grid-row:span 2;width:44px;height:44px;border-radius:12px}
+.case summary b{font-size:16px;font-weight:700}
+.case .ttl{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.case .ttl em{font-style:normal;font-size:14px;color:var(--haze);font-variant-numeric:tabular-nums}
+.case .meter{display:block;width:100%;max-width:none;margin:0}
+.case ol{display:grid;gap:9px;margin:0;padding:2px 16px 16px 74px;list-style:none;font-size:14.5px;line-height:1.35}
+.case li{color:var(--haze)}
+.case li b{display:block;font-size:14.5px;font-weight:600;color:var(--haze)}
+.case li.got b{color:var(--ink)}
+.case li.got b::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--c,var(--accent));vertical-align:1px}
+.prog .ach{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:14px;color:#c4bbd6}
+.prog .ach svg{width:15px;height:15px;filter:none}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 28px;padding:28px var(--pad) max(36px,env(safe-area-inset-bottom));border-top:1px solid var(--rule);color:var(--haze);font-size:15px}
 footer p{margin:0}
 .tabset{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -193,6 +222,7 @@ footer p{margin:0}
     <img data-game="ricochet-tanks" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/ricochet-tanks-960.webp 960w, shots/ricochet-tanks-1600.webp 1600w">
     <img data-game="tire-smoke" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/tire-smoke-960.webp 960w, shots/tire-smoke-1600.webp 1600w">
     <img data-game="dungeon-dive" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/dungeon-dive-960.webp 960w, shots/dungeon-dive-1600.webp 1600w">
+    <img data-game="mud-miles" alt="" sizes="(max-width: 860px) 100vw, 75vw" data-srcset="shots/mud-miles-960.webp 960w, shots/mud-miles-1600.webp 1600w">
   </div>
 
   <nav class="shelf" aria-label="Pick a game">
@@ -206,6 +236,7 @@ footer p{margin:0}
     <a class="tile" href="#ricochet-tanks" data-game="ricochet-tanks" aria-current="false"><span class="icon"><img src="ricochet-tanks/icon.svg" alt="" width="72" height="72"></span>Ricochet Tanks</a>
     <a class="tile" href="#tire-smoke" data-game="tire-smoke" aria-current="false"><span class="icon"><img src="tire-smoke/icon.svg" alt="" width="72" height="72"></span>Tire Smoke</a>
     <a class="tile" href="#dungeon-dive" data-game="dungeon-dive" aria-current="false"><span class="icon"><img src="dungeon-dive/icon.svg" alt="" width="72" height="72"></span>Dungeon Dive</a>
+    <a class="tile" href="#mud-miles" data-game="mud-miles" aria-current="false"><span class="icon"><img src="mud-miles/icon.svg" alt="" width="72" height="72"></span>Mud Miles</a>
   </nav>
 
   <div class="panes">
@@ -308,7 +339,29 @@ footer p{margin:0}
       </div>
       <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>Roguelike</li><li>Turn-based</li><li>Works on phones</li></ul>
     </article>
+
+    <article class="pane" id="mud-miles" data-accent="#e9b872" data-updated="2026-12-16" data-daily="Today's course: the same hills, mud and runners for everyone.">
+      <h2>Mud Miles</h2>
+      <p class="pitch">Cross country racing. Pick your pace, climb the hills, splash through the mud and over the hay bales, and save something for the kick. Run a season with your team from the opener to State, where the top five places score.</p>
+      <div class="go">
+        <a class="play" href="mud-miles/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1.5 1.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L3 .74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Play<span class="sr"> Mud Miles</span></a>
+        <div class="prog" hidden></div>
+      </div>
+      <ul class="tags"><li class="upd"><a href="#new">New Dec 16</a></li><li>Season to State</li><li>Online with friends</li><li>Works on phones</li></ul>
+    </article>
   </div>
+</section>
+
+<section class="extra" id="daily" aria-labelledby="daily-title" hidden>
+  <h2 id="daily-title">Daily challenges</h2>
+  <p id="daily-note">A new challenge in each of these games every day, and everyone gets the same one.</p>
+  <ul class="dailies" id="dailies"></ul>
+</section>
+
+<section class="extra" id="trophies" aria-labelledby="trophies-title" hidden>
+  <h2 id="trophies-title">Achievements</h2>
+  <p id="trophies-note"></p>
+  <div class="cases" id="cases"></div>
 </section>
 
 <section class="news" id="new" aria-labelledby="new-title">
@@ -318,6 +371,7 @@ footer p{margin:0}
     <li class="day">
       <time datetime="2026-12-16">Dec 16</time>
       <ul>
+        <li class="entry"><span class="pic"><img src="mud-miles/icon.svg" alt=""></span><h3><a href="#mud-miles">Mud Miles</a></h3><p>A new game: cross country racing. Run a season with your team, race a new course every day, or race friends online with a room code.</p></li>
         <li class="entry"><span class="pic arcade"><img src="icons/favicon.svg" alt=""></span><h3>Gort Arcade</h3><p>The browser tab now says Calculator, with a calculator icon, on the arcade and in every game. The switch at the bottom of this page still turns it off.</p></li>
       </ul>
     </li>
@@ -463,15 +517,74 @@ footer p{margin:0}
     if (num(s.wins)) return { icon: STAIRS, main: count(num(s.wins), 'amulet won', 'amulets won'), sub: best ? `Best score ${best.toLocaleString('en-US')}` : count(num(s.runs), 'dive', 'dives'), frac: null };
     return { icon: STAIRS, main: `Deepest: floor ${deep} of 8`, sub: best ? `Best score ${best.toLocaleString('en-US')}` : count(num(s.runs), 'dive', 'dives'), frac: deep / 8 };
   };
+  const WATCH = svg('<circle cx="12" cy="13.5" r="7.5" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="M12 13.5V9.5M9.5 3h5M12 3v3M18 6.5l1.5-1.5" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>');
+  PROGRESS['mud-miles'] = function () {
+    const s = store.get('mudMiles.v1'); if (!s || typeof s !== 'object' || !num(s.races)) return null;
+    const o = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+    const sb = s.seasonBest, on = s.season && !s.season.over;
+    const main = sb && sb.meet === 5 && sb.place === 1 ? 'State champion' : sb && sb.meet === 5 ? `${o(sb.place)} at State` : on ? `Season: meet ${s.season.meet + 1} of 6` : count(num(s.races), 'race', 'races');
+    return { icon: WATCH, main, sub: `${count(num(s.wins), 'win', 'wins')} in ${count(num(s.races), 'race', 'races')}`, frac: on ? s.season.meet / 6 : null };
+  };
   function showProgress() {
     for (const p of panes) {
       const el = $('.prog', p); let r = null;
       try { r = PROGRESS[p.id] && PROGRESS[p.id](); } catch (e) { r = null; }
-      if (!r) { el.hidden = true; el.textContent = ''; continue; }
+      const a = achOf(p.id), achLine = a && a.got ? `<span class="ach">${TROPHY}${a.got} of ${a.total} achievements</span>` : '';
+      if (!r && !achLine) { el.hidden = true; el.textContent = ''; continue; }
+      if (!r) r = { icon: TROPHY_BIG, main: 'Achievements', sub: '', frac: null };
       const pct = r.frac == null ? '' : `<span class="meter" aria-hidden="true"><i style="width:${Math.round(Math.max(0, Math.min(1, r.frac)) * 100)}%"></i></span>`;
-      el.innerHTML = `${r.icon}<div><span class="sr">Your progress: </span><b>${r.main}</b><span>${r.sub}</span>${pct}</div>`;
+      el.innerHTML = `${r.icon}<div><span class="sr">Your progress: </span><b>${r.main}</b>${r.sub ? `<span>${r.sub}</span>` : ''}${pct}${achLine}</div>`;
       el.hidden = false;
     }
+    showDailies(); showTrophies();
+  }
+
+  /* ---- achievements (each game keeps its own list; see kit/kit.js) ---- */
+  const TROPHY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4.5a2.5 2.5 0 0 0 3 3M17 6h2.5a2.5 2.5 0 0 1-3 3M12 13v3M8.5 20h7M10 16h4v4h-4z" fill="none" stroke="#f5d14a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const TROPHY_BIG = TROPHY.replace('aria-hidden', 'width="34" height="34" aria-hidden');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function achOf(id) {
+    const lists = store.get('gortArcade.achList') || {}, got = (store.get('gortArcade.ach') || {})[id] || {}, list = lists[id];
+    if (!Array.isArray(list) || !list.length) return null;
+    return { list, got: list.filter(a => got[a.id]).length, total: list.length, when: got };
+  }
+  function showTrophies() {
+    const box = $('#cases'), cards = [];
+    let got = 0, total = 0;
+    for (const p of panes) {
+      const a = achOf(p.id); if (!a) continue;
+      got += a.got; total += a.total;
+      const name = $('h1, h2', p).textContent.trim(), icon = $('.icon img', tileOf(p.id)).getAttribute('src');
+      cards.push(`<details class="case" style="--c:${p.dataset.accent}"><summary><img src="${esc(icon)}" alt=""><span class="ttl"><b>${esc(name)}</b><em>${a.got} of ${a.total}</em></span><span class="meter" aria-hidden="true"><i style="width:${Math.round(a.got / a.total * 100)}%;background:${p.dataset.accent}"></i></span></summary><ol>${
+        a.list.map(x => `<li class="${a.when[x.id] ? 'got' : ''}"><b>${esc(x.name)}</b>${esc(x.desc)}${a.when[x.id] ? '' : '<span class="sr"> (not earned yet)</span>'}</li>`).join('')}</ol></details>`);
+    }
+    $('#trophies').hidden = !cards.length;
+    if (!cards.length) return;
+    const open = new Set($$('.case[open]', box).map(d => d.style.getPropertyValue('--c')));
+    box.innerHTML = cards.join('');
+    for (const d of $$('.case', box)) if (open.has(d.style.getPropertyValue('--c'))) d.open = true;
+    $('#trophies-note').textContent = `You've earned ${got} of ${total} in the games you've played. Open a game to see what's left.`;
+  }
+
+  /* ---- daily challenges: games that have one say so in data-daily ---- */
+  const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function showDailies() {
+    const withDaily = panes.filter(p => p.dataset.daily);
+    $('#daily').hidden = !withDaily.length;
+    if (!withDaily.length) return;
+    const d = new Date(), pad = n => String(n).padStart(2, '0'), today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const days = (store.get('gortArcade.daily') || {}).days || {}, done = days[today] || {};
+    $('#dailies').innerHTML = withDaily.map(p => {
+      const r = done[p.id], name = $('h1, h2', p).textContent.trim(), icon = $('.icon img', tileOf(p.id)).getAttribute('src');
+      const href = $('.play', p).getAttribute('href').replace(/#.*$/, '') + '#daily';
+      return `<li><a class="dcard${r ? ' did' : ''}" href="${esc(href)}" style="--c:${p.dataset.accent}"><img src="${esc(icon)}" alt=""><b>${esc(name)}</b><span>${r ? esc(r.text) : esc(p.dataset.daily)}</span>${r ? `<i class="done" title="Done today">${CHECK}</i><span class="sr">Done today</span>` : ''}</a></li>`;
+    }).join('');
+    for (const a of $$('#dailies a')) a.addEventListener('click', () => store.set('gortArcade.last', a.href.split('/').slice(-2)[0]));
+    // days in a row with at least one daily challenge done
+    const back = new Date(d); if (!Object.keys(done).length) back.setDate(back.getDate() - 1);
+    let n = 0; for (;;) { const k = `${back.getFullYear()}-${pad(back.getMonth() + 1)}-${pad(back.getDate())}`; if (!days[k] || !Object.keys(days[k]).length) break; n++; back.setDate(back.getDate() - 1); }
+    const doneN = withDaily.filter(p => done[p.id]).length;
+    $('#daily-note').textContent = `A new challenge in each of these games every day, and everyone gets the same one. ${doneN ? `You've done ${doneN} of ${withDaily.length} today.` : ''}${n > 1 ? ` That's ${n} days in a row.` : ''}`.trim();
   }
 
   /* ---- a dot on games that changed since you last looked at them ---- */

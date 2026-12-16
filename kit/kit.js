@@ -6,7 +6,10 @@
    Kit.output(), Kit.noiseBuffer()     where a game plugs in sounds it keeps running itself
    Kit.keys                  a Set of the keys held right now (KeyboardEvent.code)
    Kit.loop(step, update, draw)        fixed-step game loop that pauses while the tab is hidden
-   Kit.sharp(canvas)         sizes a canvas to its box at the screen's pixel density, returns {w, h, d}     */
+   Kit.sharp(canvas)         sizes a canvas to its box at the screen's pixel density, returns {w, h, d}
+   Kit.rng(seed)             a random number maker that gives the same numbers for the same seed
+   Kit.ach                   achievements: setup(game, list), earn(id), has(id), count(), total()
+   Kit.daily(game)           today's daily challenge: {date, label, seed, rng, best, save(result), share(text)}     */
 window.Kit = (() => {
   'use strict';
   const K = {};
@@ -93,6 +96,100 @@ window.Kit = (() => {
     const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     return { w: r.width, h: r.height, d };
+  };
+  /* ---- the same random numbers for the same seed (mulberry32), and a seed from any text ---- */
+  K.hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  K.rng = seed => {
+    let a = (typeof seed === 'string' ? K.hash(seed) : seed) >>> 0;
+    return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  };
+
+  /* ---- a small banner at the top of the screen (achievements, daily results) ---- */
+  let toastBox = null; const toasts = [];
+  function showToast() {
+    if (!toastBox) {
+      const st = document.createElement('style');
+      st.textContent = `.kit-toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));z-index:2147483000;display:flex;align-items:center;gap:12px;max-width:min(440px,calc(100vw - 24px));padding:10px 18px 10px 12px;border-radius:16px;background:rgba(20,15,30,.95);color:#fff;font:500 14px/1.3 Saira,system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14);pointer-events:none;transform:translate(-50%,-160%);transition:transform .4s cubic-bezier(.2,.9,.3,1.15)}
+.kit-toast.show{transform:translate(-50%,0)}
+.kit-toast svg{flex:none;width:34px;height:34px}
+.kit-toast small{display:block;color:#f5d14a;font-size:12px;font-weight:700}
+.kit-toast b{display:block;font-size:16px;font-weight:800}
+.kit-toast span{display:block;color:#c9c2d4;font-size:13px}
+@media (prefers-reduced-motion:reduce){.kit-toast{transition:none}}`;
+      document.head.append(st);
+      toastBox = document.createElement('div'); toastBox.className = 'kit-toast'; toastBox.setAttribute('role', 'status'); toastBox.setAttribute('aria-live', 'polite');
+      document.body.append(toastBox);
+    }
+    if (toastBox.classList.contains('show') || !toasts.length) return;
+    const t = toasts.shift();
+    toastBox.innerHTML = `<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#f5d14a" opacity=".16"/><path d="M11 8h12v5a6 6 0 0 1-12 0zM11 10H7.5a3.5 3.5 0 0 0 4 4M23 10h3.5a3.5 3.5 0 0 1-4 4M17 19v4M12.5 26h9M14 23h6v3h-6z" fill="none" stroke="#f5d14a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><div><small></small><b></b><span></span></div>`;
+    toastBox.querySelector('small').textContent = t.kind; toastBox.querySelector('b').textContent = t.name; toastBox.querySelector('span').textContent = t.desc || '';
+    requestAnimationFrame(() => toastBox.classList.add('show'));
+    [784, 988, 1319].forEach((f, i) => K.tone({ f, t: 0.16, v: 0.12, type: 'triangle', delay: i * 0.07 }));
+    setTimeout(() => { toastBox.classList.remove('show'); setTimeout(showToast, 450); }, 3600);
+  }
+  K.toast = (kind, name, desc) => { toasts.push({ kind, name, desc }); if (document.body) showToast(); else addEventListener('DOMContentLoaded', showToast, { once: true }); };
+
+  /* ---- achievements ----
+     gortArcade.ach     = { game: { id: time earned } }
+     gortArcade.achList = { game: [{ id, name, desc }] }   so the arcade can list them */
+  const ACH = 'gortArcade.ach', ACHLIST = 'gortArcade.achList';
+  let achGame = null, achList = [];
+  K.ach = {
+    setup(game, list) {
+      achGame = game; achList = list;
+      const all = K.load(ACHLIST, {}) || {};
+      all[game] = list.map(({ id, name, desc }) => ({ id, name, desc })); K.save(ACHLIST, all);
+    },
+    has: id => !!((K.load(ACH, {}) || {})[achGame] || {})[id],
+    count: () => Object.keys((K.load(ACH, {}) || {})[achGame] || {}).filter(id => achList.some(a => a.id === id)).length,
+    total: () => achList.length,
+    earn(id) {
+      if (!achGame) return false;
+      const a = achList.find(a => a.id === id); if (!a) return false;
+      const all = K.load(ACH, {}) || {}, mine = all[achGame] || (all[achGame] = {});
+      if (mine[id]) return false;
+      mine[id] = Date.now(); K.save(ACH, all);
+      K.toast('Achievement', a.name, a.desc);
+      return true;
+    }
+  };
+
+  /* ---- daily challenges: the same challenge for everyone on the same day ----
+     gortArcade.daily = { days: { 'YYYY-MM-DD': { game: { score, text, lower } } } }   (last 40 days) */
+  const DAILY = 'gortArcade.daily';
+  const pad = n => String(n).padStart(2, '0');
+  K.today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  K.daily = game => {
+    const now = new Date(), date = K.today(now), seed = K.hash(game + ':' + date);
+    const label = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const read = () => { const d = K.load(DAILY, {}) || {}; d.days = d.days || {}; return d; };
+    const best = () => (read().days[date] || {})[game] || null;
+    return {
+      date, label, seed, rng: () => K.rng(seed), best,
+      // result = { score, text, lower: true when a smaller score is better }; keeps the better one; true if it's a new best
+      save(result) {
+        const d = read(), day = d.days[date] || (d.days[date] = {}), old = day[game];
+        const better = !old || (result.lower ? result.score < old.score : result.score > old.score);
+        if (better) day[game] = { score: result.score, text: result.text, lower: !!result.lower };
+        const keep = Object.keys(d.days).sort().slice(-40); for (const k of Object.keys(d.days)) if (!keep.includes(k)) delete d.days[k];
+        K.save(DAILY, d);
+        return better;
+      },
+      // copies (or shares, on phones) a short line about today's result
+      async share(text) {
+        const line = `Gort Arcade daily challenge, ${label}. ${text} ${location.origin}/math/`;
+        try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text: line }); return 'shared'; } } catch (e) { return false; }
+        try { await navigator.clipboard.writeText(line); return 'copied'; } catch (e) { return false; }
+      }
+    };
+  };
+  // how many days in a row (ending today or yesterday) at least one daily challenge was done
+  K.dailyStreak = () => {
+    const days = (K.load(DAILY, {}) || {}).days || {};
+    const d = new Date(); if (!days[K.today(d)] || !Object.keys(days[K.today(d)]).length) d.setDate(d.getDate() - 1);
+    let n = 0; while (days[K.today(d)] && Object.keys(days[K.today(d)]).length) { n++; d.setDate(d.getDate() - 1); }
+    return n;
   };
   return K;
 })();
