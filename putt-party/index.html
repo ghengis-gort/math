@@ -73,6 +73,22 @@ td.tot{font-weight:800}
 .row2{display:flex;gap:10px}
 .row2 .go{flex:1}
 .ghost{flex:1;min-height:58px;border:0;border-radius:16px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700}
+.row3{display:flex;gap:10px;margin-top:10px}
+.row3 .ghost{min-height:50px;font-size:16px}
+#menu .seg{margin-bottom:16px}
+#menu .seg button{font-size:16px}
+h2.ttl{margin:0 0 6px;font-size:30px;font-weight:800;font-stretch:115%}
+.note{margin:12px 0 0;color:var(--mut);font-size:15px}
+input.tx{width:100%;margin-bottom:14px;padding:12px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;font-size:17px;font-weight:600}
+.join{display:flex;gap:10px;margin-top:10px}
+.join input{flex:1;margin:0;text-transform:uppercase;letter-spacing:4px;font-weight:800}
+.join .ghost{flex:none;padding:0 22px;min-height:52px}
+.code{color:var(--pink);letter-spacing:5px}
+.who{display:grid;gap:6px;margin:14px 0 18px;padding:0;list-style:none}
+.who li{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:700}
+.who i{width:14px;height:14px;border-radius:50%}
+.who small{margin-left:auto;color:var(--mut);font-weight:600}
+.wide{width:100%;margin-top:10px;min-height:50px}
 @media (max-width:560px){.hole span{display:none}.card{padding:22px 20px 24px}#tip{font-size:13px}}
 @media (prefers-reduced-motion:reduce){#msg{transition:none}}
 </style>
@@ -94,12 +110,38 @@ td.tot{font-weight:800}
   <div class="card">
     <a id="arcade" class="arc" href="https://ghengis-gort.github.io/math/" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Gort Arcade</a>
     <h1>Putt Party</h1>
-    <p class="lead">Nine holes of glow-in-the-dark mini golf. Bumpers, slopes, sand, a windmill and a portal. Pass the computer around with up to three friends.</p>
-    <p class="label" id="plLabel">Players</p>
+    <p class="lead">Eighteen holes of glow-in-the-dark mini golf: bumpers, slopes, sand, ice, windmills and portals. Pass the computer around with up to three friends, or play friends online.</p>
+    <p class="label" id="crLabel">Course</p>
+    <div class="seg" id="course" role="group" aria-labelledby="crLabel"><button data-c="front" aria-pressed="true">Front 9</button><button data-c="back" aria-pressed="false">Back 9</button><button data-c="all" aria-pressed="false">All 18</button></div>
+    <p class="label" id="plLabel">Players on this device</p>
     <div class="seg" id="players" role="group" aria-labelledby="plLabel"></div>
-    <button class="go" id="play">Play 9 holes</button>
+    <button class="go" id="play">Play the front 9</button>
+    <div class="row3"><button class="ghost" id="dailyBtn">Daily course</button><button class="ghost" id="onlineBtn">Play online</button></div>
     <p class="best" id="best"></p>
     <p class="keys">Drag back and let go to putt. On a keyboard: ← → aim, hold Space for power.</p>
+  </div>
+</section>
+
+<section id="online" class="screen" hidden>
+  <div class="card">
+    <h2 class="ttl">Play online</h2>
+    <p class="lead">Everybody plays the same hole at the same time and sees each other's balls. Make a room and send your friends the code, or type theirs.</p>
+    <p class="label">Your name</p>
+    <input class="tx" id="oName" type="text" maxlength="12" autocomplete="off">
+    <button class="go" id="oMake">Make a room</button>
+    <div class="join"><input class="tx" id="oCode" type="text" maxlength="4" placeholder="Code" autocomplete="off" aria-label="Room code"><button class="ghost" id="oJoin">Join</button></div>
+    <p class="note" id="oNote"></p>
+    <button class="ghost wide" id="oBack">Back</button>
+  </div>
+</section>
+
+<section id="lobby" class="screen" hidden>
+  <div class="card">
+    <h2 class="ttl">Room <span class="code" id="lCode"></span></h2>
+    <p class="note" id="lNote">Connecting…</p>
+    <ul class="who" id="lWho"></ul>
+    <div id="lHost"><p class="label">Course</p><div class="seg" id="lCourse"><button data-c="front" aria-pressed="true">Front 9</button><button data-c="back" aria-pressed="false">Back 9</button><button data-c="all" aria-pressed="false">All 18</button></div></div>
+    <div class="row2"><button class="ghost" id="lLeave">Leave</button><button class="go" id="lGo">Start</button></div>
   </div>
 </section>
 
@@ -109,22 +151,24 @@ td.tot{font-weight:800}
     <p id="scP"></p>
     <div class="tbl"><table id="scT"></table></div>
     <div class="row2"><button class="ghost" id="scMenu">Menu</button><button class="go" id="scGo">Next hole</button></div>
+    <button class="ghost wide" id="scShare" hidden>Share today's score</button>
   </div>
 </section>
 
 <script src="../kit/kit.js"></script>
+<script src="rooms.js"></script>
 <script>
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const C = 40, R = 8, CUP = 13, VMAX = 860, MAXSTROKES = 8;
-const BALLS = [['Pink', '#ff6fb5'], ['Blue', '#5fe3ff'], ['Yellow', '#ffd84d'], ['Green', '#9dff6b']];
+const BALLS = [['Pink', '#ff6fb5'], ['Blue', '#5fe3ff'], ['Yellow', '#ffd84d'], ['Green', '#9dff6b'], ['Orange', '#ff9a4d'], ['Purple', '#c08bff'], ['White', '#f2f2f7'], ['Red', '#ff5a5a']];
 const SLOPE = { '>': [1, 0], '<': [-1, 0], '^': [0, -1], 'v': [0, 1] };
 const SAVE = 'puttParty.v1';
 
 /* ---- the course. # wall  . green  s sand  w water  i ice  > < ^ v slope  o bumper  T tee  H cup  P portal in  Q portal out ---- */
-const HOLES = [
+const ALL_HOLES = [
   { name: 'Warm Up', par: 2, glow: '#ff6fb5', map: [
     '####################',
     '###..............###',
@@ -204,8 +248,106 @@ const HOLES = [
     '#......#....iiiiiii..H.#',
     '########....iiiiiii....#',
     '########...............#',
-    '########################'] }
+    '########################'] },
+  // the back nine
+  { name: 'Zigzag', par: 4, glow: '#9dff6b', map: [
+    '##########################',
+    '#.......#.......#........#',
+    '#.T.....#.......#........#',
+    '#.......#...#...#...#....#',
+    '#.......#...#...#...#..H.#',
+    '#...........#.......#....#',
+    '#...........#.......#....#',
+    '##########################'] },
+  { name: 'Ice Rink', par: 3, glow: '#5fe3ff', map: [
+    '########################',
+    '#......................#',
+    '#.T..iiiiiiiiiiiiii....#',
+    '#....iiiioiiiioiiii....#',
+    '#....iiiiiiiiiiiiii..H.#',
+    '#....iiioiiiioiiiii....#',
+    '#......................#',
+    '########################'] },
+  { name: 'Volcano', par: 3, glow: '#ff9a4d', map: [
+    '########################',
+    '#......................#',
+    '#.........^^^^^........#',
+    '#........<^^^^^>.......#',
+    '#.T......<<.H.>>.......#',
+    '#........<vvvvv>.......#',
+    '#.........vvvvv........#',
+    '#......................#',
+    '########################'] },
+  { name: 'Moat', par: 3, glow: '#5fe3ff', map: [
+    '##########################',
+    '#........................#',
+    '#.T........wwwwwww.......#',
+    '#..........w.....w.......#',
+    '#..........w..H..w.......#',
+    '#..........w.....w.......#',
+    '#..........www.www.......#',
+    '#........................#',
+    '##########################'] },
+  { name: 'Traffic', par: 3, glow: '#c08bff', sliders: [{ x: 8, y: 4.5, len: 2.4, ax: 1.8, period: 2.2, ph: 0 }, { x: 7, y: 7.5, len: 2.4, ax: 1.8, period: 1.7, ph: 2 }, { x: 9, y: 10.5, len: 2.4, ax: 1.8, period: 2.6, ph: 4 }], map: [
+    '################',
+    '#..............#',
+    '#......T.......#',
+    '#..............#',
+    '#####......#####',
+    '#..............#',
+    '#..............#',
+    '####......######',
+    '#..............#',
+    '#..............#',
+    '######......####',
+    '#..............#',
+    '#......H.......#',
+    '#..............#',
+    '################'] },
+  { name: 'Funnel', par: 2, glow: '#9dff6b', map: [
+    '######################',
+    '#....................#',
+    '#.T.....vvvvvv.......#',
+    '#.......>>>>>>.....H.#',
+    '#.......^^^^^^.......#',
+    '#....................#',
+    '######################'] },
+  { name: 'Portal Hop', par: 3, glow: '#ffd84d', map: [
+    '########################',
+    '#........#.............#',
+    '#.T......#..Q..........#',
+    '#........#.......ss....#',
+    '#....P...#.......ss..H.#',
+    '#........#.............#',
+    '########################'] },
+  { name: 'Sand Castle', par: 3, glow: '#ff9a4d', map: [
+    '##########################',
+    '#.T....ssssss............#',
+    '#......ssssss....ssss....#',
+    '#..........ss....ssss....#',
+    '#ssss......ss....ssss....#',
+    '#ssss............ssss..H.#',
+    '#ssss...ssssss...........#',
+    '##########################'] },
+  { name: 'Grand Finale', par: 3, glow: '#ff6fb5', mill: { x: 13.5, y: 3, len: 1.25, w: 1.7 }, map: [
+    '##############################',
+    '#............#...............#',
+    '#.T..........................#',
+    '#.......wwww.....>>>>>.......#',
+    '#.......wwww.#...........ww..#',
+    '#............#.......H...ww..#',
+    '##############################'] }
 ];
+// the holes in the round being played: the front nine, the back nine, all 18 or today's daily six
+let HOLES = ALL_HOLES.slice(0, 9);
+const COURSE = { front: () => ALL_HOLES.slice(0, 9), back: () => ALL_HOLES.slice(9), all: () => ALL_HOLES.slice() };
+const COURSE_NAME = { front: 'the front 9', back: 'the back 9', all: 'all 18 holes' };
+function dailyHoles() {
+  const rng = Kit.daily('putt-party').rng(), idx = ALL_HOLES.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx.slice(0, 6).sort((a, b) => a - b).map(i => ALL_HOLES[i]);
+}
+const holeNo = i => S.mode === 'daily' ? `Hole ${i + 1} of ${HOLES.length}` : `Hole ${ALL_HOLES.indexOf(HOLES[i]) + 1}`;
 
 /* ---- turning a map into walls, hazards and things ---- */
 function build(def, index) {
@@ -267,36 +409,42 @@ function movers(L, t) {
 const S = {
   screen: 'menu', count: Number(Kit.load(SAVE + '.players', 1)) || 1, players: [], hole: 0, turn: 0, L: null, t: 0,
   phase: 'aim', ball: null, strokes: 0, last: null, aim: null, keyAim: 0, power: 0, charging: false, chargeT: 0,
-  sinkT: 0, waterT: 0, portalT: 0, rollT: 0, trail: []
+  sinkT: 0, waterT: 0, portalT: 0, rollT: 0, trail: [], mode: 'local', courseId: 'front', me: 0, portalShot: -1
 };
 const save = Object.assign({ best: null, holes: [], rounds: 0 }, Kit.load(SAVE, {}) || {});
 
 function startRound() {
-  S.players = Array.from({ length: S.count }, (_, i) => ({ name: BALLS[i][0], color: BALLS[i][1], scores: [] }));
-  Kit.save(SAVE + '.players', S.count);
-  S.hole = 0; startHole();
+  if (S.mode === 'daily') HOLES = dailyHoles(); else if (S.mode === 'local') HOLES = COURSE[S.courseId]();
+  if (S.mode !== 'online') {
+    const n = S.mode === 'daily' ? 1 : S.count;
+    S.players = Array.from({ length: n }, (_, i) => ({ name: BALLS[i][0], color: BALLS[i][1], scores: [], water: 0 }));
+    S.me = 0;
+  }
+  if (S.mode === 'local') Kit.save(SAVE + '.players', S.count);
+  S.hole = 0; S.cardHole = null; startHole();
   show('play');
+  say(holeNo(0), `${HOLES[0].name}, par ${HOLES[0].par}`, HOLES[0].glow);
 }
 function startHole() {
-  S.L = build(HOLES[S.hole], S.hole); S.t = 0; S.turn = 0;
+  S.L = build(HOLES[S.hole], S.hole); S.t = 0; S.turn = S.mode === 'online' ? S.me : 0;
   layout(); prerender();
   startTurn(false);
-  $('hNo').textContent = `Hole ${S.hole + 1}`;
+  $('hNo').textContent = holeNo(S.hole);
   $('hName').textContent = HOLES[S.hole].name;
   $('hPar').textContent = `Par ${HOLES[S.hole].par}`;
 }
 function startTurn(announce = true) {
   const L = S.L;
   S.ball = { x: L.tee.x, y: L.tee.y, vx: 0, vy: 0, scale: 1 };
-  S.last = { x: L.tee.x, y: L.tee.y }; S.strokes = 0; S.phase = 'aim'; S.trail = []; S.aim = null; S.charging = false; S.power = 0;
+  S.last = { x: L.tee.x, y: L.tee.y }; S.strokes = 0; S.phase = 'aim'; S.trail = []; S.aim = null; S.charging = false; S.power = 0; S.portalShot = -1;
   S.keyAim = Math.atan2(L.cup.y - L.tee.y, L.cup.x - L.tee.x);
   refreshTurn();
-  if (announce && S.players.length > 1) say(`${cur().name}'s turn`, '', cur().color);
+  if (announce && S.players.length > 1 && S.mode !== 'online') say(`${cur().name}'s turn`, '', cur().color);
 }
 const cur = () => S.players[S.turn];
 function refreshTurn() {
   $('tDot').style.background = cur().color; $('tDot').style.color = cur().color;
-  $('tName').textContent = S.players.length > 1 ? cur().name : 'Strokes';
+  $('tName').textContent = S.players.length > 1 && S.mode !== 'online' ? cur().name : 'Strokes';
   $('tStrokes').textContent = S.strokes;
 }
 
@@ -333,13 +481,20 @@ function finishBall(sunk) {
   const p = cur(), par = HOLES[S.hole].par;
   const n = sunk ? S.strokes : MAXSTROKES;
   p.scores[S.hole] = n;
+  if (S.mode === 'online' && ON.room) ON.room.emit('score', { h: S.hole, n });
   if (sunk) {
-    say(resultName(n, par), S.players.length > 1 ? p.name : '', n <= par ? '#8dffb0' : p.color);
+    if (n === 1) Kit.ach.earn('ace');
+    if (n <= par - 1) Kit.ach.earn('birdie');
+    if (n <= par - 2) Kit.ach.earn('eagle');
+    if (S.portalShot === S.strokes) Kit.ach.earn('portal');
+    if (HOLES[S.hole].name === 'Windmill' && n <= 2) Kit.ach.earn('mill');
+    say(resultName(n, par), S.players.length > 1 && S.mode !== 'online' ? p.name : '', n <= par ? '#8dffb0' : p.color);
     [523, 659, 784, 1046].forEach((f, i) => Kit.tone({ f, t: 0.16, type: 'triangle', v: 0.16, delay: i * 0.08 }));
   } else say('Picked up', `${MAXSTROKES} strokes`, '#ffb38d');
   S.phase = 'done'; S.doneT = 1.3;
 }
 function nextTurn() {
+  if (S.mode === 'online') { S.phase = 'spectate'; if (!holeDone()) say('Nice!', 'Waiting for the others to finish', cur().color); checkHoleDone(); return; }
   if (S.turn < S.players.length - 1) { S.turn++; startTurn(true); return; }
   showCard(true);
 }
@@ -431,6 +586,10 @@ function update(h) {
     if (k.has('ArrowLeft') || k.has('KeyA')) S.keyAim -= fine * h;
     if (k.has('ArrowRight') || k.has('KeyD')) S.keyAim += fine * h;
   }
+  if (S.mode === 'online' && ON.room && (ON.sendT -= h) <= 0) {
+    ON.sendT = 0.1;
+    ON.room.send({ x: Math.round(b.x), y: Math.round(b.y), s: Math.round(b.scale * 100) / 100, h: S.hole, d: S.phase === 'spectate' || S.phase === 'done' || S.phase === 'wait' ? 1 : 0 });
+  }
   if (S.phase === 'done') {
     if ((S.doneT -= h) <= 0) { S.phase = 'wait'; nextTurn(); }
   } else if (S.phase === 'roll') {
@@ -441,7 +600,7 @@ function update(h) {
     if (S.portalT > 0) S.portalT -= h;
     if (L.pin && S.portalT <= 0 && Math.hypot(b.x - L.pin.x, b.y - L.pin.y) < 13) {
       const a = Math.atan2(b.vy, b.vx);
-      b.x = L.pout.x + Math.cos(a) * 14; b.y = L.pout.y + Math.sin(a) * 14; S.portalT = 0.6; S.trail = [];
+      b.x = L.pout.x + Math.cos(a) * 14; b.y = L.pout.y + Math.sin(a) * 14; S.portalT = 0.6; S.trail = []; S.portalShot = S.strokes;
       Kit.tone({ f: 300, f2: 1400, t: 0.25, type: 'sine', v: 0.2 });
     }
     const dc = Math.hypot(b.x - L.cup.x, b.y - L.cup.y);
@@ -449,7 +608,7 @@ function update(h) {
     if (c === 'w') {
       S.phase = 'water'; S.waterT = 0; b.vx = b.vy = 0;
       Kit.noise({ t: 0.5, v: 0.35, f: 1600, f2: 250 });
-      say('Splash!', '+1 stroke', '#5fe3ff');
+      say('Splash!', '+1 stroke', '#5fe3ff'); cur().water = (cur().water || 0) + 1;
       return;
     }
     if (c === '#') { b.x = S.last.x; b.y = S.last.y; b.vx = b.vy = 0; }   // escaped the course somehow: put it back
@@ -608,9 +767,23 @@ function draw() {
   ctx.fillStyle = cur() ? cur().color : '#ff6fb5';
   ctx.beginPath(); ctx.moveTo(0, -44); ctx.quadraticCurveTo(12, -40 + wave, 24, -37 + wave); ctx.quadraticCurveTo(12, -33 - wave, 0, -30); ctx.fill();
   ctx.restore();
+  // friends' balls, online
+  if (S.mode === 'online' && S.screen === 'play') {
+    for (const p of S.players) {
+      if (p === cur() || p.gone) continue;
+      const g = ON.ghosts[p.id]; if (!g || g.h !== S.hole || g.d) continue;
+      g.dx = g.dx == null ? g.x : g.dx + (g.x - g.dx) * 0.3; g.dy = g.dy == null ? g.y : g.dy + (g.y - g.dy) * 0.3;
+      const rr = R * (g.s == null ? 1 : g.s); if (rr < 0.3) continue;
+      ctx.globalAlpha = 0.6; ctx.fillStyle = '#dfe3ee'; ctx.beginPath(); ctx.arc(g.dx, g.dy, rr, 0, 7); ctx.fill();
+      ctx.strokeStyle = p.color; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(g.dx, g.dy, rr + 1.2, 0, 7); ctx.stroke();
+      ctx.save(); ctx.translate(g.dx, g.dy); if (view.rot) ctx.rotate(-Math.PI / 2);
+      ctx.font = '700 12px Saira, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = p.color; ctx.fillText(p.name, 0, -14); ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+  }
   // the ball, its trail and the aiming arrow
   const b = S.ball;
-  if (b && S.screen === 'play') {
+  if (b && S.screen === 'play' && S.phase !== 'spectate') {
     const col = cur().color;
     for (let i = 0; i + 1 < S.trail.length; i += 2) {
       const a = i / S.trail.length; ctx.fillStyle = col; ctx.globalAlpha = a * 0.35;
@@ -691,13 +864,15 @@ function show(screen) {
   S.screen = screen;
   $('menu').hidden = screen !== 'menu';
   $('score').hidden = screen !== 'card';
-  $('hud').hidden = screen === 'menu';
+  $('online').hidden = screen !== 'online';
+  $('lobby').hidden = screen !== 'lobby';
+  $('hud').hidden = screen === 'menu' || screen === 'online' || screen === 'lobby';
   $('tip').hidden = screen !== 'play';
 }
 function openMenu() {
   if (S.screen !== 'menu') S.prev = S.screen;
   S.wasPlaying = S.players.length > 0 && S.screen !== 'menu';
-  $('play').textContent = S.wasPlaying ? 'New game' : 'Play 9 holes';
+  $('play').textContent = (S.wasPlaying ? 'New game: ' : 'Play ') + COURSE_NAME[S.courseId];
   menuResume.hidden = !S.wasPlaying;
   show('menu');
 }
@@ -713,10 +888,10 @@ function showCard(betweenHoles) {
   const tot = p => p.scores.reduce((a, b) => a + (b || 0), 0);
   const parTo = i => HOLES.slice(0, i + 1).reduce((a, h) => a + h.par, 0);
   const done = S.players[S.players.length - 1].scores.length;   // holes everyone has finished
-  let html = '<thead><tr><th>Hole</th>' + HOLES.map((h, i) => `<th>${i + 1}</th>`).join('') + '<th>Total</th></tr></thead><tbody>';
+  let html = '<thead><tr><th>Hole</th>' + HOLES.map((h, i) => `<th>${S.mode === 'daily' ? i + 1 : ALL_HOLES.indexOf(h) + 1}</th>`).join('') + '<th>Total</th></tr></thead><tbody>';
   html += '<tr class="par"><td>Par</td>' + HOLES.map(h => `<td>${h.par}</td>`).join('') + `<td>${parTo(HOLES.length - 1)}</td></tr>`;
   for (const p of S.players) {
-    html += `<tr><td><span class="dot" style="background:${p.color}"></span>${p.name}</td>`;
+    html += `<tr><td><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.gone ? ' (left)' : ''}</td>`;
     HOLES.forEach((h, i) => {
       const v = p.scores[i], cls = v == null ? '' : v < h.par ? 'u' : v > h.par ? 'o' : '';
       html += `<td class="${cls}${i === S.hole ? ' cur' : ''}">${v == null ? '' : v}</td>`;
@@ -727,46 +902,159 @@ function showCard(betweenHoles) {
   if (betweenHoles && last) {
     const best = Math.min(...S.players.map(tot)), winners = S.players.filter(p => tot(p) === best);
     const rel = best - parTo(HOLES.length - 1);
-    $('scH').textContent = S.players.length > 1 ? (winners.length > 1 ? 'A tie!' : `${winners[0].name} wins!`) : 'Round finished';
+    $('scH').textContent = S.players.length > 1 ? (winners.length > 1 ? 'A tie!' : `${winners[0].name} wins!`) : S.mode === 'daily' ? 'Daily course done' : 'Round finished';
     $('scP').textContent = `${S.players.length > 1 ? 'Winning score' : 'You shot'} ${best}, ${rel === 0 ? 'even par' : Math.abs(rel) + (rel > 0 ? ' over par' : ' under par')}.`;
-    $('scGo').textContent = 'Play again';
-    recordRound();
+    $('scGo').textContent = S.mode === 'online' ? (ON.host ? 'Play again' : 'Waiting for the host') : S.mode === 'daily' ? 'Play it again' : 'Play again';
+    if (S.cardHole !== S.hole) { S.cardHole = S.hole; recordRound(); }
   } else if (betweenHoles) {
     $('scH').textContent = `After hole ${S.hole + 1}`;
     const leader = S.players.length > 1 ? S.players.slice().sort((a, b) => tot(a) - tot(b))[0] : null;
     $('scP').textContent = leader ? `${leader.name} leads. Next: ${HOLES[S.hole + 1].name}, par ${HOLES[S.hole + 1].par}.` : `Next: ${HOLES[S.hole + 1].name}, par ${HOLES[S.hole + 1].par}.`;
-    $('scGo').textContent = 'Next hole';
+    $('scGo').textContent = S.mode === 'online' && !ON.host ? 'Waiting for the host' : 'Next hole';
   } else {
     $('scH').textContent = 'Scorecard'; $('scP').textContent = `Hole ${S.hole + 1}, ${done} of ${HOLES.length} holes done.`;
     $('scGo').textContent = 'Back to the hole';
   }
+  $('scGo').disabled = S.mode === 'online' && betweenHoles && !ON.host;
+  $('scMenu').textContent = S.mode === 'online' ? 'Leave' : 'Menu';
+  $('scShare').hidden = !(S.mode === 'daily' && betweenHoles && last);
   show('card');
   $('scGo').focus();
 }
 function closeCard() { show('play'); }
 $('scGo').addEventListener('click', () => {
   if (!S.cardEnd) return closeCard();
+  if (S.mode === 'online') { if (!ON.host) return; if (S.hole === HOLES.length - 1) startOnline(); else { ON.room.emit('next', { h: S.hole + 1 }); goHole(S.hole + 1); } return; }
   if (S.hole === HOLES.length - 1) { startRound(); return; }
-  S.hole++; startHole(); show('play');
-  say(`Hole ${S.hole + 1}`, `${HOLES[S.hole].name}, par ${HOLES[S.hole].par}`, HOLES[S.hole].glow);
+  goHole(S.hole + 1);
 });
-$('scMenu').addEventListener('click', openMenu);
+function goHole(i) { S.hole = i; startHole(); show('play'); say(holeNo(i), `${HOLES[i].name}, par ${HOLES[i].par}`, HOLES[i].glow); }
+$('scMenu').addEventListener('click', () => { if (S.mode === 'online') { leaveRoom(); S.mode = 'local'; S.players = []; } openMenu(); });
+$('scShare').addEventListener('click', async () => {
+  const p = S.players[0], tot = p.scores.reduce((a, b) => a + b, 0), par = HOLES.reduce((a, h) => a + h.par, 0), rel = tot - par;
+  const r = await Kit.daily('putt-party').share(`Putt Party: ${tot} strokes on 6 holes (${rel === 0 ? 'even par' : (rel > 0 ? '+' : '') + rel}).`);
+  $('scShare').textContent = r === 'copied' ? 'Copied. Paste it to your friends.' : r === 'shared' ? 'Shared' : 'Couldn\u2019t copy it here';
+});
 $('cardBtn').addEventListener('click', () => showCard(false));
 $('menuBtn').addEventListener('click', openMenu);
-$('play').addEventListener('click', () => { Kit.unlock(); startRound(); say('Hole 1', `${HOLES[0].name}, par ${HOLES[0].par}`, HOLES[0].glow); });
+$('play').addEventListener('click', () => { Kit.unlock(); if (S.mode === 'online') leaveRoom(); S.mode = 'local'; startRound(); });
+$('dailyBtn').addEventListener('click', () => { Kit.unlock(); if (S.mode === 'online') leaveRoom(); S.mode = 'daily'; startRound(); });
+for (const id of ['course', 'lCourse']) $(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const x of $(id).children) x.setAttribute('aria-pressed', String(x === b));
+  if (id === 'course') { S.courseId = b.dataset.c; $('play').textContent = (S.wasPlaying ? 'New game: ' : 'Play ') + COURSE_NAME[S.courseId]; Kit.save(SAVE + '.course', S.courseId); }
+  else { ON.course = b.dataset.c; if (ON.room && ON.host) ON.room.emit('setup', { c: ON.course }); }
+});
 
 function recordRound() {
   save.rounds = (save.rounds | 0) + 1;
-  for (const p of S.players) {
+  const key = S.mode === 'daily' ? null : S.courseId, par = HOLES.reduce((a, h) => a + h.par, 0);
+  const wet = HOLES.some(h => h.map.some(r => r.includes('w')));
+  save.bests = save.bests || {};
+  const mine = S.mode === 'online' ? [S.players[S.me]] : S.players;
+  for (const p of mine) {
     const total = p.scores.reduce((a, b) => a + b, 0);
-    if (save.best == null || total < save.best) save.best = total;
-    p.scores.forEach((v, i) => { if (save.holes[i] == null || v < save.holes[i]) save.holes[i] = v; });
+    if (key === 'front' && (save.best == null || total < save.best)) save.best = total;
+    if (key && (save.bests[key] == null || total < save.bests[key])) save.bests[key] = total;
+    p.scores.forEach((v, i) => { const g = ALL_HOLES.indexOf(HOLES[i]); if (save.holes[g] == null || v < save.holes[g]) save.holes[g] = v; });
+    if (HOLES.length >= 9 && total < par) Kit.ach.earn('under');
+    if (wet && !p.water) Kit.ach.earn('dry');
+  }
+  if (S.courseId === 'back' && S.mode !== 'daily' || S.courseId === 'all' && S.mode !== 'daily') Kit.ach.earn('back');
+  if (S.courseId === 'all' && S.mode !== 'daily') Kit.ach.earn('eighteen');
+  if (S.mode === 'daily') {
+    const p = S.players[0], tot = p.scores.reduce((a, b) => a + b, 0), rel = tot - par;
+    Kit.daily('putt-party').save({ score: tot, text: `${tot} strokes on 6 holes (${rel === 0 ? 'even par' : (rel > 0 ? '+' : '') + rel})`, lower: true });
+    Kit.ach.earn('daily');
+  }
+  if (S.mode === 'online' && S.players.filter(p => !p.gone).length > 1) {
+    Kit.ach.earn('friends');
+    const tots = S.players.filter(p => !p.gone).map(p => p.scores.reduce((a, b) => a + b, 0)), my = tots[S.players.filter(p => !p.gone).indexOf(S.players[S.me])];
+    if (my === Math.min(...tots) && tots.filter(t => t === my).length === 1) Kit.ach.earn('winner');
   }
   Kit.save(SAVE, save); showBest();
 }
 function showBest() {
-  const par = HOLES.reduce((a, h) => a + h.par, 0);
-  $('best').textContent = save.best == null ? `Par for the course is ${par}.` : `Best round: ${save.best} (par ${par}). Rounds played: ${save.rounds}.`;
+  const par = COURSE[S.courseId]().reduce((a, h) => a + h.par, 0), b = S.courseId === 'front' ? save.best : (save.bests || {})[S.courseId];
+  $('best').textContent = b == null ? `Par for ${COURSE_NAME[S.courseId]} is ${par}.` : `Best on ${COURSE_NAME[S.courseId]}: ${b} (par ${par}). Rounds played: ${save.rounds}.`;
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---- achievements ---- */
+Kit.ach.setup('putt-party', [
+  { id: 'ace', name: 'Hole in one', desc: 'Sink a ball with your first putt.' },
+  { id: 'birdie', name: 'Birdie', desc: 'Finish a hole one under par.' },
+  { id: 'eagle', name: 'Eagle', desc: 'Finish a hole two under par.' },
+  { id: 'under', name: 'Under par', desc: 'Finish a 9 or 18 hole round under par.' },
+  { id: 'dry', name: 'Staying dry', desc: 'Finish a round with water in it without one splash.' },
+  { id: 'portal', name: 'Through the portal', desc: 'Sink a putt that went through a portal.' },
+  { id: 'mill', name: 'Windmill wizard', desc: 'Get the Windmill hole in 2 putts or fewer.' },
+  { id: 'back', name: 'The back nine', desc: 'Finish a round that has the back nine in it.' },
+  { id: 'eighteen', name: 'All 18', desc: 'Play all 18 holes in one round.' },
+  { id: 'winner', name: 'Online champ', desc: 'Win an online round against friends.' },
+  { id: 'daily', name: 'Daily golfer', desc: 'Finish a daily course.' },
+  { id: 'friends', name: 'Golf with friends', desc: 'Finish an online round with a friend.' }
+]);
+
+/* ---- online: everybody plays the same hole at the same time ---- */
+const Net = () => window.__roomsOverride || window.Rooms;
+const ON = { room: null, code: '', host: false, members: [], status: '', course: 'front', ghosts: {}, sendT: 0, playing: false };
+const myName = () => ($('oName').value.trim() || 'Golfer').slice(0, 12);
+$('oName').value = Kit.load(SAVE + '.name', '') || '';
+$('oName').addEventListener('input', () => { Kit.save(SAVE + '.name', $('oName').value.trim()); if (ON.room) ON.room.update({ n: myName() }); });
+$('onlineBtn').addEventListener('click', () => { Kit.unlock(); $('oNote').textContent = ''; show('online'); });
+$('oBack').addEventListener('click', openMenu);
+$('oMake').addEventListener('click', () => joinRoom(Net().newCode(), true));
+$('oJoin').addEventListener('click', () => { const c = Net().clean($('oCode').value); if (!c) { $('oNote').textContent = 'Room codes are four letters.'; return; } joinRoom(c, false); });
+$('oCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('oJoin').click(); });
+$('lLeave').addEventListener('click', () => { leaveRoom(); show('online'); });
+$('lGo').addEventListener('click', () => { if (ON.host) startOnline(); });
+function joinRoom(code, host) {
+  leaveRoom();
+  Object.assign(ON, { code, host, members: [], status: 'connecting', ghosts: {}, playing: false });
+  ON.room = Net().join(code, { me: { n: myName(), c: 0 }, host, on: {
+    status: st => { ON.status = st; lobbyText(); },
+    members: list => {
+      ON.members = list; const h = list.find(m => m.host); ON.host = !!(h && h.me);
+      if (ON.host) ON.room.emit('setup', { c: ON.course });
+      if (S.mode === 'online' && ON.playing) { for (const p of S.players) if (!list.some(m => m.id === p.id)) p.gone = true; checkHoleDone(); if (S.screen === 'card') showCard(S.cardEnd); }
+      lobbyText();
+    },
+    state: (id, st) => { ON.ghosts[id] = Object.assign(ON.ghosts[id] || {}, st); },
+    event: (id, name, data) => netEvent(id, name, data)
+  } });
+  $('lCode').textContent = code; show('lobby'); lobbyText();
+}
+function leaveRoom() { if (ON.room) try { ON.room.leave(); } catch (e) { /* gone already */ } ON.room = null; ON.playing = false; }
+function lobbyText() {
+  if (!ON.room) return;
+  const st = ON.status;
+  $('lNote').textContent = st === 'live' ? (ON.host ? 'Pick a course and start when everyone is here (up to 8 players).' : `Waiting for the host to start: ${COURSE_NAME[ON.course]}.`) : st === 'full' ? 'That room is full.' : st === 'failed' ? 'Couldn\u2019t connect. Check your internet and try again.' : st === 'reconnecting' ? 'Reconnecting…' : 'Connecting…';
+  $('lWho').innerHTML = ON.members.map((m, i) => `<li><i style="background:${BALLS[i % 8][1]}"></i>${esc(m.n || 'Golfer')}<small>${m.host ? 'Host' : ''}${m.me ? (m.host ? ', you' : 'You') : ''}</small></li>`).join('');
+  $('lHost').hidden = !ON.host;
+  $('lGo').hidden = !ON.host; $('lGo').disabled = st !== 'live';
+  for (const x of $('lCourse').children) x.setAttribute('aria-pressed', String(x.dataset.c === ON.course));
+}
+function startOnline() {
+  const msg = { c: ON.course, who: ON.members.map(m => [m.id, m.n || 'Golfer']) };
+  ON.room.emit('go', msg); netEvent(null, 'go', msg);
+}
+function netEvent(id, name, data) {
+  if (name === 'setup') { ON.course = data.c; lobbyText(); }
+  if (name === 'go') {
+    S.mode = 'online'; S.courseId = data.c; HOLES = COURSE[data.c](); ON.playing = true; ON.ghosts = {}; S.cardHole = null;
+    S.players = data.who.map(([pid, n], i) => ({ id: pid, name: n, color: BALLS[i % 8][1], scores: [], water: 0 }));
+    S.me = Math.max(0, S.players.findIndex(p => p.id === ON.room.id));
+    S.hole = 0; startHole(); show('play');
+    say(holeNo(0), `${HOLES[0].name}, par ${HOLES[0].par}`, HOLES[0].glow);
+  }
+  if (name === 'score' && S.mode === 'online') { const p = S.players.find(x => x.id === id); if (p) { p.scores[data.h] = data.n; checkHoleDone(); } }
+  if (name === 'next' && S.mode === 'online' && data.h > S.hole) goHole(data.h);
+}
+const holeDone = () => S.players.every(p => p.gone || p.scores[S.hole] != null);
+function checkHoleDone() {
+  if (S.mode !== 'online' || !ON.playing || S.phase !== 'spectate' || !holeDone()) return;
+  S.phase = 'wait'; showCard(true);
 }
 
 /* ---- menu: how many players ---- */
@@ -779,6 +1067,9 @@ for (let n = 1; n <= 4; n++) {
   bt.setAttribute('aria-pressed', String(n === S.count));
   pl.append(bt);
 }
+S.courseId = ['front', 'back', 'all'].includes(Kit.load(SAVE + '.course', 'front')) ? Kit.load(SAVE + '.course', 'front') : 'front';
+for (const x of $('course').children) x.setAttribute('aria-pressed', String(x.dataset.c === S.courseId));
+$('play').textContent = 'Play ' + COURSE_NAME[S.courseId];
 const snd = $('snd');
 snd.setAttribute('aria-pressed', String(!Kit.muted));
 snd.addEventListener('click', () => { Kit.unlock(); Kit.setMuted(!Kit.muted); snd.setAttribute('aria-pressed', String(!Kit.muted)); });
@@ -789,8 +1080,9 @@ addEventListener('resize', () => { layout(); prerender(); });
 // the menu shows the first hole behind it
 S.L = build(HOLES[0], 0); layout(); prerender();
 Kit.loop(1 / 120, update, draw);
+if (location.hash === '#daily') { $('dailyBtn').focus(); $('best').textContent = 'Today\u2019s daily course: 6 holes picked for everyone. Press Daily course to play it.'; }
 
-window.__pp = { S, HOLES, build, shoot, startRound, startHole, showCard, update, setHole: i => { S.hole = i; startHole(); show('play'); } };
+window.__pp = { S, ALL_HOLES, get HOLES() { return HOLES; }, set HOLES(v) { HOLES = v; }, build, shoot, startRound, startHole, showCard, update, ON, dailyHoles, finishBall, goHole, setHole: i => { S.hole = i; startHole(); show('play'); } };
 })();
 </script>
 </body>

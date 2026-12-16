@@ -280,14 +280,14 @@ footer p{margin:0}
       <ul class="tags"><li class="upd"><a href="#new">Updated Dec 15</a></li><li>5 games</li><li>Daily challenges</li><li>Up to 8 online</li></ul>
     </article>
 
-    <article class="pane" id="putt-party" data-accent="#ff6fb5" data-updated="2026-12-15">
+    <article class="pane" id="putt-party" data-accent="#ff6fb5" data-updated="2026-12-16" data-daily="Six holes picked for today. Fewest strokes wins.">
       <h2>Putt Party</h2>
-      <p class="pitch">Nine holes of glow-in-the-dark mini golf with bumpers, slopes, sand traps, a windmill and a portal. Drag back and let go to putt, and pass the computer around with up to three friends.</p>
+      <p class="pitch">Eighteen holes of glow-in-the-dark mini golf: bumpers, slopes, sand, ice, windmills and portals. Pass the computer around with up to three friends, or play friends online on the same hole at the same time.</p>
       <div class="go">
         <a class="play" href="putt-party/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1.5 1.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L3 .74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Play<span class="sr"> Putt Party</span></a>
         <div class="prog" hidden></div>
       </div>
-      <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>9 holes</li><li>Up to 4 players</li><li>Works on phones</li></ul>
+      <ul class="tags"><li class="upd"><a href="#new">Updated Dec 16</a></li><li>18 holes</li><li>Online with friends</li><li>Daily course</li></ul>
     </article>
 
     <article class="pane" id="nova-strike" data-accent="#a98bff" data-updated="2026-12-15">
@@ -371,6 +371,7 @@ footer p{margin:0}
     <li class="day">
       <time datetime="2026-12-16">Dec 16</time>
       <ul>
+        <li class="entry"><span class="pic"><img src="putt-party/icon.svg" alt=""></span><h3><a href="#putt-party">Putt Party</a></h3><p>A back nine with nine new holes, so there are 18 now. Play friends online (everybody putts on the same hole at once), try the daily course of six holes, and earn 12 achievements.</p></li>
         <li class="entry"><span class="pic"><img src="mud-miles/icon.svg" alt=""></span><h3><a href="#mud-miles">Mud Miles</a></h3><p>A new game: cross country racing. Run a season with your team, race a new course every day, or race friends online with a room code.</p></li>
         <li class="entry"><span class="pic arcade"><img src="icons/favicon.svg" alt=""></span><h3>Gort Arcade</h3><p>The browser tab now says Calculator, with a calculator icon, on the arcade and in every game. The switch at the bottom of this page still turns it off.</p></li>
       </ul>
@@ -485,8 +486,10 @@ footer p{margin:0}
   };
   Object.assign(PROGRESS, {
     'putt-party'() {
-      const s = store.get('puttParty.v1'); if (!s || typeof s !== 'object' || s.best == null) return null;
-      return { icon: FLAG, main: `Best round ${fmt(num(s.best))}`, sub: `Par is 27. ${count(num(s.rounds), 'round', 'rounds')} played`, frac: null };
+      const s = store.get('puttParty.v1'); if (!s || typeof s !== 'object' || !num(s.rounds)) return null;
+      const b = s.bests || {}, all = b.all != null ? num(b.all) : null, front = s.best != null ? num(s.best) : b.front != null ? num(b.front) : null;
+      const main = all != null ? `Best 18 holes: ${fmt(all)}` : front != null ? `Best front 9: ${fmt(front)}` : b.back != null ? `Best back 9: ${fmt(num(b.back))}` : 'Rounds played';
+      return { icon: FLAG, main, sub: `Par is ${all != null ? 54 : 27}. ${count(num(s.rounds), 'round', 'rounds')} played`, frac: null };
     },
     'nova-strike'() {
       const s = store.get('novaStrike.v1'); if (!s || typeof s !== 'object' || !num(s.best)) return null;
