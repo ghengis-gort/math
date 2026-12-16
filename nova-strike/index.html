@@ -58,6 +58,8 @@ h2{margin:0;font-size:40px;font-weight:820;font-stretch:120%;font-style:italic}
     <h1>Nova<br>Strike</h1>
     <p class="lead">Blast through waves of enemy ships, grab power-ups, and take down the boss at the end of every stage. You fire on your own; just stay alive.</p>
     <button class="go" id="play">Play</button>
+    <button class="ghost" id="dailyBtn" style="width:100%;margin-top:10px">Daily run</button>
+    <p class="best" id="dailyNote"></p>
     <p class="best" id="best"></p>
     <p class="keys"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> or <kbd>WASD</kbd> fly, <kbd>Shift</kbd> fly slow and careful, <kbd>X</kbd> bomb, <kbd>P</kbd> pause.<br>Mouse or touch: drag anywhere to fly. Controllers work too.</p>
   </div>
@@ -71,6 +73,7 @@ h2{margin:0;font-size:40px;font-weight:820;font-stretch:120%;font-style:italic}
     <div id="newBest"></div>
     <div class="stats"><div><b id="oScore">0</b><span>Score</span></div><div><b id="oStage">1</b><span>Stage reached</span></div></div>
     <button class="go" id="again">Play again</button><button class="ghost" id="toMenu">Menu</button>
+    <button class="ghost" id="share" hidden style="width:100%;margin-top:10px">Share today's run</button>
   </div>
 </section>
 
@@ -82,13 +85,17 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const W = 480, SAVE = 'novaStrike.v1';
 let H = 720;   // taller on tall phones, so the play area fills the screen
+let RAND = Math.random;   // waves are planned and placed with this; the daily run swaps in seeded numbers so everybody gets the same waves
+const wrnd = (a, b) => a + RAND() * (b - a);
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const save = Object.assign({ best: 0, stage: 0, runs: 0 }, Kit.load(SAVE, {}) || {});
 const STAGES = [
   { name: 'Outer Rim', top: '#1a0b3a', bottom: '#050318', neb: 'rgba(140,90,255,.22)', boss: '#c08bff' },
   { name: 'Asteroid Belt', top: '#06263a', bottom: '#02060f', neb: 'rgba(60,200,220,.18)', boss: '#5fe3ff' },
-  { name: 'Nova Core', top: '#3a0a1a', bottom: '#0b0208', neb: 'rgba(255,90,90,.2)', boss: '#ff7a5c' }
+  { name: 'Nova Core', top: '#3a0a1a', bottom: '#0b0208', neb: 'rgba(255,90,90,.2)', boss: '#ff7a5c' },
+  { name: 'Dark Nebula', top: '#062418', bottom: '#010805', neb: 'rgba(80,255,160,.16)', boss: '#5dff9e' }
 ];
+const DAILY_MODS = [['fast', 'Fast enemies', 'everything moves 20% faster'], ['glass', 'Glass cannon', 'one ship, but your gun starts powered up'], ['bombs', 'Bomb party', 'five bombs, and more every stage'], ['rocks', 'Rock storm', 'asteroids in every other wave'], ['swarm', 'Swarm', 'half again as many waves']];
 const TYPES = {
   drone:   { hp: 2,   r: 13, pts: 100,  col: '#ff6fb5' },
   dart:    { hp: 3,   r: 12, pts: 150,  col: '#ffd84d' },
@@ -96,31 +103,43 @@ const TYPES = {
   spinner: { hp: 18,  r: 20, pts: 500,  col: '#c08bff' },
   rock:    { hp: 9,   r: 22, pts: 200,  col: '#a7b0c8' },
   pebble:  { hp: 3,   r: 11, pts: 60,   col: '#a7b0c8' },
-  carrier: { hp: 170, r: 40, pts: 3000, col: '#5fe3ff' }
+  carrier: { hp: 170, r: 40, pts: 3000, col: '#5fe3ff' },
+  mine:    { hp: 5,   r: 14, pts: 250,  col: '#5dff9e' },
+  stinger: { hp: 4,   r: 13, pts: 220,  col: '#5dff9e' }
 };
 
 /* ---- game state ---- */
 let S = null;
-function newGame() {
+function newGame(daily) {
+  const D = daily ? Kit.daily('nova-strike') : null, mod = D ? DAILY_MODS[D.seed % DAILY_MODS.length] : null;
+  RAND = D ? D.rng() : Math.random;
   S = {
+    mod: mod ? mod[0] : null, modName: mod ? mod[1] : '',
     mode: 'play', t: 0, score: 0, lives: 3, bombs: 2, power: 1, missiles: 0, shield: false, chain: 0, chainT: 0,
     stage: 1, waves: 0, waveT: 2.2, wavePlan: [], boss: null, bossDone: false, clearT: 0, nextLife: 50000,
     P: { x: W / 2, y: H - 100, alive: true, inv: 2, fireT: 0, missT: 0, deadT: 0, tilt: 0 },
     shots: [], ebul: [], enemies: [], items: [], parts: [], rings: [], shake: 0, flash: 0, banner: null, overT: 0
   };
+  if (S.mod === 'glass') { S.lives = 1; S.power = 3; }
+  if (S.mod === 'bombs') S.bombs = 5;
   startStage();
+  if (S.mod) banner('Daily run', `${S.modName}: ${mod[2]}`, '#ffd84d', 3.4);
 }
-const loop = () => Math.floor((S.stage - 1) / 3), sdef = () => STAGES[(S.stage - 1) % 3];
-const diff = () => 1 + 0.07 * (S.stage - 1) + 0.15 * loop();
+const loop = () => Math.floor((S.stage - 1) / 4), sdef = () => STAGES[(S.stage - 1) % 4];
+const diff = () => (1 + 0.07 * (S.stage - 1) + 0.15 * loop()) * (S.mod === 'fast' ? 1.2 : 1);
 function startStage() {
   const n = 16 + Math.min(10, S.stage * 2);
   const pools = [
     ['line', 'line', 'line', 'vee', 'vee', 'vee', 'side', 'side', 'darts', 'darts', 'gunship', 'rocks'],
     ['rocks', 'rocks', 'rocks', 'line', 'line', 'darts', 'darts', 'gunship', 'gunship', 'spinner', 'side', 'vee'],
-    ['gunship', 'gunship', 'spinner', 'spinner', 'darts', 'darts', 'line', 'line', 'side', 'vee', 'rocks', 'darts']
-  ][(S.stage - 1) % 3];
-  S.wavePlan = Array.from({ length: n }, () => pools[Math.floor(Math.random() * pools.length)]);
-  if (S.stage > 1 || loop() > 0) S.wavePlan[Math.floor(n / 2)] = 'carrier';
+    ['gunship', 'gunship', 'spinner', 'spinner', 'darts', 'darts', 'line', 'line', 'side', 'vee', 'rocks', 'darts'],
+    ['stingers', 'stingers', 'stingers', 'mines', 'mines', 'mines', 'line', 'vee', 'darts', 'gunship', 'spinner', 'side']
+  ][(S.stage - 1) % 4];
+  S.wavePlan = Array.from({ length: Math.round(n * (S.mod === 'swarm' ? 1.5 : 1)) }, (_, i) => S.mod === 'rocks' && i % 2 ? 'rocks' : pools[Math.floor(RAND() * pools.length)]);
+  S.stageDeaths = 0;
+  if (S.mod === 'bombs') S.bombs = Math.max(S.bombs, 3);
+  if (S.stage >= 4) Kit.ach.earn('nebula');
+  if (S.stage > 1 || loop() > 0) S.wavePlan[Math.floor(S.wavePlan.length / 2)] = 'carrier';
   S.waves = 0; S.waveT = 2.5; S.boss = null; S.bossDone = false;
   banner(`Stage ${S.stage}`, sdef().name);
 }
@@ -133,15 +152,23 @@ function spawn(type, x, y, o = {}) {
   S.enemies.push(e); return e;
 }
 const WAVES = {
-  line() { const x = rnd(90, W - 90), n = 5 + (S.stage > 2 ? 1 : 0), amp = rnd(40, 90), f = rnd(1.6, 2.6); for (let i = 0; i < n; i++) spawn('drone', x, -30 - i * 44, { amp, f, ph: i * 0.55, vy: 120 * diff() }); },
-  vee() { const x = rnd(150, W - 150); for (const o of [0, -1, 1, -2, 2]) spawn('drone', x + o * 38, -30 - Math.abs(o) * 40, { amp: 0, vy: 150 * diff() }); },
-  side() { const L = Math.random() < 0.5, y = rnd(70, 220); for (let i = 0; i < 6; i++) spawn('drone', L ? -30 - i * 46 : W + 30 + i * 46, y, { amp: 0, vx: (L ? 1 : -1) * 170 * diff(), vy: 40, wy: 28, f: 2.4, ph: i * 0.6, side: true }); },
-  darts() { const n = 3 + (S.stage > 1 ? 1 : 0); for (let i = 0; i < n; i++) spawn('dart', rnd(60, W - 60), -30 - i * 70, { ty: rnd(90, 200) }); },
-  gunship() { spawn('gunship', rnd(110, W - 110), -40, { ty: rnd(110, 190) }); if (S.stage > 2 && Math.random() < 0.5) spawn('gunship', rnd(110, W - 110), -120, { ty: rnd(110, 190) }); },
-  spinner() { spawn('spinner', rnd(130, W - 130), -40, { ty: rnd(150, 230) }); },
-  rocks() { const n = 3 + Math.min(4, S.stage); for (let i = 0; i < n; i++) spawn('rock', rnd(40, W - 40), -40 - i * 80, { vx: rnd(-45, 45), vy: rnd(70, 125), spin: rnd(-2, 2) }); },
-  carrier() { spawn('carrier', W / 2, -70, { ty: 150 }); }
+  line() { const x = wrnd(90, W - 90), n = 5 + (S.stage > 2 ? 1 : 0), amp = wrnd(40, 90), f = wrnd(1.6, 2.6); for (let i = 0; i < n; i++) spawn('drone', x, -30 - i * 44, { amp, f, ph: i * 0.55, vy: 120 * diff() }); },
+  vee() { const x = wrnd(150, W - 150); for (const o of [0, -1, 1, -2, 2]) spawn('drone', x + o * 38, -30 - Math.abs(o) * 40, { amp: 0, vy: 150 * diff() }); },
+  side() { const L = RAND() < 0.5, y = wrnd(70, 220); for (let i = 0; i < 6; i++) spawn('drone', L ? -30 - i * 46 : W + 30 + i * 46, y, { amp: 0, vx: (L ? 1 : -1) * 170 * diff(), vy: 40, wy: 28, f: 2.4, ph: i * 0.6, side: true }); },
+  darts() { const n = 3 + (S.stage > 1 ? 1 : 0); for (let i = 0; i < n; i++) spawn('dart', wrnd(60, W - 60), -30 - i * 70, { ty: wrnd(90, 200) }); },
+  gunship() { spawn('gunship', wrnd(110, W - 110), -40, { ty: wrnd(110, 190) }); if (S.stage > 2 && RAND() < 0.5) spawn('gunship', wrnd(110, W - 110), -120, { ty: wrnd(110, 190) }); },
+  spinner() { spawn('spinner', wrnd(130, W - 130), -40, { ty: wrnd(150, 230) }); },
+  rocks() { const n = 3 + Math.min(4, S.stage); for (let i = 0; i < n; i++) spawn('rock', wrnd(40, W - 40), -40 - i * 80, { vx: wrnd(-45, 45), vy: wrnd(70, 125), spin: wrnd(-2, 2) }); },
+  carrier() { spawn('carrier', W / 2, -70, { ty: 150 }); },
+  mines() { const n = 4 + Math.min(3, Math.max(0, S.stage - 4)); for (let i = 0; i < n; i++) spawn('mine', wrnd(50, W - 50), -30 - i * 64, { vy: wrnd(45, 70) * diff(), ph: wrnd(0, 6) }); },
+  stingers() { for (let i = 0; i < 4; i++) spawn('stinger', 80 + i * (W - 160) / 3, -30 - i * 34, { ty: wrnd(80, 170), vy: 0 }); }
 };
+// a mine bursts into a ring of bullets, whether you shoot it or it drifts too far down
+function mineBurst(e) {
+  const n = 10, o = Math.random();
+  for (let i = 0; i < n; i++) ebullet(e.x, e.y, (i + o) * Math.PI * 2 / n, 135, '#5dff9e', 5);
+  S.rings.push({ x: e.x, y: e.y, r: 6, R: 40, t: 0.3, T: 0.3, col: '#5dff9e' });
+}
 
 /* ---- shooting ---- */
 function fire() {
@@ -202,6 +229,14 @@ function think(e, h) {
       e.x += e.vx * h; e.y += e.vy * h; e.rot += (e.spin || 1) * h;
       if (e.x < 20 || e.x > W - 20) e.vx = -e.vx;
       break;
+    case 'mine':
+      e.y += e.vy * h; e.x += Math.sin(e.t * 1.3 + e.ph) * 22 * h; e.rot += h;
+      if (e.y > H * 0.62 && e.hp > 0) { e.hp = 0; mineBurst(e); }
+      break;
+    case 'stinger':
+      if (e.state === 0) { e.y += (e.ty - e.y) * Math.min(1, h * 2.5); if (e.t > 0.9) { e.state = 1; e.t = 0; e.tx = P.x; Kit.noise({ t: 0.15, v: 0.06, f: 2000, f2: 500, type: 'bandpass' }); } }
+      else { e.vy = Math.min(520 * diff(), e.vy + 900 * h); e.y += e.vy * h; e.x += (e.tx - e.x) * Math.min(1, h * 2.2); }
+      break;
     case 'carrier':
       if (e.state === 0) { e.y += (e.ty - e.y) * Math.min(1, h * 0.8); if (e.t > 2.5) { e.state = 1; e.t = 0; } }
       else { e.x = W / 2 + Math.sin(e.t * 0.5) * 120; if (e.t > 24) e.y += 50 * h; }
@@ -216,12 +251,12 @@ function think(e, h) {
 
 /* ---- the boss at the end of each stage ---- */
 function bossStart() {
-  const k = (S.stage - 1) % 3, hp = (560 + k * 240) * (1 + 0.6 * loop());
+  const k = (S.stage - 1) % 4, hp = (560 + k * 240) * (1 + 0.6 * loop());
   S.boss = { kind: k, x: W / 2, y: -140, hp, max: hp, t: 0, pat: 0, patT: 0, fireT: 0, ang: 0, flash: 0, in: true, r: 58 };
   banner('Warning', 'A boss is coming', '#ff5d5d', 3);
   for (let i = 0; i < 3; i++) Kit.tone({ f: 440, f2: 330, t: 0.35, type: 'sawtooth', v: 0.12, delay: i * 0.45 });
 }
-const BOSS_PATS = [['fan', 'ring', 'fan', 'spray'], ['spiral', 'drones', 'fan', 'ring'], ['spiral', 'rain', 'ring', 'fan', 'drones']];
+const BOSS_PATS = [['fan', 'ring', 'fan', 'spray'], ['spiral', 'drones', 'fan', 'ring'], ['spiral', 'rain', 'ring', 'fan', 'drones'], ['mines', 'spiral', 'fan', 'rain', 'mines', 'ring']];
 function bossThink(h) {
   const B = S.boss; B.t += h; B.flash = Math.max(0, B.flash - h * 6);
   if (B.in) { B.y += (150 - B.y) * Math.min(1, h * 1.2); if (B.t > 2.6) { B.in = false; B.t = 0; } return; }
@@ -236,6 +271,7 @@ function bossThink(h) {
     case 'spiral': { B.fireT = 0.075 / rage; B.ang += 0.31; for (let k = 0; k < 2 + (B.kind > 1 ? 1 : 0); k++) ebullet(B.x, B.y, B.ang + k * Math.PI * 2 / (2 + (B.kind > 1 ? 1 : 0)), 160, col, 5); break; }
     case 'spray': { B.fireT = 0.09 / rage; ebullet(B.x + rnd(-40, 40), B.y + 30, Math.PI / 2 + rnd(-0.5, 0.5), rnd(150, 230), '#ff6fb5', 5); break; }
     case 'rain': { B.fireT = 0.06 / rage; ebullet(rnd(20, W - 20), -10, Math.PI / 2 + rnd(-0.08, 0.08), rnd(150, 210), '#ff9a4d', 5); break; }
+    case 'mines': { B.fireT = 2.2 / rage; for (const s2 of [-1, 0, 1]) spawn('mine', B.x + s2 * 56, B.y + 30, { vy: 95, ph: s2 }); break; }
     case 'drones': { B.fireT = 2 / rage; for (const s of [-1, 1]) spawn('drone', B.x + s * 60, B.y + 20, { amp: 70, f: 1.8, ph: s, vy: 150, x0: B.x + s * 60 }); break; }
   }
 }
@@ -252,6 +288,8 @@ function kill(e) {
   boom(e.x, e.y, T.col, e.type === 'carrier' ? 60 : e.r > 20 ? 30 : 16, e.r > 20 ? 1.6 : 1);
   S.shake = Math.max(S.shake, e.r > 20 ? 7 : 2.5);
   Kit.noise({ t: e.r > 20 ? 0.5 : 0.22, v: e.r > 20 ? 0.3 : 0.14, f: e.r > 20 ? 900 : 1800, f2: 120 });
+  if (e.type === 'mine') mineBurst(e);
+  if (e.type === 'carrier') Kit.ach.earn('carrier');
   if (e.type === 'rock') for (const s of [-1, 1]) spawn('pebble', e.x + s * 10, e.y, { vx: s * rnd(60, 110), vy: e.vy + rnd(0, 40), spin: s * 3 });
   // what falls out
   const big = e.type === 'gunship' || e.type === 'spinner' || e.type === 'carrier';
@@ -272,17 +310,20 @@ function dropItem(x, y, rich) {
 }
 function addScore(n) {
   S.score += Math.round(n * (1 + Math.floor(S.chain / 5) * 0.5));
+  if (S.score >= 100000) Kit.ach.earn('score100k');
+  if (S.score >= 300000) Kit.ach.earn('score300k');
+  if (S.chain >= 40) Kit.ach.earn('chain40');
   if (S.score >= S.nextLife) { S.lives++; S.nextLife += 100000; banner('Extra ship', '', '#9dff6b', 1.5); Kit.tone({ f: 660, t: 0.12, type: 'triangle', v: 0.2 }); Kit.tone({ f: 990, t: 0.2, type: 'triangle', v: 0.2, delay: 0.1 }); }
 }
 function hitPlayer() {
   const P = S.P;
   if (P.inv > 0 || !P.alive) return;
   if (S.shield) {
-    S.shield = false; P.inv = 1.5; clearBullets(110);
+    S.shield = false; P.inv = 1.5; clearBullets(110); Kit.ach.earn('shield');
     S.rings.push({ x: P.x, y: P.y, r: 10, R: 110, t: 0.4, T: 0.4, col: '#5fe3ff' });
     Kit.noise({ t: 0.35, v: 0.25, f: 3000, f2: 400, type: 'bandpass' }); return;
   }
-  P.alive = false; P.deadT = 1.4; S.lives--; S.chain = 0; S.chainT = 0;
+  P.alive = false; P.deadT = 1.4; S.lives--; S.chain = 0; S.chainT = 0; S.stageDeaths++;
   boom(P.x, P.y, '#5fe3ff', 50, 1.6); boom(P.x, P.y, '#ffffff', 20, 1);
   S.shake = 12; S.flash = 0.5;
   Kit.noise({ t: 0.9, v: 0.45, f: 1400, f2: 60 });
@@ -301,7 +342,9 @@ function bomb() {
   S.bombs--; S.P.inv = Math.max(S.P.inv, 1.6); S.flash = 0.7; S.shake = 10;
   for (const b of S.ebul) { S.items.push({ k: 'g', x: b.x, y: b.y, vx: 0, vy: -20, t: 0, small: true }); }
   S.ebul.length = 0;
-  for (const e of S.enemies.slice()) { if (e.hp <= 0) continue; e.hp -= 30; e.flash = 1; if (e.hp <= 0) kill(e); }
+  let gone = 0;
+  for (const e of S.enemies.slice()) { if (e.hp <= 0) continue; e.hp -= 30; e.flash = 1; if (e.hp <= 0) { kill(e); gone++; } }
+  if (gone >= 10) Kit.ach.earn('bomb10');
   if (S.boss && !S.boss.in) { S.boss.hp -= S.boss.max * 0.08; S.boss.flash = 1; }
   S.rings.push({ x: S.P.x, y: S.P.y, r: 10, R: 700, t: 0.6, T: 0.6, col: '#ff6fb5' });
   Kit.noise({ t: 1.1, v: 0.5, f: 900, f2: 40 }); Kit.tone({ f: 120, f2: 40, t: 0.8, type: 'sine', v: 0.4 });
@@ -310,7 +353,7 @@ function pickup(it) {
   const k = it.k;
   if (k === 'g') { addScore(it.small ? 10 : 50); Kit.tone({ f: 1800 + Math.random() * 400, t: 0.04, type: 'sine', v: 0.05 }); return; }
   const say = { P: 'Power up', M: 'Missiles', S: 'Shield', B: 'Bomb', 1: 'Extra ship' };
-  if (k === 'P') { if (S.power < 5) S.power++; else addScore(2000); }
+  if (k === 'P') { if (S.power < 5) S.power++; else addScore(2000); if (S.power >= 5) Kit.ach.earn('power5'); }
   if (k === 'M') S.missiles = Math.min(3, S.missiles + 1);
   if (k === 'S') S.shield = true;
   if (k === 'B') S.bombs = Math.min(5, S.bombs + 1);
@@ -366,9 +409,11 @@ function update(h) {
       Kit.noise({ t: 1.6, v: 0.5, f: 700, f2: 30 });
       [523, 659, 784, 1046, 1318].forEach((f, i) => Kit.tone({ f, t: 0.2, type: 'triangle', v: 0.15, delay: 0.5 + i * 0.1 }));
       save.stage = Math.max(save.stage, S.stage); Kit.save(SAVE, save);
+      Kit.ach.earn('boss1'); if (S.stage >= 3) Kit.ach.earn('stage3'); if (!S.stageDeaths) Kit.ach.earn('nohit');
+      if (S.mod && S.stage >= 3) { S.dailyDone = true; S.clearT = 3; S.score += 20000 * S.lives; banner('Daily run done', `+${(20000 * S.lives).toLocaleString('en-US')} for ships left`, '#9dff6b', 3); }
     }
   }
-  if (S.bossDone && (S.clearT -= h) <= 0) { S.stage++; startStage(); }
+  if (S.bossDone && (S.clearT -= h) <= 0) { if (S.dailyDone) { gameOver(); return; } S.stage++; startStage(); }
   // enemies
   for (const e of S.enemies) think(e, h);
   S.enemies = S.enemies.filter(e => e.hp > 0 && e.y < H + 80 && e.y > -400 && e.x > -400 && e.x < W + 400);
@@ -425,11 +470,17 @@ function update(h) {
 }
 function gameOver() {
   S.mode = 'over';
+  if (S.mod) {
+    const D = Kit.daily('nova-strike'), better = D.save({ score: S.score, text: `${S.score.toLocaleString('en-US')} points (${S.modName}), ${S.dailyDone ? 'all 3 stages' : 'stage ' + S.stage}` });
+    Kit.ach.earn('daily'); S.dailyBetter = better;
+  }
   const isBest = S.score > save.best;
   save.best = Math.max(save.best, S.score); save.stage = Math.max(save.stage, S.stage); save.runs = (save.runs | 0) + 1;
   Kit.save(SAVE, save);
   $('oScore').textContent = S.score.toLocaleString('en-US'); $('oStage').textContent = S.stage;
   $('newBest').innerHTML = isBest && S.score > 0 ? '<span class="new">New high score</span>' : `<span style="color:var(--mut)">High score ${save.best.toLocaleString('en-US')}</span>`;
+  if (S.mod) $('newBest').innerHTML += `<br><span style="color:var(--mut)">Daily run: ${S.modName}.${S.dailyBetter ? ' Your best today!' : ''}</span>`;
+  $('share').hidden = !S.mod; $('share').textContent = 'Share today\u2019s run';
   screen('over');
 }
 
@@ -463,6 +514,8 @@ const SHAPES = {
   spinner: g => neon(g, '#c08bff', 2.6, () => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 9 : 21; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); }),
   rock: g => neon(g, '#a7b0c8', 2.4, () => { g.beginPath(); const p = [22, 17, 21, 15, 20, 23, 16, 19]; p.forEach((r, i) => { const a = i * Math.PI / 4; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }); g.closePath(); }),
   pebble: g => neon(g, '#a7b0c8', 2, () => { g.beginPath(); const p = [11, 8, 10, 7, 11, 9]; p.forEach((r, i) => { const a = i * Math.PI / 3; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }); g.closePath(); }),
+  mine: g => neon(g, '#5dff9e', 2.4, () => { g.beginPath(); g.arc(0, 0, 9, 0, 7); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.moveTo(Math.cos(a) * 9, Math.sin(a) * 9); g.lineTo(Math.cos(a) * 15, Math.sin(a) * 15); } }),
+  stinger: g => neon(g, '#5dff9e', 2.4, () => { g.beginPath(); g.moveTo(0, 16); g.lineTo(10, -6); g.lineTo(4, -2); g.lineTo(0, -14); g.lineTo(-4, -2); g.lineTo(-10, -6); g.closePath(); }),
   carrier: g => neon(g, '#5fe3ff', 3, () => { g.beginPath(); g.moveTo(-44, -14); g.lineTo(44, -14); g.lineTo(32, 18); g.lineTo(12, 26); g.lineTo(-12, 26); g.lineTo(-32, 18); g.closePath(); g.moveTo(-30, -2); g.lineTo(-14, -2); g.moveTo(14, -2); g.lineTo(30, -2); g.moveTo(-6, 10); g.lineTo(6, 10); }),
   player: g => {
     g.save(); g.shadowColor = '#5fe3ff'; g.shadowBlur = 12 * spriteK;
@@ -478,6 +531,7 @@ function bossSprite(kind) {
     g.beginPath();
     if (kind === 0) { g.moveTo(-70, -20); g.lineTo(-30, -40); g.lineTo(30, -40); g.lineTo(70, -20); g.lineTo(50, 24); g.lineTo(18, 40); g.lineTo(-18, 40); g.lineTo(-50, 24); g.closePath(); g.moveTo(-40, 0); g.lineTo(-18, 12); g.moveTo(40, 0); g.lineTo(18, 12); }
     else if (kind === 1) { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.lineTo(Math.cos(a) * 64, Math.sin(a) * 46); } g.closePath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.moveTo(Math.cos(a) * 30, Math.sin(a) * 22); g.lineTo(Math.cos(a) * 64, Math.sin(a) * 46); } }
+    else if (kind === 3) { g.moveTo(-74, 4); g.quadraticCurveTo(0, -78, 74, 4); g.quadraticCurveTo(0, 46, -74, 4); g.closePath(); g.moveTo(22, 0); g.arc(0, 0, 22, 0, 7); g.moveTo(9, 0); g.arc(0, 0, 9, 0, 7); g.moveTo(-50, 14); g.lineTo(-64, 40); g.moveTo(50, 14); g.lineTo(64, 40); g.moveTo(-24, 26); g.lineTo(-28, 46); g.moveTo(24, 26); g.lineTo(28, 46); }
     else { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r = i % 2 ? 46 : 74; g.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.72); } g.closePath(); g.moveTo(26, 0); g.arc(0, 0, 26, 0, 7); }
   }));
 }
@@ -649,18 +703,42 @@ function screen(name) {
 }
 function pause() { if (!S || S.mode !== 'play') return; S.mode = 'pause'; $('pauseInfo').textContent = `Stage ${S.stage}, score ${S.score.toLocaleString('en-US')}`; screen('pause'); $('resume').focus(); }
 function resume() { if (!S) return; S.mode = 'play'; drag = null; screen('play'); }
-function start() { Kit.unlock(); newGame(); screen('play'); }
-$('play').addEventListener('click', start); $('again').addEventListener('click', start);
+function start(daily) { Kit.unlock(); newGame(daily === true); screen('play'); }
+$('play').addEventListener('click', () => start(false)); $('again').addEventListener('click', () => start(!!(S && S.mod)));
+$('dailyBtn').addEventListener('click', () => start(true));
+$('share').addEventListener('click', async () => {
+  const r = await Kit.daily('nova-strike').share(`Nova Strike: ${S.score.toLocaleString('en-US')} points on the ${S.modName} daily run.`);
+  $('share').textContent = r === 'copied' ? 'Copied. Paste it to your friends.' : r === 'shared' ? 'Shared' : 'Couldn\u2019t copy it here';
+});
+Kit.ach.setup('nova-strike', [
+  { id: 'boss1', name: 'Boss down', desc: 'Beat a boss.' },
+  { id: 'stage3', name: 'Core breach', desc: 'Beat the boss of stage 3.' },
+  { id: 'nebula', name: 'Into the nebula', desc: 'Reach stage 4, the Dark Nebula.' },
+  { id: 'nohit', name: 'Untouchable', desc: 'Clear a stage without losing a ship.' },
+  { id: 'score100k', name: 'Six figures', desc: 'Score 100,000 points.' },
+  { id: 'score300k', name: 'High roller', desc: 'Score 300,000 points.' },
+  { id: 'power5', name: 'Full power', desc: 'Power your gun all the way up.' },
+  { id: 'chain40', name: 'Chain reaction', desc: 'Hit a 40 chain.' },
+  { id: 'bomb10', name: 'Clean sweep', desc: 'Destroy ten enemies with one bomb.' },
+  { id: 'carrier', name: 'Carrier down', desc: 'Destroy a carrier.' },
+  { id: 'shield', name: 'Saved by the shield', desc: 'Let your shield take a hit.' },
+  { id: 'daily', name: 'Daily pilot', desc: 'Finish a daily run.' }
+]);
 $('resume').addEventListener('click', resume);
 $('quit').addEventListener('click', () => { S = null; showBest(); screen('menu'); });
 $('toMenu').addEventListener('click', () => { S = null; showBest(); screen('menu'); });
-function showBest() { $('best').textContent = save.best ? `High score ${save.best.toLocaleString('en-US')}, best stage ${save.stage || 1}` : 'Three stages, three bosses. Then it gets harder.'; }
+function showBest() {
+  $('best').textContent = save.best ? `High score ${save.best.toLocaleString('en-US')}, best stage ${save.stage || 1}` : 'Four stages, four bosses. Then it gets harder.';
+  const D = Kit.daily('nova-strike'), m = DAILY_MODS[D.seed % DAILY_MODS.length], b = D.best();
+  $('dailyNote').textContent = `Today's daily run: ${m[1]} (${m[2]}). Three stages, same waves for everyone.${b ? ` Your best: ${b.text.split(' (')[0]}.` : ''}`;
+}
 Kit.arcade($('arcade'));
 showBest();
 layout();
 addEventListener('resize', layout);
 Kit.loop(1 / 120, update, draw);
-window.__ns = { get S() { return S; }, start, bomb, spawn, bossStart, update };
+window.__ns = { get S() { return S; }, start, bomb, spawn, bossStart, update, kill, gameOver, DAILY_MODS };
+if (location.hash === '#daily') $('dailyBtn').focus();
 })();
 </script>
 </body>
