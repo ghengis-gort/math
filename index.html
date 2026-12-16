@@ -300,14 +300,14 @@ footer p{margin:0}
       <ul class="tags"><li class="upd"><a href="#new">Updated Dec 16</a></li><li>4 stages, 4 bosses</li><li>Daily run</li><li>Works on phones</li></ul>
     </article>
 
-    <article class="pane" id="fort-gort" data-accent="#ff6b5b" data-updated="2026-12-15">
+    <article class="pane" id="fort-gort" data-accent="#ff6b5b" data-updated="2026-12-16" data-daily="A map and a twist picked for today. Hold 15 waves.">
       <h2>Fort Gort</h2>
-      <p class="pitch">Monsters are marching on the fort. Build arrow towers, cannons, frost crystals, lightning coils and ballistas along the road, upgrade them, and hold out for 25 waves.</p>
+      <p class="pitch">Monsters are marching on the fort. Build arrow towers, cannons, frost crystals, lightning coils and ballistas along the road, upgrade them, and hold out for 25 waves. The new Swamp Hollow map has trolls that heal themselves.</p>
       <div class="go">
         <a class="play" href="fort-gort/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1.5 1.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L3 .74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Play<span class="sr"> Fort Gort</span></a>
         <div class="prog" hidden></div>
       </div>
-      <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>5 towers</li><li>3 maps</li><li>25 waves each</li></ul>
+      <ul class="tags"><li class="upd"><a href="#new">Updated Dec 16</a></li><li>5 towers</li><li>4 maps</li><li>Daily siege</li><li>12 achievements</li></ul>
     </article>
 
     <article class="pane" id="ricochet-tanks" data-accent="#c3f53b" data-updated="2026-12-15">
@@ -371,6 +371,7 @@ footer p{margin:0}
     <li class="day">
       <time datetime="2026-12-16">Dec 16</time>
       <ul>
+        <li class="entry"><span class="pic"><img src="fort-gort/icon.svg" alt=""></span><h3><a href="#fort-gort">Fort Gort</a></h3><p>A fourth map, Swamp Hollow, with trolls that heal themselves. A daily siege gives everyone the same map and twist each day, like fast monsters or a cloud of bats, and you can share your result. Plus 12 achievements.</p></li>
         <li class="entry"><span class="pic"><img src="nova-strike/icon.svg" alt=""></span><h3><a href="#nova-strike">Nova Strike</a></h3><p>A fourth stage, the Dark Nebula, with mines that burst into rings of bullets, diving stingers and a new boss. A daily run gives everyone the same waves plus a twist, and there are 12 achievements to earn.</p></li>
         <li class="entry"><span class="pic"><img src="dungeon-dive/icon.svg" alt=""></span><h3><a href="#dungeon-dive">Dungeon Dive</a></h3><p>Floors 4 to 6 are now caves, with new monsters: spider, wolf packs and the stone golem. A daily dive gives everyone the same dungeon, 12 achievements to earn, and new outfit colors that unlock as you go.</p></li>
         <li class="entry"><span class="pic"><img src="tire-smoke/icon.svg" alt=""></span><h3><a href="#tire-smoke">Tire Smoke</a></h3><p>Two new tracks: icy Snowline and Night Docks. Race friends online with a room code, try the daily time trial (sometimes the track runs backwards), earn 12 achievements, and unlock new paint for your car.</p></li>
@@ -499,9 +500,9 @@ footer p{margin:0}
       return { icon: JET, main: `High score ${fmt(num(s.best))}`, sub: `Best stage ${num(s.stage) || 1}, ${count(num(s.runs), 'run', 'runs')}`, frac: null };
     },
     'fort-gort'() {
-      const s = store.get('fortGort.v1'), m = (s && s.maps) || {}, ids = ['meadow', 'canyon', 'frost'];
+      const s = store.get('fortGort.v1'), m = (s && s.maps) || {}, ids = ['meadow', 'canyon', 'frost', 'swamp'];
       const won = ids.filter(i => m[i] && m[i].won).length, stars = ids.reduce((a, i) => a + num(m[i] && m[i].stars), 0), best = Math.max(0, ...ids.map(i => num(m[i] && m[i].best)));
-      if (won) return { icon: STAR, main: `${stars} of 9 stars`, sub: `${won} of 3 maps won`, frac: stars / 9 };
+      if (won) return { icon: STAR, main: `${stars} of 12 stars`, sub: `${won} of 4 maps won`, frac: stars / 12 };
       return best ? { icon: CASTLE, main: `Best: wave ${best} of 25`, sub: 'No map won yet', frac: best / 25 } : null;
     },
     'ricochet-tanks'() {

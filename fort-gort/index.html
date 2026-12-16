@@ -62,7 +62,8 @@ button:disabled{opacity:.45;cursor:default}
 h1{margin:0;font-size:clamp(48px,10vw,72px);line-height:.95;font-weight:820;font-stretch:125%;color:#fff;text-shadow:0 4px 0 #5b3a1a,0 10px 30px rgba(0,0,0,.5)}
 h2{margin:0 0 6px;font-size:36px;font-weight:820;font-stretch:118%}
 .lead{margin:12px 0 20px;color:#e3dfcc;font-size:17px}
-.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+.maps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
+@media (min-width:900px){#menu .card{width:min(820px,100%)}.maps{grid-template-columns:repeat(4,1fr)}}
 .map{display:grid;gap:4px;padding:10px;border:0;border-radius:16px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line);text-align:left}
 .map canvas{width:100%;aspect-ratio:5/3;border-radius:10px;display:block}
 .map b{font-size:16px}
@@ -103,14 +104,16 @@ h2{margin:0 0 6px;font-size:36px;font-weight:820;font-stretch:118%}
     <h1>Fort Gort</h1>
     <p class="lead">Monsters are marching on the fort. Build towers along the road, upgrade them, and hold out for 25 waves. Bats fly, so cannons can’t hit them.</p>
     <div class="maps" id="maps"></div>
+    <button class="ghost" id="dailyBtn" style="width:100%;margin-top:12px">Daily siege</button>
+    <p class="keys" id="dailyNote" style="margin-top:8px"></p>
     <p class="keys">Keys: 1 to 5 pick a tower, Space sends the next wave, F changes speed, U upgrades, Delete sells, Esc cancels.</p>
   </div>
 </section>
 <section id="pause" class="screen" hidden>
-  <div class="card" style="width:min(420px,100%);text-align:center"><h2>Paused</h2><button class="go" id="resume">Keep playing</button><button class="ghost" id="restart">Start this map again</button><button class="ghost" id="quit">Choose a map</button></div>
+  <div class="card" style="width:min(420px,100%);text-align:center"><h2>Paused</h2><button class="go" id="resume">Keep playing</button><button class="ghost" id="restart">Start over</button><button class="ghost" id="quit">Choose a map</button></div>
 </section>
 <section id="end" class="screen" hidden>
-  <div class="card" style="width:min(440px,100%);text-align:center"><h2 id="eH"></h2><div class="big-stars" id="eStars"></div><p class="lead" id="eP"></p><button class="go" id="eGo"></button><button class="ghost" id="eMenu">Choose a map</button></div>
+  <div class="card" style="width:min(440px,100%);text-align:center"><h2 id="eH"></h2><div class="big-stars" id="eStars"></div><p class="lead" id="eP"></p><button class="go" id="eGo"></button><button class="ghost" id="share" hidden>Share today's siege</button><button class="ghost" id="eMenu">Choose a map</button></div>
 </section>
 
 <script src="../kit/kit.js"></script>
@@ -129,8 +132,14 @@ const MAPS = [
   { id: 'canyon', name: 'Red Canyon', gold: 260, hp: 0.98, path: [[2, -1], [2, 9], [7, 9], [7, 2], [12, 2], [12, 9], [17, 9], [17, 4], [20, 4]],
     grass: ['#c98a5a', '#d09262'], road: '#8a5a3a', edge: '#6d4429', deco: 'rock' },
   { id: 'frost', name: 'Frostfall', gold: 270, hp: 1.12, path: [[-1, 6], [3, 6], [3, 1], [8, 1], [8, 10], [13, 10], [13, 1], [17, 1], [17, 7], [20, 7]],
-    grass: ['#dde9f1', '#e6f0f6'], road: '#9fb2c4', edge: '#7c90a3', deco: 'pine' }
+    grass: ['#dde9f1', '#e6f0f6'], road: '#9fb2c4', edge: '#7c90a3', deco: 'pine' },
+  { id: 'swamp', name: 'Swamp Hollow', gold: 290, hp: 1.04, trolls: true, path: [[-1, 10], [4, 10], [4, 3], [9, 3], [9, 8], [14, 8], [14, 2], [18, 2], [18, 10], [20, 10]],
+    grass: ['#4c6a3a', '#53713f'], road: '#5d4b31', edge: '#463722', deco: 'reed' }
 ];
+// the daily siege: a map and a twist, the same for everyone today
+const TWISTS = [['rich', 'Rich start', 'more gold to start, tougher waves'], ['fast', 'Fast feet', 'monsters move 15% faster'], ['flyers', 'Bat cloud', 'swarms of tougher bats'], ['tough', 'Tough crowd', 'monsters have 12% more health'], ['thin', 'Thin walls', 'only 12 lives']];
+let DAILY_RAMP = 1.35;   // the daily siege gets tough faster than a normal game
+function dailySiege() { const D = Kit.daily('fort-gort'); return { mapIdx: D.seed % MAPS.length, twist: TWISTS[Math.floor(D.seed / 7) % TWISTS.length] }; }
 /* ---- towers ---- */
 const TOWERS = {
   arrow:     { name: 'Arrow tower', short: 'Arrow', key: 1, air: true, ground: true, levels: [
@@ -157,7 +166,8 @@ const MONSTERS = {
   knight: { hp: 95, speed: 0.75, armor: 4, gold: 12, size: 14, cost: 10 },
   bat:    { hp: 26, speed: 1.5, armor: 0, gold: 8, size: 12, cost: 7, air: true },
   shaman: { hp: 60, speed: 0.9, armor: 0, gold: 14, size: 13, cost: 12, heal: 7 },
-  ogre:   { hp: 950, speed: 0.55, armor: 6, gold: 120, size: 24, cost: 0, boss: true }
+  ogre:   { hp: 950, speed: 0.55, armor: 6, gold: 120, size: 24, cost: 0, boss: true },
+  troll:  { hp: 190, speed: 0.6, armor: 2, gold: 22, size: 17, cost: 20, regen: 5 }
 };
 
 /* ---- saved progress ---- */
@@ -192,13 +202,14 @@ function at(M, d) {
 }
 
 /* ---- waves: a mix of monsters that grows each wave ---- */
-function makeWave(w, mapIdx) {
+function makeWave(w, mapIdx, max = WAVES) {
   let seed = (w * 9301 + mapIdx * 49297 + 233) % 233280;
   const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const list = [];
-  if (w % 10 === 0 || w === WAVES) { for (let i = 0; i < (w === WAVES ? 2 : 1) + (w >= 20 ? 1 : 0) - (w === WAVES ? 1 : 0); i++) list.push('ogre'); }
+  if (w % 10 === 0 || w === max) { for (let i = 0; i < (w === max ? 2 : 1) + (w >= 20 ? 1 : 0) - (w === max ? 1 : 0); i++) list.push('ogre'); }
   const kinds = ['slime'];
   if (w >= 2) kinds.push('wolf'); if (w >= 4) kinds.push('knight'); if (w >= 5) kinds.push('bat'); if (w >= 8) kinds.push('shaman');
+  if (w >= 6 && MAPS[mapIdx].trolls) kinds.push('troll');
   let budget = 26 + w * 13 + w * w * 0.35;
   if (w === 5) { for (let i = 0; i < 8; i++) list.push('bat'); budget -= 40; }   // the first flyers, all at once, so you notice
   while (budget > 3) {
@@ -206,33 +217,34 @@ function makeWave(w, mapIdx) {
     const n = k === 'wolf' ? 3 : k === 'bat' ? 2 : 1;
     for (let i = 0; i < n; i++) list.push(k); budget -= c * n;
   }
-  if (w % 10 !== 0 && w !== WAVES) list.sort(() => r() - 0.5);
+  if (w % 10 !== 0 && w !== max) list.sort(() => r() - 0.5);
   return list;
 }
 
 /* ---- game state ---- */
 let G = null;
-function newGame(mapIdx) {
-  const def = MAPS[mapIdx];
-  G = { mapIdx, M: buildMap(def), gold: def.gold, lives: 20, wave: 0, spawning: [], spawnT: 0, waveLive: false, countdown: 15, t: 0,
+function newGame(mapIdx, daily) {
+  const def = MAPS[mapIdx], tw = daily ? daily.twist : null;
+  G = { mapIdx, daily: !!daily, twist: tw && tw[0], twistName: tw && tw[1], max: daily ? 15 : WAVES, ramp: daily ? DAILY_RAMP : 1, spent: 0, early: 0, M: buildMap(def), gold: def.gold * (tw && tw[0] === 'rich' ? 2 : 1), lives: tw && tw[0] === 'thin' ? 12 : 20, wave: 0, spawning: [], spawnT: 0, waveLive: false, countdown: 15, t: 0,
     towers: [], foes: [], shots: [], fx: [], pick: null, sel: null, hover: null, speed: 1, paused: false, over: false, id: 0 };
   closePop(); setPick(null); prerender(); hud();
   show('play');
-  toast(`${def.name}: build towers along the road, then send the first wave`);
+  toast(daily ? `Daily siege on ${def.name}: ${tw[1]} (${tw[2]}). Hold 15 waves.` : `${def.name}: build towers along the road, then send the first wave`);
 }
-const hpScale = w => (1 + 0.11 * (w - 1) + 0.0055 * (w - 1) * (w - 1)) * MAPS[G.mapIdx].hp;
+const hpScale = w => { const v = (w - 1) * G.ramp; return (1 + 0.11 * v + 0.0055 * v * v) * MAPS[G.mapIdx].hp * (G.twist === 'tough' ? 1.12 : G.twist === 'rich' ? 1.15 : 1); };
 function sendWave() {
-  if (!G || G.over || G.wave >= WAVES) return;
+  if (!G || G.over || G.wave >= G.max) return;
   if (G.waveLive && G.spawning.length) return;   // still sending the last one
-  if (!G.waveLive && G.countdown > 0) { const b = Math.floor(G.countdown); if (b > 0 && G.wave > 0) { G.gold += b; fxText(G.M.start[0] + 30, G.M.start[1], `+${b} early`, '#ffd166'); } }
+  if (!G.waveLive && G.countdown > 0) { const b = Math.floor(G.countdown); if (b > 0 && G.wave > 0) { G.gold += b; fxText(G.M.start[0] + 30, G.M.start[1], `+${b} early`, '#ffd166'); if (++G.early >= 5) Kit.ach.earn('early'); } }
   G.wave++; G.waveLive = true; G.countdown = 0;
-  G.spawning = makeWave(G.wave, G.mapIdx); G.spawnT = 0;
+  G.spawning = makeWave(G.wave, G.mapIdx, G.max); G.spawnT = 0;
+  if (G.twist === 'flyers' && G.wave >= 2) { const n = 4 + G.wave * 4; for (let i = 0; i < n; i++) G.spawning.splice(Math.floor(i * G.spawning.length / n), 0, 'bat'); }
   if (G.wave % 10 === 0) toast('An ogre is coming. It takes a lot of hits.');
   else if (G.wave === 5) toast('Bats are coming. Cannons can’t hit flyers.');
   hud();
 }
 function spawnFoe(type) {
-  const T = MONSTERS[type], hp = T.hp * hpScale(G.wave);
+  const T = MONSTERS[type], hp = T.hp * hpScale(G.wave) * (T.air && G.twist === 'flyers' ? 1.4 : 1);
   G.foes.push({ id: ++G.id, type, hp, max: hp, d: 0, x: G.M.start[0], y: G.M.start[1], a: 0, slowT: 0, slowK: 0, air: !!T.air, armor: T.armor, t: Math.random() * 10, hit: 0 });
 }
 
@@ -247,7 +259,7 @@ function build(type, cx, cy) {
   const c = TOWERS[type].levels[0].cost;
   if (!canBuild(cx, cy)) return false;
   if (G.gold < c) { toast('Not enough gold'); return false; }
-  G.gold -= c;
+  G.gold -= c; G.spent += c;
   const tw = { type, lvl: 0, cx, cy, x: (cx + .5) * CELL, y: (cy + .5) * CELL, cd: 0.2, a: -Math.PI / 2, spent: c, mode: type === 'ballista' ? 'strong' : 'first', flash: 0 };
   G.towers.push(tw);
   Kit.tone({ f: 300, f2: 520, t: 0.1, type: 'triangle', v: 0.15 }); Kit.noise({ t: 0.12, v: 0.1, f: 800 });
@@ -257,14 +269,14 @@ function upgrade(tw) {
   if (!tw || tw.lvl >= 2) return;
   const c = stat(tw, tw.lvl + 1).cost;
   if (G.gold < c) { toast('Not enough gold'); return; }
-  G.gold -= c; tw.lvl++; tw.spent += c; tw.flash = 1;
+  G.gold -= c; G.spent += c; tw.lvl++; tw.spent += c; tw.flash = 1; if (tw.lvl >= 2) Kit.ach.earn('maxed');
   [440, 660, 880].forEach((f, i) => Kit.tone({ f, t: 0.1, type: 'triangle', v: 0.12, delay: i * 0.06 }));
   hud(); openPop(tw);
 }
 function sell(tw) {
   if (!tw) return;
   const back = Math.floor(tw.spent * 0.7);
-  G.gold += back; G.towers = G.towers.filter(t => t !== tw);
+  G.gold += back; G.spent -= back; G.towers = G.towers.filter(t => t !== tw);
   fxText(tw.x, tw.y, `+${back}`, '#ffd166'); Kit.tone({ f: 900, f2: 500, t: 0.12, type: 'sine', v: 0.15 });
   closePop(); hud();
 }
@@ -284,6 +296,7 @@ function hurt(f, dmg, pierce) {
   f.hp -= real; f.hit = 0.12;
   if (f.hp <= 0) {
     const T = MONSTERS[f.type]; G.gold += T.gold;
+    if (f.type === 'ogre') Kit.ach.earn('ogre'); if (f.type === 'troll') Kit.ach.earn('troll'); if (G.gold >= 1000) Kit.ach.earn('tycoon');
     fxText(f.x, f.y - 10, `+${T.gold}`, '#ffd166');
     puff(f.x, f.y, f.type === 'ogre' ? 30 : 10, f.type === 'slime' ? '#7ee05a' : f.type === 'bat' ? '#6d4a8a' : '#d8d2c0');
     Kit.tone({ f: f.type === 'ogre' ? 120 : 520, f2: f.type === 'ogre' ? 50 : 260, t: f.type === 'ogre' ? 0.6 : 0.08, type: 'triangle', v: 0.08 });
@@ -317,6 +330,7 @@ function fire(tw, s) {
         for (const f of G.foes) { if (f.hp <= 0 || hit.includes(f)) continue; const d = (f.x - cur.x) ** 2 + (f.y - cur.y) ** 2; if (d < bd) { bd = d; next = f; } }
         if (!next) break;
         dmg *= 0.78; hurt(next, dmg); hit.push(next); pts.push([next.x, next.y]); cur = next;
+        if (hit.length >= 6) Kit.ach.earn('storm');
       }
       G.fx.push({ k: 'bolt', pts, t: 0.14, T: 0.14 });
       Kit.noise({ t: 0.12, v: 0.08, f: 5000, type: 'highpass' }); break;
@@ -345,12 +359,14 @@ function step(h) {
   for (const f of G.foes) {
     const T = MONSTERS[f.type]; f.t += h; f.hit = Math.max(0, f.hit - h);
     if (f.slowT > 0) f.slowT -= h;
-    const v = T.speed * CELL * (f.slowT > 0 ? 1 - f.slowK : 1);
+    const v = T.speed * CELL * (f.slowT > 0 ? 1 - f.slowK : 1) * (G.twist === 'fast' ? 1.15 : 1);
     f.d += v * h;
     { const [x, y, a] = at(G.M, f.d); f.x = x; f.y = y; f.a = a; if (f.d >= G.M.len) arrive(f); }
+    if (T.regen && f.hp > 0 && f.hp < f.max) f.hp = Math.min(f.max, f.hp + T.regen * hpScale(G.wave) * h);   // trolls heal themselves
     if (T.heal && f.hp > 0) for (const o of G.foes) if (o !== f && o.hp > 0 && o.hp < o.max && (o.x - f.x) ** 2 + (o.y - f.y) ** 2 < (1.5 * CELL) ** 2) o.hp = Math.min(o.max, o.hp + T.heal * hpScale(G.wave) * h);
   }
   G.foes = G.foes.filter(f => f.hp > 0 && !f.gone);
+  if (G.over) return;
   // towers
   for (const tw of G.towers) {
     tw.flash = Math.max(0, tw.flash - h * 2);
@@ -384,7 +400,7 @@ function step(h) {
   if (G.waveLive && !G.spawning.length && !G.foes.length) {
     G.waveLive = false;
     const bonus = 18 + G.wave * 3; G.gold += bonus;
-    if (G.wave >= WAVES) { win(); return; }
+    if (G.wave >= G.max) { win(); return; }
     G.countdown = 12;
     toast(`Wave ${G.wave} held. +${bonus} gold`);
     Kit.tone({ f: 660, t: 0.12, type: 'triangle', v: 0.12 }); Kit.tone({ f: 880, t: 0.18, type: 'triangle', v: 0.12, delay: 0.1 });
@@ -402,18 +418,35 @@ function arrive(f) {
   if (G.lives <= 0) lose();
 }
 function starsFor(l) { return l >= 18 ? 3 : l >= 10 ? 2 : 1; }
+function dailyDone(held) {
+  const spent = Math.max(0, G.spent), D = Kit.daily('fort-gort');
+  // more waves first, then more lives, then less gold spent on towers
+  const better = D.save({ score: held * 100000 + G.lives * 1000 + Math.max(0, 999 - Math.floor(spent / 10)), text: `Held ${held} of 15 waves with ${G.lives} lives and ${spent.toLocaleString('en-US')} gold of towers on ${MAPS[G.mapIdx].name} (${G.twistName})` });
+  Kit.ach.earn('daily');
+  $('eH').textContent = held >= 15 ? 'The fort held!' : 'The fort fell'; $('eStars').textContent = '';
+  $('eP').textContent = `Daily siege on ${MAPS[G.mapIdx].name}, ${G.twistName}: you held ${held} of 15 waves with ${G.lives} lives left, using ${spent.toLocaleString('en-US')} gold of towers.${better ? ' That\u2019s your best today.' : ''} Friends with the same result are beaten by whoever spent less.`;
+  $('eGo').textContent = 'Try the daily again'; $('share').hidden = false; $('share').textContent = 'Share today\u2019s siege';
+  show('end');
+}
 function win() {
+  if (G.over || G.lives <= 0) return;
   G.over = true;
+  if (G.daily) { dailyDone(G.max); return; }
+  Kit.ach.earn(MAPS[G.mapIdx].id); if (G.lives >= 20) Kit.ach.earn('perfect');
   const st = starsFor(G.lives), id = MAPS[G.mapIdx].id, prev = save.maps[id] || {};
-  save.maps[id] = { won: true, stars: Math.max(prev.stars || 0, st), best: WAVES }; Kit.save(SAVE, save);
+  save.maps[id] = { won: true, stars: Math.max(prev.stars || 0, st), best: WAVES }; Kit.save(SAVE, save); $('share').hidden = true;
   $('eH').textContent = 'The fort held!'; $('eStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
-  $('eP').textContent = `${MAPS[G.mapIdx].name}: all ${WAVES} waves, ${G.lives} lives left.` + (G.mapIdx < 2 ? ` ${MAPS[G.mapIdx + 1].name} is open now.` : ' You beat every map!');
-  $('eGo').textContent = G.mapIdx < 2 ? `Play ${MAPS[G.mapIdx + 1].name}` : 'Play again';
+  const last = G.mapIdx >= MAPS.length - 1;
+  $('eP').textContent = `${MAPS[G.mapIdx].name}: all ${WAVES} waves, ${G.lives} lives left.` + (!last ? ` ${MAPS[G.mapIdx + 1].name} is open now.` : ' You beat every map!');
+  $('eGo').textContent = !last ? `Play ${MAPS[G.mapIdx + 1].name}` : 'Play again';
   [523, 659, 784, 1046].forEach((f, i) => Kit.tone({ f, t: 0.25, type: 'triangle', v: 0.15, delay: i * 0.12 }));
   show('end');
 }
 function lose() {
+  if (G.over) return;
   G.over = true;
+  if (G.daily) { dailyDone(G.wave - 1); return; }
+  $('share').hidden = true;
   const id = MAPS[G.mapIdx].id, prev = save.maps[id] || {};
   save.maps[id] = Object.assign({}, prev, { best: Math.max(prev.best || 0, G.wave - 1) }); Kit.save(SAVE, save);
   $('eH').textContent = 'The fort fell'; $('eStars').textContent = '';
@@ -448,6 +481,11 @@ function paintMap(g, M, k) {
   const def = M.def;
   g.setTransform(k, 0, 0, k, 0, 0);
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { g.fillStyle = def.grass[(x + y) % 2 === 0 ? 0 : 1]; g.fillRect(x * CELL, y * CELL, CELL + .5, CELL + .5); }
+  if (def.deco === 'reed') {   // murky pools in the swamp
+    for (let i = 0; i < 26; i++) { const x = hash(i * 5.7 + 40) * GW * CELL, y = hash(i * 2.9 + 13) * GH * CELL, r = 14 + hash(i * 1.3) * 26;
+      g.fillStyle = 'rgba(38,74,70,.55)'; g.beginPath(); g.ellipse(x, y, r * 1.4, r * 0.8, 0, 0, 7); g.fill();
+      g.fillStyle = 'rgba(120,170,150,.18)'; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.2, r * 0.6, r * 0.2, 0, 0, 7); g.fill(); }
+  }
   // speckles in the grass
   for (let i = 0; i < 380; i++) { const x = hash(i * 3.1) * GW * CELL, y = hash(i * 7.3 + 2) * GH * CELL; g.fillStyle = `rgba(0,0,0,${0.04 + hash(i) * 0.06})`; g.fillRect(x, y, 2, 2); }
   // the road, with a darker edge
@@ -475,6 +513,11 @@ function scenery(g, kind, x, y, n) {
   } else if (kind === 'rock') {
     g.fillStyle = '#7a4c35'; g.beginPath(); g.moveTo(x - 15, y + 6); g.lineTo(x - 9, y - 11); g.lineTo(x + 6, y - 14); g.lineTo(x + 15, y + 2); g.lineTo(x + 6, y + 12); g.closePath(); g.fill();
     g.fillStyle = '#9a6447'; g.beginPath(); g.moveTo(x - 9, y - 11); g.lineTo(x + 6, y - 14); g.lineTo(x + 2, y - 2); g.lineTo(x - 7, y); g.closePath(); g.fill();
+  } else if (kind === 'reed') {
+    g.fillStyle = 'rgba(70,120,110,.75)'; g.beginPath(); g.ellipse(x, y + 2, 17, 10, 0, 0, 7); g.fill();
+    g.strokeStyle = '#7a9a4a'; g.lineWidth = 2.2; g.lineCap = 'round';
+    for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(x + i * 4, y + 4); g.quadraticCurveTo(x + i * 5, y - 8, x + i * 7, y - 16 + Math.abs(i) * 3); g.stroke(); }
+    g.fillStyle = '#6b4a2a'; g.beginPath(); g.ellipse(x + 3, y - 14, 2.5, 5, 0.3, 0, 7); g.fill();
   } else {
     g.fillStyle = '#2f5a4a'; g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 13, y + 10); g.lineTo(x - 13, y + 10); g.closePath(); g.fill();
     g.fillStyle = '#f2f7fb'; g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 6, y - 6); g.lineTo(x - 6, y - 6); g.closePath(); g.fill();
@@ -556,6 +599,10 @@ function drawFoe(f) {
       ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, s); ctx.lineTo(s + 6, s + 2); ctx.stroke();
       ctx.fillStyle = '#9dff6b'; ctx.beginPath(); ctx.arc(s + 7, s + 2, 4, 0, 7); ctx.fill();
       ctx.strokeStyle = `rgba(157,255,107,${0.25 + Math.sin(t * 4) * 0.15})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 1.5 * CELL, 0, 7); ctx.stroke(); break; }
+    case 'troll': { ctx.fillStyle = hit ? '#fff' : '#4f8a6a'; ctx.beginPath(); ctx.arc(0, 0, s, 0, 7); ctx.fill(); ctx.fillStyle = '#62a07e'; ctx.beginPath(); ctx.arc(3, 0, s * 0.6, 0, 7); ctx.fill();
+      const sw = Math.sin(t * 4) * 0.5; ctx.save(); ctx.rotate(sw); ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(2, s - 3); ctx.lineTo(s + 10, s + 3); ctx.stroke(); ctx.restore();
+      if (f.hp < f.max) { ctx.fillStyle = `rgba(157,255,107,${0.25 + Math.sin(t * 6) * 0.15})`; ctx.beginPath(); ctx.arc(0, 0, s + 4, 0, 7); ctx.fill(); }
+      eyes(s - 4, 4, '#ffe08a'); break; }
     case 'ogre': { ctx.fillStyle = hit ? '#fff' : '#7d8a3c'; ctx.beginPath(); ctx.arc(0, 0, s, 0, 7); ctx.fill(); ctx.fillStyle = '#95a34a'; ctx.beginPath(); ctx.arc(4, 0, s * 0.62, 0, 7); ctx.fill();
       const sw = Math.sin(t * 3) * 0.6; ctx.save(); ctx.rotate(sw); ctx.fillStyle = '#6b4523'; ctx.fillRect(0, s - 4, s + 14, 8); ctx.beginPath(); ctx.arc(s + 14, s, 7, 0, 7); ctx.fill(); ctx.restore(); eyes(s * 0.7, 6); break; }
   }
@@ -619,7 +666,7 @@ function hud() {
   if (!G) return;
   $('lives').textContent = G.lives; $('gold').textContent = G.gold;
   const narrow = innerWidth < 480;
-  $('wave').textContent = G.wave ? (narrow ? `Wave ${G.wave}/${WAVES}` : `Wave ${G.wave} of ${WAVES}`) : `${WAVES} waves`;
+  $('wave').textContent = G.wave ? (narrow ? `Wave ${G.wave}/${G.max}` : `Wave ${G.wave} of ${G.max}`) : `${G.max} waves`;
   $('mapName').textContent = MAPS[G.mapIdx].name;
   for (const b of $('towers').children) b.classList.toggle('poor', G.gold < TOWERS[b.dataset.k].levels[0].cost);
   if (G.sel) openPop(G.sel);
@@ -715,10 +762,11 @@ $('send').addEventListener('click', () => { Kit.unlock(); sendWave(); });
 $('pauseBtn').addEventListener('click', pause);
 function pause() { if (!G || G.over) return; G.paused = true; show('pause'); }
 $('resume').addEventListener('click', () => { G.paused = false; show('play'); });
-$('restart').addEventListener('click', () => newGame(G.mapIdx));
+const again = () => G.daily ? newGame(G.mapIdx, dailySiege()) : newGame(G.mapIdx);
+$('restart').addEventListener('click', again);
 $('quit').addEventListener('click', openMenu);
 $('eMenu').addEventListener('click', openMenu);
-$('eGo').addEventListener('click', () => { const won = G.lives > 0; newGame(won && G.mapIdx < 2 ? G.mapIdx + 1 : G.mapIdx); });
+$('eGo').addEventListener('click', () => { if (G.daily) { again(); return; } const won = G.lives > 0; newGame(won && G.mapIdx < MAPS.length - 1 ? G.mapIdx + 1 : G.mapIdx); });
 
 /* ---- screens ---- */
 function show(name) {
@@ -728,6 +776,7 @@ function show(name) {
 }
 function openMenu() {
   G = null; show('menu');
+  { const d = dailySiege(), b = Kit.daily('fort-gort').best(); $('dailyNote').textContent = `Today's daily siege: ${MAPS[d.mapIdx].name}, ${d.twist[1]} (${d.twist[2]}). Hold 15 waves.${b ? ` Your best today: ${b.text.split(' with')[0].replace('Held ', 'held ')}.` : ''}`; }
   const box = $('maps'); box.innerHTML = '';
   MAPS.forEach((m, i) => {
     const b = document.createElement('button'), open = unlocked(i), rec = save.maps[m.id] || {};
@@ -737,7 +786,7 @@ function openMenu() {
     b.append(c);
     const nm = document.createElement('b'); nm.textContent = m.name; b.append(nm);
     const st = document.createElement('span');
-    if (!open) st.textContent = `Win ${MAPS[i - 1].name} to open`;
+    if (!open) st.textContent = `Win ${MAPS[i - 1].name} to open it`;
     else if (rec.won) { st.className = 'stars'; st.textContent = '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars); }
     else st.textContent = rec.best ? `Best: wave ${rec.best}` : i === 0 ? 'Start here' : 'Not played yet';
     b.append(st);
@@ -745,12 +794,32 @@ function openMenu() {
     box.append(b);
   });
 }
+$('dailyBtn').addEventListener('click', () => { Kit.unlock(); const d = dailySiege(); newGame(d.mapIdx, d); });
+$('share').addEventListener('click', async () => {
+  const b = Kit.daily('fort-gort').best(), r = await Kit.daily('fort-gort').share(`Fort Gort daily siege: ${b ? b.text.replace(/^Held/, 'held') : ''}.`);
+  $('share').textContent = r === 'copied' ? 'Copied. Paste it to your friends.' : r === 'shared' ? 'Shared' : 'Couldn\u2019t copy it here';
+});
+Kit.ach.setup('fort-gort', [
+  { id: 'meadow', name: 'Meadow held', desc: 'Hold all 25 waves on Meadow.' },
+  { id: 'canyon', name: 'Canyon held', desc: 'Hold all 25 waves on Red Canyon.' },
+  { id: 'frost', name: 'Frostfall held', desc: 'Hold all 25 waves on Frostfall.' },
+  { id: 'swamp', name: 'Swamp held', desc: 'Hold all 25 waves on Swamp Hollow.' },
+  { id: 'perfect', name: 'Not a scratch', desc: 'Win a map without losing a life.' },
+  { id: 'ogre', name: 'Ogre down', desc: 'Defeat an ogre.' },
+  { id: 'troll', name: 'Swamp troll', desc: 'Defeat a troll before it heals.' },
+  { id: 'maxed', name: 'Fully upgraded', desc: 'Upgrade a tower all the way.' },
+  { id: 'storm', name: 'Storm', desc: 'Hit six monsters with one lightning bolt.' },
+  { id: 'tycoon', name: 'Tycoon', desc: 'Have 1,000 gold at once.' },
+  { id: 'early', name: 'Bring it on', desc: 'Send five waves early in one game.' },
+  { id: 'daily', name: 'Daily defender', desc: 'Finish a daily siege.' }
+]);
 Kit.arcade($('arcade'));
 openMenu();
+if (location.hash === '#daily') $('dailyBtn').focus();
 layout();
 addEventListener('resize', layout);
 Kit.loop(1 / 60, h => { if (G) for (let i = 0; i < G.speed; i++) step(h); }, draw);
-window.__fg = { get G() { return G; }, newGame, build, upgrade, sell, sendWave, step, makeWave, MAPS, TOWERS, toScreen, view };
+window.__fg = { setRamp: r => { DAILY_RAMP = r; }, get G() { return G; }, newGame, build, upgrade, sell, sendWave, step, makeWave, MAPS, TOWERS, toScreen, view, dailySiege, TWISTS };
 })();
 </script>
 </body>
