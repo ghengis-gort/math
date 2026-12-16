@@ -8,7 +8,7 @@
    Kit.loop(step, update, draw)        fixed-step game loop that pauses while the tab is hidden
    Kit.sharp(canvas)         sizes a canvas to its box at the screen's pixel density, returns {w, h, d}
    Kit.rng(seed)             a random number maker that gives the same numbers for the same seed
-   Kit.ach                   achievements: setup(game, list), earn(id), has(id), count(), total()
+   Kit.ach                   achievements: setup(game, list), earn(id, quiet), has(id), count(), total()
    Kit.daily(game)           today's daily challenge: {date, label, seed, rng, best, save(result), share(text)}     */
 window.Kit = (() => {
   'use strict';
@@ -144,13 +144,14 @@ window.Kit = (() => {
     has: id => !!((K.load(ACH, {}) || {})[achGame] || {})[id],
     count: () => Object.keys((K.load(ACH, {}) || {})[achGame] || {}).filter(id => achList.some(a => a.id === id)).length,
     total: () => achList.length,
-    earn(id) {
+    // quiet: save it without the banner (for a game that announces it itself)
+    earn(id, quiet) {
       if (!achGame) return false;
       const a = achList.find(a => a.id === id); if (!a) return false;
       const all = K.load(ACH, {}) || {}, mine = all[achGame] || (all[achGame] = {});
       if (mine[id]) return false;
       mine[id] = Date.now(); K.save(ACH, all);
-      K.toast('Achievement', a.name, a.desc);
+      if (!quiet) K.toast('Achievement', a.name, a.desc);
       return true;
     }
   };

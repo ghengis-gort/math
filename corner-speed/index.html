@@ -495,6 +495,7 @@ body.has-touch .no-touch { display: none; }
           </div>
           <div class="menu-row">
             <button id="btn-campaign" class="osb" type="button">Campaign</button>
+            <button id="btn-daily" class="osb" type="button" hidden>Daily sortie</button>
             <button id="btn-online" class="osb" type="button">Play online</button>
             <button id="btn-tutorial" class="osb" type="button">Flight school</button>
             <button id="btn-settings" class="osb" type="button">Settings</button>
@@ -644,7 +645,7 @@ body.has-touch .no-touch { display: none; }
         <dl class="stats" id="debrief-stats"></dl>
         <div class="dc" id="debrief-career" hidden></div>
       </div>
-      <div class="sheet-foot"><button class="osb primary" id="debrief-next" type="button" hidden>Next mission<span class="k">N</span></button><button class="osb primary" id="debrief-again" type="button">Fly again<span class="k">ENTER</span></button><button class="osb" id="debrief-title" type="button">Title</button></div>
+      <div class="sheet-foot"><button class="osb primary" id="debrief-next" type="button" hidden>Next mission<span class="k">N</span></button><button class="osb primary" id="debrief-again" type="button">Fly again<span class="k">ENTER</span></button><button class="osb" id="debrief-share" type="button" hidden>Share</button><button class="osb" id="debrief-title" type="button">Title</button></div>
     </div>
   </section>
 
@@ -689,6 +690,7 @@ body.has-touch .no-touch { display: none; }
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../kit/kit.js"></script>
 <script>
 /* rooms.js: small online rooms for browser games. No accounts, no server to run.
 
@@ -15683,6 +15685,84 @@ Game.prototype.saveSettings = function () {
 };
 const _cpLoad = Game.prototype.loadSettings;
 Game.prototype.loadSettings = function () { const S = _cpLoad.call(this); if (S.mode === 'campaign') S.mode = 'waves'; return S; };
+
+// ---------------------------------------------------------------- daily sortie and achievements
+// The Gort Arcade kit (loaded from the arcade): medals count as its achievements, and there's a daily sortie:
+// the same jet, mission, time and weather for everyone today, one life, best score wins.
+const KIT = window.Kit && window.Kit.ach ? window.Kit : null;
+const DAILY_KEYS = ['mode', 'start', 'timeOfDay', 'weather', 'jet', 'lives', 'difficulty', 'wingman'];
+const DAILY_MODES = { waves: 'Waves', duel: 'Duel', intercept: 'Raid' };
+if (KIT) KIT.ach.setup('corner-speed', MEDALS.map(([id, name, desc]) => ({ id, name, desc: desc + '.' })).concat([{ id: 'daily', name: 'Daily sortie', desc: 'Fly a daily sortie.' }]));
+Object.assign(Game.prototype, {
+  dailyPlan() {
+    const D = KIT.daily('corner-speed'), r = D.rng(), pick = a => a[Math.floor(r() * a.length)];
+    return { D, mode: pick(['waves', 'waves', 'duel', 'intercept']), jet: pick(ROSTER[0][1]), timeOfDay: pick(Object.keys(TIME_PRESETS)), weather: pick(Object.keys(WEATHER.kinds)) };
+  },
+  dailyText(P) { const TOD = { dawn: 'dawn', morning: 'morning', noon: 'noon', afternoon: 'afternoon', sunset: 'sunset', dusk: 'dusk', night: 'night' }; return `${DAILY_MODES[P.mode]} in the ${CONFIG.aircraft[P.jet].name}, ${TOD[P.timeOfDay] || P.timeOfDay}, ${WEATHER.kinds[P.weather].name.toLowerCase()}, one life`; },
+  dailyFly() {
+    if (!KIT) return;
+    this.campaignRestore();
+    const P = this.dailyPlan(), S = this.settings;
+    if (!this.dailyStash) { this.dailyStash = {}; for (const k of DAILY_KEYS) this.dailyStash[k] = S[k]; }
+    Object.assign(S, { mode: P.mode, start: 'air', timeOfDay: P.timeOfDay, weather: P.weather, jet: P.jet, lives: 1, difficulty: 'normal', wingman: false });
+    WEATHER.key = P.weather; applyTimePreset(P.timeOfDay, this.scene, this.lights); this.rebakeShadows(); if (this.wx) this.wx.clouds();
+    this.daily = P;
+    this.screenStack.length = 0;
+    this.startMission();
+  },
+  dailyRestore() {
+    if (!this.dailyStash) return;
+    Object.assign(this.settings, this.dailyStash); this.dailyStash = null; this.daily = null;
+    WEATHER.key = WEATHER.kinds[this.settings.weather] ? this.settings.weather : 'clear';
+    applyTimePreset(this.settings.timeOfDay, this.scene, this.lights); this.rebakeShadows(); if (this.wx) this.wx.clouds();
+    this.saveSettings(); this.syncQuick();
+  },
+  dailyShare() {
+    const b = KIT && KIT.daily('corner-speed').best(); if (!b) return;
+    KIT.daily('corner-speed').share(`Corner Speed daily sortie: ${b.text}.`).then(r => { this.$('debrief-share').textContent = r === 'copied' ? 'Copied' : r === 'shared' ? 'Shared' : 'Couldn\u2019t copy'; });
+  },
+});
+const _dyEnd = Game.prototype.endSortie;
+Game.prototype.endSortie = function (reason, killer, dead) {
+  const P = this.daily, st = this.stats;
+  const r = _dyEnd.call(this, reason, killer, dead);
+  const btn = this.$('debrief-share');
+  if (btn) { btn.hidden = !(P && st && KIT); btn.textContent = 'Share'; }
+  if (P && st && KIT) {
+    const better = P.D.save({ score: st.score, text: `${st.score.toLocaleString('en-US')} points, ${DAILY_MODES[P.mode].toLowerCase()} in the ${CONFIG.aircraft[P.jet].name}` });
+    KIT.ach.earn('daily');
+    const sub = this.$('debrief-sub'); if (sub) sub.textContent = `Daily sortie · ${P.D.label}${better ? ' · your best today' : ''}`;
+  }
+  return r;
+};
+const _dyMedal = Game.prototype.medal;
+Game.prototype.medal = function (id) {
+  const had = !!(this.records.medals && this.records.medals[id]);
+  const r = _dyMedal.call(this, id);
+  if (!had && KIT && this.records.medals && this.records.medals[id]) KIT.ach.earn(id, true);   // the game shows its own medal message
+  return r;
+};
+const _dyTitle = Game.prototype.startTitle;
+Game.prototype.startTitle = function (...a) { this.dailyRestore(); return _dyTitle.apply(this, a); };
+const _dyAfterUI = Game.prototype.afterUI;
+Game.prototype.afterUI = function (...a) {
+  const r = _dyAfterUI.apply(this, a);
+  if (KIT) {
+    for (const id of Object.keys(this.records.medals || {})) KIT.ach.earn(id, true);   // medals won before the arcade counted them
+    const b = this.$('btn-daily'); b.hidden = false; b.title = 'Today: ' + this.dailyText(this.dailyPlan());
+    b.onclick = () => this.dailyFly();
+    this.$('debrief-share').onclick = () => this.dailyShare();
+    if (location.hash === '#daily') setTimeout(() => b.focus(), 300);
+  }
+  return r;
+};
+// the daily's jet, time and weather are never saved as yours
+const _dySave = Game.prototype.saveSettings;
+Game.prototype.saveSettings = function () {
+  if (!this.dailyStash) return _dySave.call(this);
+  const cur = {}; for (const k of DAILY_KEYS) { cur[k] = this.settings[k]; this.settings[k] = this.dailyStash[k]; }
+  try { _dySave.call(this); } finally { Object.assign(this.settings, cur); }
+};
 
 // ---------------------------------------------------------------- start
 (function start() {

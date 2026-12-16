@@ -421,7 +421,7 @@ function starsFor(l) { return l >= 18 ? 3 : l >= 10 ? 2 : 1; }
 function dailyDone(held) {
   const spent = Math.max(0, G.spent), D = Kit.daily('fort-gort');
   // more waves first, then more lives, then less gold spent on towers
-  const better = D.save({ score: held * 100000 + G.lives * 1000 + Math.max(0, 999 - Math.floor(spent / 10)), text: `Held ${held} of 15 waves with ${G.lives} lives and ${spent.toLocaleString('en-US')} gold of towers on ${MAPS[G.mapIdx].name} (${G.twistName})` });
+  const better = D.save({ score: held * 100000 + G.lives * 1000 + Math.max(0, 999 - Math.floor(spent / 10)), text: `Held ${held} of 15 waves, ${G.lives} ${G.lives === 1 ? 'life' : 'lives'} left, ${spent.toLocaleString('en-US')} gold spent` });
   Kit.ach.earn('daily');
   $('eH').textContent = held >= 15 ? 'The fort held!' : 'The fort fell'; $('eStars').textContent = '';
   $('eP').textContent = `Daily siege on ${MAPS[G.mapIdx].name}, ${G.twistName}: you held ${held} of 15 waves with ${G.lives} lives left, using ${spent.toLocaleString('en-US')} gold of towers.${better ? ' That\u2019s your best today.' : ''} Friends with the same result are beaten by whoever spent less.`;
@@ -776,7 +776,7 @@ function show(name) {
 }
 function openMenu() {
   G = null; show('menu');
-  { const d = dailySiege(), b = Kit.daily('fort-gort').best(); $('dailyNote').textContent = `Today's daily siege: ${MAPS[d.mapIdx].name}, ${d.twist[1]} (${d.twist[2]}). Hold 15 waves.${b ? ` Your best today: ${b.text.split(' with')[0].replace('Held ', 'held ')}.` : ''}`; }
+  { const d = dailySiege(), b = Kit.daily('fort-gort').best(); $('dailyNote').textContent = `Today's daily siege: ${MAPS[d.mapIdx].name}, ${d.twist[1]} (${d.twist[2]}). Hold 15 waves.${b ? ` Your best today: ${b.text.split(',')[0].replace('Held ', 'held ')}.` : ''}`; }
   const box = $('maps'); box.innerHTML = '';
   MAPS.forEach((m, i) => {
     const b = document.createElement('button'), open = unlocked(i), rec = save.maps[m.id] || {};
