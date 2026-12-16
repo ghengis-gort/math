@@ -320,14 +320,14 @@ footer p{margin:0}
       <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>Up to 4 players</li><li>Online with friends</li><li>Bots</li></ul>
     </article>
 
-    <article class="pane" id="tire-smoke" data-accent="#d9dee8" data-updated="2026-12-15">
+    <article class="pane" id="tire-smoke" data-accent="#d9dee8" data-updated="2026-12-16" data-daily="A track, a direction and a car picked for today. Best lap wins.">
       <h2>Tire Smoke</h2>
-      <p class="pitch">Top-down racing where the fastest way round a corner is sideways. Race three rivals, chase your own ghost in time trials, score drift points, or race a friend on one keyboard.</p>
+      <p class="pitch">Top-down racing where the fastest way around a corner is sideways. Race rivals, chase your ghost, rack up drift points, or race friends online on five tracks, including icy Snowline and Night Docks.</p>
       <div class="go">
         <a class="play" href="tire-smoke/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1.5 1.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L3 .74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Play<span class="sr"> Tire Smoke</span></a>
         <div class="prog" hidden></div>
       </div>
-      <ul class="tags"><li class="upd"><a href="#new">New Dec 15</a></li><li>3 tracks</li><li>Drift mode</li><li>2 players</li></ul>
+      <ul class="tags"><li class="upd"><a href="#new">Updated Dec 16</a></li><li>5 tracks</li><li>Online with friends</li><li>Daily time trial</li></ul>
     </article>
 
     <article class="pane" id="dungeon-dive" data-accent="#3fd6c6" data-updated="2026-12-15">
@@ -371,6 +371,7 @@ footer p{margin:0}
     <li class="day">
       <time datetime="2026-12-16">Dec 16</time>
       <ul>
+        <li class="entry"><span class="pic"><img src="tire-smoke/icon.svg" alt=""></span><h3><a href="#tire-smoke">Tire Smoke</a></h3><p>Two new tracks: icy Snowline and Night Docks. Race friends online with a room code, try the daily time trial (sometimes the track runs backwards), earn 12 achievements, and unlock new paint for your car.</p></li>
         <li class="entry"><span class="pic"><img src="putt-party/icon.svg" alt=""></span><h3><a href="#putt-party">Putt Party</a></h3><p>A back nine with nine new holes, so there are 18 now. Play friends online (everybody putts on the same hole at once), try the daily course of six holes, and earn 12 achievements.</p></li>
         <li class="entry"><span class="pic"><img src="mud-miles/icon.svg" alt=""></span><h3><a href="#mud-miles">Mud Miles</a></h3><p>A new game: cross country racing. Run a season with your team, race a new course every day, or race friends online with a room code.</p></li>
         <li class="entry"><span class="pic arcade"><img src="icons/favicon.svg" alt=""></span><h3>Gort Arcade</h3><p>The browser tab now says Calculator, with a calculator icon, on the arcade and in every game. The switch at the bottom of this page still turns it off.</p></li>
@@ -509,7 +510,7 @@ footer p{margin:0}
   const CHECKER = svg('<path d="M5 21V3" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M6 4h14v9H6z" fill="var(--accent)"/><path d="M6 4h3.5v3H6zM13 4h3.5v3H13zM9.5 7H13v3H9.5zM16.5 7H20v3h-3.5zM6 10h3.5v3H6zM13 10h3.5v3H13z" fill="#140d22"/>');
   PROGRESS['tire-smoke'] = function () {
     const s = store.get('tireSmoke.v1'); if (!s || typeof s !== 'object' || !num(s.races)) return null;
-    const names = { harbor: 'Harbor Loop', canyon: 'Canyon Hairpins', speedway: 'Speedway' };
+    const names = { harbor: 'Harbor Loop', canyon: 'Canyon Hairpins', speedway: 'Speedway', snow: 'Snowline', docks: 'Night Docks' };
     const laps = Object.entries(s.best || {}).filter(([k, v]) => names[k] && num(v)).sort((a, b) => a[1] - b[1]);
     return { icon: CHECKER, main: count(num(s.wins), 'race won', 'races won'), sub: laps.length ? `Best lap ${num(laps[0][1]).toFixed(2)}s on ${names[laps[0][0]]}` : `${count(num(s.races), 'race', 'races')} driven`, frac: null };
   };

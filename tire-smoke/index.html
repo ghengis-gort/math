@@ -54,6 +54,22 @@ h2{margin:0 0 6px;font-size:34px;font-weight:820;font-stretch:118%;font-style:it
 .res td:last-child{text-align:right}
 .res .me{color:#fff;font-weight:800}
 .res i{display:inline-block;width:14px;height:10px;margin-right:8px;border-radius:3px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{position:relative;width:46px;height:34px;border:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.3)}
+.sw::after{content:"";position:absolute;left:0;right:0;top:13px;height:8px;background:var(--st)}
+.sw[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+.sw:disabled{opacity:.28;cursor:default}
+.hint{margin:6px 0 0;color:var(--mut);font-size:13px}
+.tx{width:100%;margin-bottom:12px;padding:12px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;font-size:17px;font-weight:600}
+.join{display:flex;gap:10px;margin-top:10px}
+.join .tx{flex:1;margin:0;text-transform:uppercase;letter-spacing:4px;font-weight:800}
+.join .ghost{width:auto;margin:0;padding:0 22px}
+.code{color:var(--hot);letter-spacing:5px}
+.who{display:grid;gap:6px;margin:12px 0 14px;padding:0;list-style:none}
+.who li{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:700}
+.who i{width:16px;height:12px;border-radius:3px}
+.who small{margin-left:auto;color:var(--mut);font-weight:600}
+.note{margin:10px 0 0;color:var(--mut);font-size:15px}
 .new{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(157,255,107,.15);color:#9dff6b;font-weight:700}
 @media (max-width:560px){.grid{grid-template-columns:1fr}}
 @media (max-width:440px){.pad{gap:6px}.pad button{width:58px;height:64px;font-size:13px}#gas{height:96px!important}}
@@ -74,19 +90,45 @@ h2{margin:0 0 6px;font-size:34px;font-weight:820;font-stretch:118%;font-style:it
       <div class="grp"><p class="lab">Mode</p><div class="seg" id="mode"></div></div>
       <div class="grp"><p class="lab">Track</p><div class="seg" id="track"></div></div>
     </div>
-    <div class="grp"><p class="lab">Car</p><div class="seg" id="car"></div></div>
+    <div class="grp" id="carGrp"><p class="lab">Car</p><div class="seg" id="car"></div></div>
+    <div class="grp" id="paintGrp"><p class="lab">Paint</p><div class="swatches" id="paint"></div><p class="hint" id="paintNote"></p></div>
+    <p class="note" id="dailyNote" hidden></p>
     <button class="go" id="go">Race</button>
     <p class="keys" id="keys"></p>
+  </div>
+</section>
+<section id="online" class="screen" hidden>
+  <div class="card" style="width:min(480px,100%)">
+    <h2>Race friends</h2>
+    <p class="lead">Everyone races their own car on the same track. Make a room and send your friends the code, or type theirs.</p>
+    <p class="lab">Your name</p>
+    <input class="tx" id="oName" type="text" maxlength="12" autocomplete="off">
+    <button class="go" id="oMake">Make a room</button>
+    <div class="join"><input class="tx" id="oCode" type="text" maxlength="4" placeholder="Code" autocomplete="off" aria-label="Room code"><button class="ghost" id="oJoin">Join</button></div>
+    <p class="note" id="oNote"></p>
+    <button class="ghost" id="oBack">Back</button>
+  </div>
+</section>
+<section id="lobby" class="screen" hidden>
+  <div class="card" style="width:min(560px,100%)">
+    <h2>Room <span class="code" id="lCode"></span></h2>
+    <p class="note" id="lNote">Connecting…</p>
+    <ul class="who" id="lWho"></ul>
+    <div class="grp" id="lTrackGrp"><p class="lab">Track</p><div class="seg" id="lTrack"></div></div>
+    <div class="grp"><p class="lab">Your car</p><div class="seg" id="lCar"></div></div>
+    <button class="go" id="lGo">Start the race</button>
+    <button class="ghost" id="lLeave">Leave</button>
   </div>
 </section>
 <section id="pause" class="screen" hidden>
   <div class="card" style="width:min(420px,100%);text-align:center"><h2>Paused</h2><button class="go" id="resume">Keep racing</button><button class="ghost" id="restart">Restart</button><button class="ghost" id="quit">Menu</button></div>
 </section>
 <section id="done" class="screen" hidden>
-  <div class="card" style="width:min(480px,100%);text-align:center"><h2 id="dH"></h2><div id="dNew"></div><table class="res" id="dT"></table><button class="go" id="again">Race again</button><button class="ghost" id="toMenu">Menu</button></div>
+  <div class="card" style="width:min(480px,100%);text-align:center"><h2 id="dH"></h2><div id="dNew"></div><table class="res" id="dT"></table><button class="go" id="again">Race again</button><button class="ghost" id="share" hidden>Share today's time</button><button class="ghost" id="toMenu">Menu</button></div>
 </section>
 
 <script src="../kit/kit.js"></script>
+<script src="rooms.js"></script>
 <script>
 (() => {
 'use strict';
@@ -94,20 +136,30 @@ const $ = id => document.getElementById(id), $$ = (s, el = document) => [...el.q
 const cv = $('cv'), ctx = cv.getContext('2d');
 const SAVE = 'tireSmoke.v1', LAPS = 3, DRIFT_LAPS = 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const save = Object.assign({ best: {}, drift: {}, wins: 0, races: 0, mode: 'race', track: 0, car: 0 }, Kit.load(SAVE, {}) || {});
+const save = Object.assign({ best: {}, drift: {}, wins: 0, races: 0, mode: 'race', track: 0, car: 0, paint: 0, trackWins: {}, carWins: {} }, Kit.load(SAVE, {}) || {});
+if (location.hash === '#daily') save.mode = 'daily';
 
 /* ---- tracks: a loop of points, smoothed into a curve ---- */
 const TRACKS = [
   { id: 'harbor', name: 'Harbor Loop', W: 124, grass: '#3d7a3a', grass2: '#447f40', sand: '#c8b27a', pts: [[0, 0], [900, 0], [1300, 200], [1350, 600], [1000, 800], [700, 650], [450, 800], [100, 850], [-250, 600], [-300, 200]] },
   { id: 'canyon', name: 'Canyon Hairpins', W: 116, grass: '#b9744a', grass2: '#c27d51', sand: '#e0b27a', pts: [[0, 0], [700, -50], [980, 140], [840, 390], [470, 430], [320, 620], [560, 830], [1060, 860], [1260, 1110], [900, 1320], [200, 1260], [-200, 1010], [-150, 620], [-360, 350], [-260, 60]] },
-  { id: 'speedway', name: 'Speedway', W: 132, grass: '#4b6e8a', grass2: '#517593', sand: '#cfd7de', pts: [[0, 0], [1400, 0], [1900, 300], [1900, 900], [1400, 1200], [700, 1100], [400, 1250], [-200, 1200], [-550, 800], [-500, 300]] }
+  { id: 'speedway', name: 'Speedway', W: 132, grass: '#4b6e8a', grass2: '#517593', sand: '#cfd7de', pts: [[0, 0], [1400, 0], [1900, 300], [1900, 900], [1400, 1200], [700, 1100], [400, 1250], [-200, 1200], [-550, 800], [-500, 300]] },
+  { id: 'snow', name: 'Snowline', W: 124, grip: 0.62, snow: true, grass: '#dfe7ee', grass2: '#eef3f7', sand: '#b7c6d4', pts: [[400, -40], [800, -80], [1250, 120], [1320, 520], [1050, 700], [1180, 1000], [850, 1230], [350, 1120], [150, 820], [-250, 880], [-520, 560], [-360, 180], [0, 0]] },
+  { id: 'docks', name: 'Night Docks', W: 118, night: true, grass: '#262d36', grass2: '#2c343e', sand: '#6f7884', pts: [[475, 0], [950, 0], [1000, 480], [1500, 520], [1520, 1020], [760, 1040], [720, 720], [330, 700], [300, 1120], [-320, 1120], [-330, 420], [-60, 320], [0, 0]] }
 ];
+// today's time trial: a track, which way round, and a car, the same for everyone
+function dailyPick() {
+  const rng = Kit.daily('tire-smoke').rng(), t = TRACKS[Math.floor(rng() * TRACKS.length)], rev = rng() < 0.5, car = Math.floor(rng() * CARS.length);
+  const def = Object.assign({}, t, { id: t.id + (rev ? '-rev' : ''), name: t.name + (rev ? ' backwards' : ''), pts: rev ? t.pts.slice().reverse() : t.pts });
+  return { def, car, text: `${def.name} in the ${CARS[car].name}` };
+}
+const PAINTS = [[null, null, 0], ['#f5c542', '#2b2f38', 2], ['#a6ff3b', '#1b1d22', 4], ['#8a5cff', '#f3f4f6', 6], ['#ff5fae', '#f3f4f6', 8], ['#d7dde5', '#ff4d6d', 10], ['#1b1d22', '#3bffd0', 12]];
 const CARS = [
   { name: 'Coupe', about: 'Balanced', acc: 720, top: 540, grip: 9, steer: 3.3, color: '#f3f4f6', stripe: '#ff4d6d' },
   { name: 'Muscle', about: 'Fast and loose', acc: 820, top: 600, grip: 7.2, steer: 3.0, color: '#2b2f38', stripe: '#ffd23f' },
   { name: 'Rally', about: 'Grippy', acc: 680, top: 500, grip: 11, steer: 3.6, color: '#3f7cff', stripe: '#f3f4f6' }
 ];
-const MODES = [['race', 'Race', '3 rivals'], ['trial', 'Time trial', 'your ghost'], ['drift', 'Drift', 'score points'], ['duo', '2 players', 'one keyboard']];
+const MODES = [['race', 'Race', '3 rivals'], ['trial', 'Time trial', 'your ghost'], ['drift', 'Drift', 'score points'], ['duo', '2 players', 'one keyboard'], ['daily', 'Daily', 'same for all'], ['online', 'Online', 'race friends']];
 function buildTrack(def) {
   const P = def.pts.map(([x, y]) => [x * 1.4, y * 1.4]), n = P.length, raw = [];
   for (let i = 0; i < n; i++) {
@@ -142,7 +194,7 @@ function buildTrack(def) {
   for (let k = 0; k < 220; k++) {
     const x = T.minX + r() * (T.maxX - T.minX), y = T.minY + r() * (T.maxY - T.minY);
     const near = nearestAll(T, x, y);
-    if (near.off > T.wall + 40) T.deco.push({ x, y, r: 14 + r() * 16, k: r() < 0.8 ? 'tree' : 'rock' });
+    if (near.off > T.wall + 40) T.deco.push({ x, y, r: 14 + r() * 16, k: def.night ? (r() < 0.7 ? 'crate' : 'lamp') : r() < 0.8 ? 'tree' : 'rock', c: ['#c4452c', '#2f6fdd', '#2c9a4b', '#d9a72a'][Math.floor(r() * 4)], a: r() * 3.14 });
   }
   return T;
 }
@@ -157,23 +209,31 @@ function nearest(T, c) {   // look near where the car was last time
 
 /* ---- the race ---- */
 let R = null;
-function newRace() {
-  const mode = save.mode, T = buildTrack(TRACKS[save.track]);
+function newRace(net) {
+  const mode = net ? 'online' : save.mode, daily = mode === 'daily' ? dailyPick() : null;
+  const T = buildTrack(daily ? daily.def : net ? TRACKS[net.track] : TRACKS[save.track]);
   const cars = [];
   const grid = (k) => { const back = 40 + Math.floor(k / 2) * 70, side = k % 2 ? -26 : 26, p = T.pts[(T.N - Math.round(back / 8)) % T.N]; return { x: p.x + p.nx * side, y: p.y + p.ny * side, a: Math.atan2(p.ty, p.tx), idx: (T.N - Math.round(back / 8)) % T.N }; };
   const add = (name, spec, color, stripe, ctrl, k) => { const g = grid(k); cars.push(Object.assign({ name, spec, color, stripe, ctrl, vx: 0, vy: 0, w: 0, steer: 0, sp: 0, vf: 0, slip: 0, calm: 0, lap: 0, cps: 0, lapStart: 0, times: [], best: null, finished: false, ftime: 0, in: { thr: 0, brk: 0, st: 0, hb: 0 }, drift: 0, driftPts: 0, combo: 0, score: 0, slip: 0, prevW: null, wrong: 0, bump: 0, onGrass: false }, g)); };
-  const me = CARS[save.car];
-  if (mode === 'duo') {
+  const me = CARS[daily ? daily.car : save.car], paint = PAINTS[save.paint] || PAINTS[0];
+  if (mode === 'online') {
+    net.who.forEach(([id, n, car], k) => {
+      const mine = id === ON.room.id, spec = CARS[car] || CARS[0], col = ONLINE_COLORS[k % ONLINE_COLORS.length];
+      add(mine ? 'You' : n, spec, mine && paint[0] ? paint[0] : mine ? spec.color : col[0], mine && paint[1] ? paint[1] : mine ? spec.stripe : col[1], mine ? 'p0' : 'net', k);
+      const c = cars[cars.length - 1]; c.netId = id; c.nick = n;
+    });
+    cars.sort((a, b) => (b.ctrl === 'p0') - (a.ctrl === 'p0'));   // you first, like the other modes
+  } else if (mode === 'duo') {
     add('Player 1', me, me.color, me.stripe, 'p1', 0);
     add('Player 2', CARS[(save.car + 1) % 3], '#ffd23f', '#2b2f38', 'p2', 1);
   } else {
-    add('You', me, me.color, me.stripe, 'p0', mode === 'race' ? 3 : 0);
+    add('You', me, paint[0] || me.color, paint[1] || me.stripe, 'p0', mode === 'race' ? 3 : 0);
     if (mode === 'race') {
       const rivals = [['Blaze', '#ff8a3d', '#2b2f38', 0.97], ['Nova', '#7c5cff', '#f3f4f6', 0.93], ['Rook', '#3ec46d', '#1b1d22', 0.89]];
       rivals.forEach(([n, c, s, skill], i) => { add(n, CARS[i % 3], c, s, 'ai', i); cars[cars.length - 1].skill = skill; cars[cars.length - 1].lane = (i - 1) * 16; });
     }
   }
-  R = { T, mode, cars, t: 0, count: 3.2, over: false, overT: 0, smoke: [], ghost: null, ghostRec: [], ghostT: 0, laps: mode === 'drift' ? DRIFT_LAPS : LAPS, msg: null };
+  R = { T, mode, cars, t: 0, count: 3.2, over: false, overT: 0, smoke: [], ghost: null, ghostRec: [], ghostT: 0, laps: mode === 'drift' ? DRIFT_LAPS : LAPS, msg: null, daily, grassT: 0, sendT: 0, waitT: 0 };
   if (mode === 'trial') { const g = Kit.load('tireSmoke.ghost.' + T.def.id, null); if (g && Array.isArray(g.p)) R.ghost = g; }
   makeSkids(); layout();
   screen('play');
@@ -213,7 +273,7 @@ function physics(c, h) {
   c.w += (yaw - c.w) * Math.min(1, h * (I.hb ? 6 : 9));
   // grip: the tyres pull sideways speed back to zero; slides keep more of it
   const slip = Math.atan2(vr, Math.abs(vf) + 1);
-  let grip = S.grip * (grass ? 0.5 : 1);
+  let grip = S.grip * (grass ? 0.5 : 1) * (T.def.grip || 1);
   if (I.hb) grip = 1.4;
   else if (Math.abs(slip) > 0.22 && I.thr) grip *= 0.42;
   const nvr = vr * Math.exp(-grip * h);
@@ -241,7 +301,7 @@ function physics(c, h) {
   }
   c.bump -= h;
 }
-const isHuman = c => c.ctrl !== 'ai';
+const isHuman = c => c.ctrl !== 'ai' && c.ctrl !== 'net';
 function aiDrive(c, h) {
   const T = R.T, look = clamp(c.sp * 0.5, 50, 220), ahead = Math.round(look / 8);
   const p = T.pts[(c.idx + ahead) % T.N], lane = c.lane || 0;
@@ -249,7 +309,7 @@ function aiDrive(c, h) {
   const want = Math.atan2(ty - c.y, tx - c.x), d = wrap(want - c.a);
   // how sharp the next stretch is decides how fast to go
   let bend = 0; for (let k = 4; k < 60; k += 4) bend = Math.max(bend, Math.abs(T.pts[(c.idx + k) % T.N].curv));
-  const target = c.spec.top * c.skill * clamp(1.15 - bend * 1.35, 0.42, 1) * (c.lap >= R.laps - 1 ? 1.02 : 1);
+  const target = c.spec.top * c.skill * clamp(1.15 - bend * 1.35 / Math.sqrt(T.def.grip || 1), 0.4, 1) * (c.lap >= R.laps - 1 ? 1.02 : 1);
   c.in.st = clamp(d * 2.6, -1, 1);
   c.in.thr = c.sp < target ? 1 : 0;
   c.in.brk = c.sp > target + 50 ? 0.7 : 0;
@@ -301,7 +361,7 @@ function lapDone(c, lt) {
   if (!isHuman(c)) return;
   const id = R.T.def.id, best = save.best[id];
   const isBest = R.mode !== 'drift' && (best == null || lt < best);
-  if (isBest) { save.best[id] = lt; Kit.save(SAVE, save); }
+  if (isBest) { if (R.mode === 'trial' && R.ghost) Kit.ach.earn('ghost'); save.best[id] = lt; Kit.save(SAVE, save); }
   R.msg = { big: fmtT(lt), small: isBest ? 'Best lap ever' : `Lap ${c.lap} of ${R.laps}`, t: 2.2, col: isBest ? '#9dff6b' : '#fff' };
   Kit.tone({ f: 880, t: 0.12, type: 'triangle', v: 0.14 }); if (isBest) Kit.tone({ f: 1320, t: 0.18, type: 'triangle', v: 0.14, delay: 0.1 });
   if (R.mode === 'trial' && c.ctrl === 'p0') {   // keep this lap's driving as the ghost if it was the best
@@ -314,6 +374,12 @@ function standings() {
   return R.cars.slice().sort((a, b) => (b.finished && a.finished) ? a.ftime - b.ftime : b.finished - a.finished || b.lap - a.lap || ((b.idx - a.idx + R.T.N * 1.5) % R.T.N - R.T.N / 2));
 }
 function finishCheck() {
+  if (R.mode === 'online') {
+    if (R.cars[0].finished && !R.finSent) { R.finSent = true; ON.room && ON.room.emit('fin', { t: R.cars[0].ftime - R.count }); }
+    const all = R.cars.every(c => c.finished || c.gone);
+    if (R.cars[0].finished && (all || R.waitT > 90) && R.overT <= 0) R.overT = 2;
+    return;
+  }
   const humans = R.cars.filter(isHuman);
   if (R.mode === 'duo' ? humans.some(c => c.finished) && R.overT === 0 : humans.every(c => c.finished)) R.overT = R.mode === 'duo' ? 4 : 2;
 }
@@ -326,14 +392,36 @@ function endRace() {
   if (R.mode === 'duo') { const w = order[0]; title = `${w.name} wins!`; }
   if (R.mode === 'drift') { title = `${Math.round(me.score).toLocaleString('en-US')} points`; const b = save.drift[id] || 0; if (me.score > b) { save.drift[id] = Math.round(me.score); extra = 'New best drift score'; } }
   if (R.mode === 'trial') { title = me.best ? `Best lap ${fmtT(me.best)}` : 'Time trial'; }
+  if (R.mode === 'daily') {
+    title = me.best ? `Best lap ${fmtT(me.best)}` : 'Daily time trial';
+    if (me.best) { const D = Kit.daily('tire-smoke'); if (D.save({ score: Math.round(me.best * 100) / 100, text: `${fmtT(me.best)} best lap on ${R.daily.text}`, lower: true })) extra = 'Your best today'; Kit.ach.earn('daily'); }
+  }
+  if (R.mode === 'online') {
+    const pos = order.indexOf(me) + 1, n = R.cars.filter(c => !c.gone).length;
+    title = pos === 1 ? 'You win!' : `${['', '1st', '2nd', '3rd'][pos] || pos + 'th'} of ${n}`;
+    if (R.cars.some(c => c.ctrl === 'net' && c.finished)) { Kit.ach.earn('online'); if (pos === 1) Kit.ach.earn('onlinewin'); }
+  }
+  // achievements
+  if (R.mode === 'race' && order.indexOf(me) === 0) {
+    Kit.ach.earn('win');
+    save.trackWins[id] = 1; save.carWins[save.car] = 1;
+    if (TRACKS.every(t => save.trackWins[t.id])) Kit.ach.earn('sweep');
+    if (CARS.every((c, i) => save.carWins[i])) Kit.ach.earn('allcars');
+    if (id === 'snow') Kit.ach.earn('snow');
+    if (R.grassT < 0.05) Kit.ach.earn('clean');
+  }
+  if (R.mode === 'drift' && me.score >= 5000) Kit.ach.earn('drift5k');
+  if (R.mode === 'duo') Kit.ach.earn('duo');
   Kit.save(SAVE, save);
   $('dH').textContent = title;
   $('dNew').innerHTML = extra ? `<span class="new">${extra}</span>` : '';
-  const rows = (R.mode === 'drift' || R.mode === 'trial' ? [me] : order).map((c, i) => {
-    const right = R.mode === 'drift' ? Math.round(c.score).toLocaleString('en-US') + ' pts' : R.mode === 'trial' ? `best ${c.best ? fmtT(c.best) : '-'}` : c.finished ? `${fmtT(c.ftime - R.count)}` : 'racing';
-    return `<tr class="${isHuman(c) ? 'me' : ''}"><td>${R.mode === 'race' || R.mode === 'duo' ? i + 1 + '.' : ''}</td><td><i style="background:${c.color}"></i>${c.name}</td><td>${c.best ? 'best lap ' + fmtT(c.best) : ''}</td><td>${right}</td></tr>`;
+  const rows = (R.mode === 'drift' || R.mode === 'trial' || R.mode === 'daily' ? [me] : order).map((c, i) => {
+    const right = R.mode === 'drift' ? Math.round(c.score).toLocaleString('en-US') + ' pts' : R.mode === 'trial' || R.mode === 'daily' ? `best ${c.best ? fmtT(c.best) : '-'}` : c.finished ? `${fmtT(c.ftime - R.count)}` : c.gone ? 'left' : 'racing';
+    return `<tr class="${isHuman(c) ? 'me' : ''}"><td>${R.mode === 'race' || R.mode === 'duo' || R.mode === 'online' ? i + 1 + '.' : ''}</td><td><i style="background:${c.color}"></i>${esc(c.name)}</td><td>${c.best ? 'best lap ' + fmtT(c.best) : ''}</td><td>${right}</td></tr>`;
   });
   $('dT').innerHTML = rows.join('');
+  $('share').hidden = !(R.mode === 'daily' && me.best); $('share').textContent = 'Share today\u2019s time';
+  $('again').textContent = R.mode === 'online' ? (ON.host ? 'Back to the room' : 'Back to the room') : 'Race again';
   screen('done');
   stopEngine();
 }
@@ -350,6 +438,7 @@ function update(h) {
   if (!racing) { const n = Math.ceil(R.count - R.t); if (n !== R.beep) { R.beep = n; Kit.tone({ f: 440, t: 0.15, type: 'square', v: 0.1 }); } }
   else if (!R.went) { R.went = true; Kit.tone({ f: 880, t: 0.35, type: 'square', v: 0.12 }); for (const c of R.cars) c.lapStart = R.t; }
   for (const c of R.cars) {
+    if (c.ctrl === 'net') { netCar(c, h); continue; }
     if (c.ctrl === 'test') { /* driven by a test script */ } else if (isHuman(c)) readHuman(c); else aiDrive(c, h);
     if (!racing || c.finished && !isHuman(c)) { c.in = { thr: 0, brk: c.finished ? 1 : 0, st: 0, hb: 0 }; }
     if (c.finished && isHuman(c)) c.in.thr = Math.min(c.in.thr, 0.4);
@@ -359,6 +448,7 @@ function update(h) {
   // cars bump into each other
   for (let i = 0; i < R.cars.length; i++) for (let j = i + 1; j < R.cars.length; j++) {
     const a = R.cars[i], b = R.cars[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (a.ctrl === 'net' || b.ctrl === 'net') continue;   // friends online drive through each other
     if (d < 34 && d > 0) {
       const nx = dx / d, ny = dy / d, p = (34 - d) / 2; a.x -= nx * p; a.y -= ny * p; b.x += nx * p; b.y += ny * p;
       const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
@@ -374,7 +464,7 @@ function update(h) {
       if (Math.random() < 0.55) { const bx = c.x - Math.cos(c.a) * 15, by = c.y - Math.sin(c.a) * 15; R.smoke.push({ x: bx + (Math.random() - .5) * 16, y: by + (Math.random() - .5) * 16, vx: c.vx * 0.15 + (Math.random() - .5) * 30, vy: c.vy * 0.15 + (Math.random() - .5) * 30, r: 8, t: 1.1 + Math.random() * 0.5 }); }
     } else if (c.drift > 0) {
       c.driftEnd = (c.driftEnd || 0) + h;
-      if (c.driftEnd > 0.5) { if (c.driftPts > 20) { c.score += c.driftPts; c.combo++; if (isHuman(c)) R.pop = { n: Math.round(c.driftPts), t: 1.2, c }; } c.drift = 0; c.driftPts = 0; c.driftEnd = 0; }
+      if (c.driftEnd > 0.5) { if (c.driftPts > 20) { c.score += c.driftPts; c.combo++; if (isHuman(c) && c.combo >= 5) Kit.ach.earn('combo'); if (isHuman(c)) R.pop = { n: Math.round(c.driftPts), t: 1.2, c }; } c.drift = 0; c.driftPts = 0; c.driftEnd = 0; }
     }
     if (sliding) { c.driftEnd = 0; c.calm = 0; } else if ((c.calm += h) > 3) c.combo = 0;
     // rear tyres leave marks while they slide
@@ -391,10 +481,16 @@ function update(h) {
     const me = R.cars[0];
     if (me.lap >= 1) { R.ghostT += h; if (R.ghostRec.length / 3 < R.ghostT * 20) R.ghostRec.push(me.x, me.y, me.a * 100); }
   }
+  if (racing && R.cars[0].onGrass && !R.cars[0].finished) R.grassT += h;
+  if (R.mode === 'online') {
+    const me = R.cars[0];
+    if (ON.room && (R.sendT -= h) <= 0) { R.sendT = 1 / 15; ON.room.send({ x: Math.round(me.x), y: Math.round(me.y), a: Math.round(me.a * 100) / 100, vx: Math.round(me.vx), vy: Math.round(me.vy), s: Math.round(me.slip * 100) / 100, l: me.lap, i: me.idx }); }
+    if (me.finished) { R.waitT += h; finishCheck(); if (!R.overT && !R.msg) R.msg = { big: 'Finished', small: 'Waiting for your friends', t: 1, col: '#fff' }; }
+  }
   // the end
   if (R.overT > 0 && (R.overT -= h) <= 0) endRace();
-  if (R.mode !== 'duo' && R.mode !== 'trial' && R.cars[0].finished && R.overT <= 0 && !R.over) finishCheck();
-  if (R.mode === 'trial' && R.cars[0].lap > LAPS && !R.over && R.overT <= 0) R.overT = 1.5;
+  if (R.mode !== 'duo' && R.mode !== 'trial' && R.mode !== 'daily' && R.mode !== 'online' && R.cars[0].finished && R.overT <= 0 && !R.over) finishCheck();
+  if ((R.mode === 'trial' || R.mode === 'daily') && R.cars[0].lap > LAPS && !R.over && R.overT <= 0) R.overT = 1.5;
   engineSound();
 }
 
@@ -435,7 +531,7 @@ function pattern(T) {
 }
 function trackPath(T, from = 0, to = T.N, off = 0) {
   ctx.beginPath();
-  for (let k = from; k <= to; k++) { const p = T.pts[k % T.N]; const x = p.x + p.nx * off, y = p.y + p.ny * off; k === from ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+  for (let k = from; k <= to; k++) { const p = T.pts[((k % T.N) + T.N) % T.N]; const x = p.x + p.nx * off, y = p.y + p.ny * off; k === from ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
 }
 function drawCar(c, alpha = 1) {
   ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a); ctx.globalAlpha = alpha;
@@ -481,7 +577,10 @@ function drawWorld(vx, vy, vw, vh, cam, zoom) {
   for (const o of T.deco) {
     if (o.x < L - 40 || o.x > Rr + 40 || o.y < Tp - 40 || o.y > B + 40) continue;
     ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.arc(o.x + 6, o.y + 8, o.r, 0, 7); ctx.fill();
-    if (o.k === 'tree') { ctx.fillStyle = '#2e5e2c'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.fill(); ctx.fillStyle = '#3d7a3a'; ctx.beginPath(); ctx.arc(o.x - o.r * .25, o.y - o.r * .25, o.r * .6, 0, 7); ctx.fill(); }
+    if (o.k === 'tree' && T.def.snow) { ctx.fillStyle = '#28503c'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.fill(); ctx.fillStyle = '#f4f8fb'; ctx.beginPath(); ctx.arc(o.x - o.r * .2, o.y - o.r * .25, o.r * .55, 0, 7); ctx.fill(); }
+    else if (o.k === 'tree') { ctx.fillStyle = '#2e5e2c'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.fill(); ctx.fillStyle = '#3d7a3a'; ctx.beginPath(); ctx.arc(o.x - o.r * .25, o.y - o.r * .25, o.r * .6, 0, 7); ctx.fill(); }
+    else if (o.k === 'crate') { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a); ctx.fillStyle = o.c; ctx.fillRect(-o.r * 1.6, -o.r * .7, o.r * 3.2, o.r * 1.4); ctx.fillStyle = 'rgba(0,0,0,.25)'; for (let k = -3; k <= 3; k++) ctx.fillRect(k * o.r * .45 - 1, -o.r * .7, 2, o.r * 1.4); ctx.restore(); }
+    else if (o.k === 'lamp') { const g = ctx.createRadialGradient(o.x, o.y, 2, o.x, o.y, 120); g.addColorStop(0, 'rgba(255,214,140,.32)'); g.addColorStop(1, 'rgba(255,214,140,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, 120, 0, 7); ctx.fill(); ctx.fillStyle = '#ffe6a8'; ctx.beginPath(); ctx.arc(o.x, o.y, 5, 0, 7); ctx.fill(); }
     else { ctx.fillStyle = '#8b8f96'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * .8, 0, 7); ctx.fill(); }
   }
   // the ghost
@@ -513,8 +612,25 @@ function draw(alpha, dt) {
     drawWorld(v[0], v[1], v[2], v[3], cam, cam.z);
     hud(v, c);
   });
+  if (R.T.def.snow) snowfall(r, dt);
   if (split) { ctx.setTransform(view.d, 0, 0, view.d, 0, 0); ctx.fillStyle = '#000'; if (r.w >= r.h) ctx.fillRect(r.w / 2 - 2, 0, 4, r.h); else ctx.fillRect(0, r.h / 2 - 2, r.w, 4); }
   if (R.t < R.count + 0.8) lights(r);
+}
+let flakes = [];
+function snowfall(r, dt) {
+  ctx.setTransform(view.d, 0, 0, view.d, 0, 0); ctx.fillStyle = 'rgba(255,255,255,.85)';
+  while (flakes.length < 110) flakes.push([Math.random() * r.w, Math.random() * r.h, 1 + Math.random() * 2.2, Math.random() * 6]);
+  for (const f of flakes) { f[1] += (30 + f[2] * 18) * (dt || 0.016); f[0] += Math.sin(f[3] += (dt || 0.016)) * 0.4; if (f[1] > r.h) { f[1] = -4; f[0] = Math.random() * r.w; } ctx.beginPath(); ctx.arc(f[0], f[1], f[2], 0, 7); ctx.fill(); }
+}
+const ONLINE_COLORS = [['#ff8a3d', '#2b2f38'], ['#7c5cff', '#f3f4f6'], ['#3ec46d', '#1b1d22'], ['#ffd23f', '#2b2f38'], ['#3fb5ff', '#f3f4f6'], ['#ff5fae', '#1b1d22'], ['#e9e9ea', '#ff4d6d'], ['#9a6b4a', '#f3f4f6']];
+// a friend's car online: we get where it was a moment ago and roll it forward
+function netCar(c, h) {
+  const g = ON.cars[c.netId];
+  if (!g) return;
+  const age = (performance.now() - g.t) / 1000, tx = g.x + g.vx * age, ty = g.y + g.vy * age;
+  c.x += (tx - c.x) * Math.min(1, h * 12); c.y += (ty - c.y) * Math.min(1, h * 12);
+  c.a += wrap(g.a - c.a) * Math.min(1, h * 12); c.vx = g.vx; c.vy = g.vy; c.slip = g.s || 0; c.sp = Math.hypot(g.vx, g.vy);
+  c.lap = g.l || 0; c.idx = g.i || 0; c.in = { thr: 1, brk: 0, st: 0, hb: 0 };
 }
 function hud(v, c) {
   const [x, y, w, h] = v, d = view.d;
@@ -527,7 +643,7 @@ function hud(v, c) {
   const lapT = c.lap >= 1 && R.t > R.count ? R.t - c.lapStart : 0;
   ctx.fillText(`${fmtT(lapT)}   best ${c.best ? fmtT(c.best) : (save.best[T.def.id] && c.ctrl === 'p0' ? fmtT(save.best[T.def.id]) : '-')}`, 24, 48);
   if (R.mode === 'drift') { ctx.fillStyle = '#ffd23f'; ctx.fillText(`${Math.round(c.score).toLocaleString('en-US')} pts`, 24, 68); }
-  if (R.mode === 'race' || R.mode === 'duo') {
+  if (R.mode === 'race' || R.mode === 'duo' || R.mode === 'online') {
     const pos = standings().indexOf(c) + 1;
     ctx.fillStyle = 'rgba(15,16,20,.7)'; roundBox(w - 112 - (R.mode !== 'duo' && w > 500 ? 54 : 54), 12, 100, 70, 12); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'italic 820 40px Saira, system-ui, sans-serif';
@@ -536,6 +652,7 @@ function hud(v, c) {
   // speed and the drift you're holding
   ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = 'italic 820 34px Saira, system-ui, sans-serif';
   const bottom = matchMedia('(pointer: coarse)').matches && !$('padR').hidden ? h - 140 : h - 20;
+  ctx.save(); ctx.fillStyle = 'rgba(15,16,20,.62)'; roundBox(w - 112, bottom - 58, 100, 54, 12); ctx.fill(); ctx.restore();
   ctx.textBaseline = 'bottom'; ctx.fillText(Math.round((c.sp || 0) * 0.25), w - 20, bottom); ctx.font = '600 13px Saira, system-ui, sans-serif'; ctx.fillStyle = '#c7cbd3'; ctx.fillText('mph', w - 20, bottom - 34);
   if (c.drift > 0.25 && c.driftPts > 5) { ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23f'; ctx.font = 'italic 820 30px Saira, system-ui, sans-serif'; ctx.fillText(`Drift ${Math.round(c.driftPts)}`, w / 2, h * 0.26); if (c.combo) { ctx.font = '700 15px Saira, system-ui, sans-serif'; ctx.fillText(`combo ×${1 + Math.min(4, c.combo) * 0.5}`, w / 2, h * 0.26 + 20); } }
   if (R.pop && R.pop.c === c) { ctx.globalAlpha = Math.min(1, R.pop.t * 2); ctx.textAlign = 'center'; ctx.fillStyle = '#9dff6b'; ctx.font = 'italic 820 28px Saira, system-ui, sans-serif'; ctx.fillText(`+${R.pop.n}`, w / 2, h * 0.26); ctx.globalAlpha = 1; }
@@ -579,25 +696,30 @@ function menuBackdrop(r, dt) {
 /* ---- screens ---- */
 function screen(name) {
   $('menu').hidden = name !== 'menu'; $('pause').hidden = name !== 'pause'; $('done').hidden = name !== 'done';
+  $('online').hidden = name !== 'online'; $('lobby').hidden = name !== 'lobby';
   $('pauseBtn').hidden = name !== 'play';
   const pads = name === 'play' && matchMedia('(pointer: coarse)').matches && R && R.mode !== 'duo';
   $('padL').hidden = $('padR').hidden = !pads;
 }
-function pause() { if (!R || R.over) return; R.paused = true; if (eng) eng.g.gain.value = 0; if (eng) eng.ng.gain.value = 0; screen('pause'); }
+function pause() { if (!R || R.over || R.mode === 'online') return; R.paused = true; if (eng) eng.g.gain.value = 0; if (eng) eng.ng.gain.value = 0; screen('pause'); }
 $('pauseBtn').addEventListener('click', pause);
 $('resume').addEventListener('click', () => { R.paused = false; screen('play'); });
 $('restart').addEventListener('click', () => { stopEngine(); newRace(); });
 $('quit').addEventListener('click', toMenu);
-$('again').addEventListener('click', () => { stopEngine(); newRace(); });
+$('again').addEventListener('click', () => { stopEngine(); if (R && R.mode === 'online') { R = null; skid = null; cams.length = 0; screen('lobby'); lobbyText(); return; } newRace(); });
+$('share').addEventListener('click', async () => {
+  const me = R.cars[0], r = await Kit.daily('tire-smoke').share(`Tire Smoke: ${fmtT(me.best)} best lap on ${R.daily.text}.`);
+  $('share').textContent = r === 'copied' ? 'Copied. Paste it to your friends.' : r === 'shared' ? 'Shared' : 'Couldn\u2019t copy it here';
+});
 $('toMenu').addEventListener('click', toMenu);
-function toMenu() { stopEngine(); R = null; skid = null; demo = null; cams.length = 0; screen('menu'); buildMenu(); }
+function toMenu() { stopEngine(); if (R && R.mode === 'online') leaveRoom(); R = null; skid = null; demo = null; cams.length = 0; screen('menu'); buildMenu(); }
 addEventListener('keydown', e => {
   if (e.code.startsWith('Arrow') || e.code === 'Space') { if (R && !R.over) e.preventDefault(); }
   if (!R || R.over) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { if (R.paused) { R.paused = false; screen('play'); } else pause(); }
-  if (e.code === 'KeyR' && !R.paused) { stopEngine(); newRace(); }
+  if (e.code === 'KeyR' && !R.paused && R.mode !== 'online') { stopEngine(); newRace(); }
 });
-addEventListener('blur', () => { if (R && !R.over && !R.paused) pause(); });
+addEventListener('blur', () => { if (R && !R.over && !R.paused && R.mode !== 'online') pause(); });
 // touch buttons
 for (const b of $$('.pad button')) {
   const k = b.dataset.k;
@@ -617,18 +739,87 @@ function buildMenu() {
   seg('mode', MODES.map(([v, l, s]) => [v, l, s]), save.mode, v => save.mode = v);
   seg('track', TRACKS.map((t, i) => [i, t.name, save.best[t.id] ? 'best ' + fmtT(save.best[t.id]) : '']), save.track, v => { save.track = v; demo = null; skid = null; });
   seg('car', CARS.map((c, i) => [i, c.name, c.about]), save.car, v => save.car = v);
-  $('go').textContent = { race: 'Race', trial: 'Start time trial', drift: 'Start drifting', duo: 'Race your friend' }[save.mode];
+  $('go').textContent = { race: 'Race', trial: 'Start time trial', drift: 'Start drifting', duo: 'Race your friend', daily: 'Start today\u2019s time trial', online: 'Race friends online' }[save.mode];
+  const daily = save.mode === 'daily', n = Kit.ach.count();
+  $('track').parentElement.hidden = daily || save.mode === 'online'; $('carGrp').hidden = daily || save.mode === 'online';
+  $('dailyNote').hidden = !daily;
+  if (daily) { const d = dailyPick(), b = Kit.daily('tire-smoke').best(); $('dailyNote').textContent = `Today: ${d.text}, three laps. Your best lap counts, and everyone gets the same track and car today.${b ? ` Your best today: ${b.text.split(' best')[0]}.` : ''}`; }
+  $('paint').innerHTML = PAINTS.map(([c, st, need], i) => `<button class="sw" data-p="${i}" style="background:${c || CARS[save.car].color};--st:${st || CARS[save.car].stripe}" aria-pressed="${i === save.paint}" ${n >= need ? '' : 'disabled'} aria-label="${i ? (n >= need ? 'Paint ' + i : `Locked: earn ${need} achievements`) : 'The car\u2019s own colors'}" title="${n >= need ? '' : `Earn ${need} achievements to unlock`}"></button>`).join('');
+  $('paintNote').textContent = `More paint unlocks as you earn achievements (${n} of ${Kit.ach.total()} so far).`;
   const k = a => a.map(x => `<kbd>${x}</kbd>`).join('');
   $('keys').innerHTML = save.mode === 'duo'
     ? `Player 1: ${k(['W', 'A', 'S', 'D'])} to drive, ${k(['Space'])} handbrake.<br>Player 2: arrows to drive, ${k(['Enter'])} handbrake.`
     : `${k(['↑'])} or ${k(['W'])} gas, ${k(['↓'])} brake, ${k(['←'])} ${k(['→'])} steer, ${k(['Space'])} handbrake to start a slide. ${k(['R'])} restarts.<br>Controllers work too. On a phone, use the buttons.`;
 }
-$('go').addEventListener('click', () => { Kit.unlock(); demo = null; newRace(); });
+$('go').addEventListener('click', () => { Kit.unlock(); if (save.mode === 'online') { $('oNote').textContent = ''; screen('online'); return; } demo = null; newRace(); });
+$('paint').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b || b.disabled) return; save.paint = +b.dataset.p; Kit.save(SAVE, save); buildMenu(); });
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---- achievements ---- */
+Kit.ach.setup('tire-smoke', [
+  { id: 'win', name: 'First win', desc: 'Win a race against the three rivals.' },
+  { id: 'sweep', name: 'Every track', desc: 'Win a race on every track.' },
+  { id: 'allcars', name: 'Any car will do', desc: 'Win a race with each of the three cars.' },
+  { id: 'snow', name: 'Ice cold', desc: 'Win a race on Snowline.' },
+  { id: 'clean', name: 'Clean lines', desc: 'Win a race without touching the grass.' },
+  { id: 'combo', name: 'Combo king', desc: 'Chain five drifts in a row.' },
+  { id: 'drift5k', name: 'Smoke show', desc: 'Score 5,000 points in drift mode.' },
+  { id: 'ghost', name: 'Beat the ghost', desc: 'Set a new best lap while racing your ghost.' },
+  { id: 'duo', name: 'Couch race', desc: 'Finish a 2 player race on one keyboard.' },
+  { id: 'daily', name: 'Daily driver', desc: 'Set a lap in the daily time trial.' },
+  { id: 'online', name: 'Race night', desc: 'Finish an online race against a friend.' },
+  { id: 'onlinewin', name: 'Bragging rights', desc: 'Win an online race.' }
+]);
+
+/* ---- online: everybody drives their own car, and sees the others ---- */
+const Net = () => window.__roomsOverride || window.Rooms;
+const ON = { room: null, host: false, members: [], status: '', track: save.track, cars: {} };
+$('oName').value = Kit.load(SAVE + '.name', '') || '';
+const myName = () => ($('oName').value.trim() || 'Driver').slice(0, 12);
+$('oName').addEventListener('input', () => { Kit.save(SAVE + '.name', $('oName').value.trim()); if (ON.room) ON.room.update({ n: myName() }); });
+$('oBack').addEventListener('click', () => screen('menu'));
+$('oMake').addEventListener('click', () => joinRoom(Net().newCode(), true));
+$('oJoin').addEventListener('click', () => { const c = Net().clean($('oCode').value); if (!c) { $('oNote').textContent = 'Room codes are four letters.'; return; } joinRoom(c, false); });
+$('oCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('oJoin').click(); });
+$('lLeave').addEventListener('click', () => { leaveRoom(); screen('online'); });
+$('lGo').addEventListener('click', () => { if (!ON.host) return; const msg = { track: ON.track, who: ON.members.map(m => [m.id, m.n || 'Driver', m.c || 0]) }; ON.room.emit('go', msg); netEvent(null, 'go', msg); });
+function joinRoom(code, host) {
+  leaveRoom();
+  Object.assign(ON, { host, members: [], status: 'connecting', cars: {} });
+  ON.room = Net().join(code, { me: { n: myName(), c: save.car }, host, on: {
+    status: st => { ON.status = st; lobbyText(); },
+    members: list => {
+      ON.members = list; const h = list.find(m => m.host); ON.host = !!(h && h.me);
+      if (ON.host) ON.room.emit('setup', { t: ON.track });
+      if (R && R.mode === 'online' && !R.over) for (const c of R.cars) if (c.ctrl === 'net' && !list.some(m => m.id === c.netId)) c.gone = true;
+      lobbyText();
+    },
+    state: (id, st) => { ON.cars[id] = Object.assign(st, { t: performance.now() }); },
+    event: (id, name, data) => netEvent(id, name, data)
+  } });
+  $('lCode').textContent = code; screen('lobby'); lobbyText();
+}
+function leaveRoom() { if (ON.room) try { ON.room.leave(); } catch (e) { /* gone */ } ON.room = null; }
+function lobbyText() {
+  if (!ON.room) return;
+  const st = ON.status;
+  $('lNote').textContent = st === 'live' ? (ON.host ? 'Pick the track, then start when everyone is here (up to 8).' : `Waiting for the host to start, on ${TRACKS[ON.track].name}.`) : st === 'full' ? 'That room is full.' : st === 'failed' ? 'Couldn\u2019t connect. Check your internet and try again.' : st === 'reconnecting' ? 'Reconnecting…' : 'Connecting…';
+  $('lWho').innerHTML = ON.members.map((m, k) => `<li><i style="background:${ONLINE_COLORS[k % 8][0]}"></i>${esc(m.n || 'Driver')} <small>${CARS[m.c || 0].name}${m.host ? ', host' : ''}${m.me ? ', you' : ''}</small></li>`).join('');
+  $('lTrackGrp').hidden = !ON.host; $('lGo').hidden = !ON.host; $('lGo').disabled = st !== 'live';
+  const pick = (box, list, val, fn) => { $(box).innerHTML = list.map((t, i) => `<button aria-pressed="${i === val}" data-i="${i}">${t}</button>`).join(''); $(box).onclick = e => { const b = e.target.closest('button'); if (b) fn(+b.dataset.i); }; };
+  pick('lTrack', TRACKS.map(t => t.name), ON.track, i => { ON.track = i; ON.room.emit('setup', { t: i }); lobbyText(); });
+  pick('lCar', CARS.map(c => c.name), save.car, i => { save.car = i; Kit.save(SAVE, save); ON.room.update({ c: i }); lobbyText(); });
+}
+function netEvent(id, name, data) {
+  if (name === 'setup') { ON.track = data.t; lobbyText(); }
+  if (name === 'go') { stopEngine(); demo = null; skid = null; cams.length = 0; newRace(data); }
+  if (name === 'fin' && R && R.mode === 'online') { const c = R.cars.find(x => x.netId === id); if (c && !c.finished) { c.finished = true; c.ftime = data.t + R.count; } }
+}
 Kit.arcade($('arcade'));
 buildMenu(); screen('menu'); layout();
 addEventListener('resize', layout);
 Kit.loop(1 / 120, update, draw);
-window.__ts = { get R() { return R; }, newRace, update, save, TRACKS, buildTrack, endRace };
+window.__ts = { get R() { return R; }, newRace, update, save, TRACKS, buildTrack, endRace, dailyPick, ON, buildMenu, aiDrive };
 })();
 </script>
 </body>
