@@ -1,7 +1,7 @@
 {
   "name": "Gort Arcade",
   "short_name": "Gort Arcade",
-  "description": "Free games in your browser: bridge building, car soccer, jets, storm chasing, mini golf, a space shooter, tower defense and tank battles.",
+  "description": "Free games in your browser: bridge building, car soccer, jets, storm chasing, mini golf, a space shooter, tower defense, tank battles, drift racing, cross country running and a dungeon crawler.",
   "id": "./",
   "start_url": "./",
   "scope": "../",
