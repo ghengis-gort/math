@@ -14,6 +14,7 @@ A home page for my browser games. Pick a game on the shelf and press Play. Every
 | Nova Strike | https://ghengis-gort.github.io/math/nova-strike/ (lives in this repo) |
 | Fort Gort | https://ghengis-gort.github.io/math/fort-gort/ (lives in this repo) |
 | Ricochet Tanks | https://ghengis-gort.github.io/math/ricochet-tanks/ (lives in this repo; online rooms use `rooms.js`, a copy of Storm Chaser's with its own room prefix) |
+| Westward Wagons | https://ghengis-gort.github.io/math/westward-wagons/ (lives in this repo) |
 | Mud Miles | https://ghengis-gort.github.io/math/mud-miles/ (lives in this repo) |
 | Dungeon Dive | https://ghengis-gort.github.io/math/dungeon-dive/ (lives in this repo) |
 | Tire Smoke | https://ghengis-gort.github.io/math/tire-smoke/ (lives in this repo) |

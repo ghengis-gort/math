@@ -1,7 +1,7 @@
 {
   "name": "Gort Arcade",
   "short_name": "Gort Arcade",
-  "description": "Free games in your browser: bridge building, car soccer, jets, storm chasing, mini golf, a space shooter, tower defense, tank battles, drift racing, cross country running and a dungeon crawler.",
+  "description": "Free games in your browser: bridge building, car soccer, jets, storm chasing, mini golf, a space shooter, tower defense, tank battles, drift racing, cross country running, a dungeon crawler and a 3D wagon trail to Oregon.",
   "id": "./",
   "start_url": "./",
   "scope": "../",
@@ -145,6 +145,17 @@
       "icons": [
         {
           "src": "icons/mud-miles-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Westward Wagons",
+      "url": "westward-wagons/",
+      "icons": [
+        {
+          "src": "icons/westward-wagons-96.png",
           "sizes": "96x96",
           "type": "image/png"
         }
