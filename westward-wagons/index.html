@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try { if (localStorage.getItem('westwardWagons.version') === 'simple' && !/[?&]v=3d\b/.test(location.search)) location.replace('simple/'); } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Westward Wagons</title>
 <meta name="description" content="Lead a wagon party two thousand miles to Oregon in 1850, in 3D. Pack the wagon, ford rivers, hunt, lower the wagon down steep hills, raft the Columbia, and beat the snow to the Willamette Valley.">
@@ -219,6 +220,12 @@ table.t td:last-child,table.t th:last-child{text-align:right}
 .loadbar i s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink2)}
 @media (max-width:860px){#play .ptop{font-size:15px;gap:4px 12px}.meter i{width:80px}.phint{font-size:15px}}
 @media (prefers-reduced-motion:reduce){#ticker{transition:none}}
+.vswitch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:16px;color:#f6ead2;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.vswitch span{font-style:italic;margin-right:2px}
+.vswitch a{padding:6px 16px;border-radius:999px;border:1px solid rgba(255,243,220,.55);color:#fff3dc;text-decoration:none;background:rgba(16,24,36,.45);text-shadow:none}
+.vswitch a[aria-current]{background:#fff3dc;color:#2a1c12;border-color:#fff3dc}
+.vswitch a:hover{border-color:#fff3dc}
+.vswitch a:focus-visible{outline:2px solid #fff3dc;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -236,9 +243,11 @@ table.t td:last-child,table.t th:last-child{text-align:right}
       <button class="btn" id="tBest">Top trails</button>
       <button class="btn" id="tHow">How to play</button>
     </div>
+    <div class="vswitch" role="group" aria-label="Game version"><span>Version</span><a href="./" data-v="3d" aria-current="page">3D</a><a href="simple/" data-v="simple">Simple 2D</a></div>
   </div>
 </section>
 <button class="btn sound" id="sound" aria-pressed="false">Sound on</button>
+<script>document.querySelectorAll('.vswitch a').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('westwardWagons.version', a.dataset.v); } catch (e) {} }));</script>
 
 <section id="dock" hidden aria-label="Your wagon">
   <div class="strip">
@@ -442,7 +451,7 @@ const STOPS = {
     talk: [['A girl filling buckets', 'Papa says this water is the best we\u2019ll taste till Oregon.'],
       ['A wagon captain', 'If it\u2019s under three feet, ford it and don\u2019t dawdle in the middle.'],
       ['A man carving his name', 'Put your name on the rock. Folks behind you like to know who made it this far.']] },
-  kearny: { name: 'Fort Kearny', where: 'Nebraska', kind: 'fort', fort: 'army', flag: 'us', store: 1.25, dist: 119, lat: 40.64, lon: -99.0, region: 'prairie', next: 'southplatte',
+  kearny: { name: 'Fort Kearny', where: 'Nebraska', kind: 'fort', fort: 'army', flag: 'us', store: 1.5, dist: 119, lat: 40.64, lon: -99.0, region: 'prairie', next: 'southplatte',
     blurb: 'The army built this post in 1848 to watch over the trail along the Platte River. Its sod and adobe buildings are the last real shelter for hundreds of miles.',
     talk: [['A soldier', 'From here you follow the Platte for weeks. It\u2019s a mile wide and an inch deep. Don\u2019t drink it without boiling it.'],
       ['A sutler', 'Cholera\u2019s been bad on the Platte this year. Keep your people strong and keep them away from the camps where folks are sick.'],
@@ -463,7 +472,7 @@ const STOPS = {
     talk: [['A boy pointing', 'We saw it two days ago and thought we\u2019d be there by supper!'],
       ['A preacher', 'Some say it was taller when the first trappers came through. Wind and rain wear it away a little every year.'],
       ['An old trapper', 'Scotts Bluff is next, then Fort Laramie. The country gets drier from here.']] },
-  laramie: { name: 'Fort Laramie', where: 'Wyoming', kind: 'fort', fort: 'adobe', flag: 'us', store: 1.5, dist: 86, lat: 42.20, lon: -104.56, region: 'platte', next: 'northplatte',
+  laramie: { name: 'Fort Laramie', where: 'Wyoming', kind: 'fort', fort: 'adobe', flag: 'us', store: 1.75, dist: 86, lat: 42.20, lon: -104.56, region: 'platte', next: 'northplatte',
     blurb: 'An old fur trading post the army bought in 1849. Wagons stop here to rest, repair and buy what they can before the climb into the mountains.',
     talk: [['A blacksmith', 'Wheels dry out and shrink in this air. Soak \u2019em in the river overnight or the iron tires roll right off.'],
       ['A Lakota trader', 'Your oxen look thin. There\u2019s better grass up the river, away from the fort.'],
@@ -493,7 +502,7 @@ const STOPS = {
     talk: [['A ferryman', 'Eight dollars a wagon. Take it or swim it.'],
       ['A man watering his oxen', 'Never seen animals so glad of a river. Two of ours didn\u2019t make it across the dry stretch.'],
       ['A guide', 'From here it\u2019s mountain country to Soda Springs. Watch your wheels on the rocky descents.']] },
-  bridger: { name: 'Fort Bridger', where: 'Wyoming', kind: 'fort', fort: 'stockade', store: 1.75, dist: 115, lat: 41.32, lon: -110.39, region: 'mountains', next: 'soda',
+  bridger: { name: 'Fort Bridger', where: 'Wyoming', kind: 'fort', fort: 'stockade', store: 2, dist: 115, lat: 41.32, lon: -110.39, region: 'mountains', next: 'soda',
     blurb: 'A log trading post started by the mountain man Jim Bridger in 1843, in a green valley full of streams. A good place to rest worn-out oxen.',
     talk: [['A trader', 'Bridger himself is off guiding somewhere. I can sell you flour, but it isn\u2019t cheap this far out.'],
       ['A Shoshone horseman', 'The grass in this valley is good. Let your animals eat for a few days.'],
@@ -514,7 +523,7 @@ const STOPS = {
     talk: [['A Shoshone guide', 'I know where the bottom is firm. For two sets of clothing, I\u2019ll lead your wagon across, island to island.'],
       ['A man counting his oxen', 'We lost a wagon here last week. Chained it to two others and still she tipped.'],
       ['An emigrant woman', 'The other choice is to stay on the south side: no river to cross, but a long, dusty road with poor grass. We\u2019re crossing.']] },
-  boise: { name: 'Fort Boise', where: 'Idaho', kind: 'fort', fort: 'adobe', flag: 'hbc', store: 2.25, dist: 115, lat: 43.79, lon: -116.94, region: 'snake', next: 'bluemtns',
+  boise: { name: 'Fort Boise', where: 'Idaho', kind: 'fort', fort: 'adobe', flag: 'hbc', store: 2.5, dist: 115, lat: 43.79, lon: -116.94, region: 'snake', next: 'bluemtns',
     blurb: 'A small Hudson\u2019s Bay Company post near where the Boise River meets the Snake. The mountains of Oregon are in sight from here.',
     talk: [['A clerk', 'Last chance for supplies before the Blue Mountains.'],
       ['A fisherman', 'Salmon\u2019s running. Fish is cheaper than flour here.'],
@@ -527,7 +536,7 @@ const STOPS = {
     fork: [
       { to: 'wallawalla', label: 'Go by Fort Walla Walla', note: 'A detour north to a fort with supplies.' },
       { to: 'dalles', label: 'Take the Umatilla route to The Dalles', note: 'Straight on to the Columbia River.' }] },
-  wallawalla: { name: 'Fort Walla Walla', where: 'Washington', kind: 'fort', fort: 'adobe', flag: 'hbc', store: 2.5, dist: 55, lat: 46.08, lon: -118.91, region: 'columbia', next: 'dalles',
+  wallawalla: { name: 'Fort Walla Walla', where: 'Washington', kind: 'fort', fort: 'adobe', flag: 'hbc', store: 2.75, dist: 55, lat: 46.08, lon: -118.91, region: 'columbia', next: 'dalles',
     blurb: 'A Hudson\u2019s Bay Company fort where the Walla Walla River meets the mighty Columbia. The trading post is old, and its walls are made of adobe.',
     talk: [['A clerk', 'Flour comes up from the valley by boat. That\u2019s why it costs so much.'],
       ['An emigrant', 'Only about two hundred miles left. I can almost smell the rain.'],
@@ -574,10 +583,10 @@ const WAGON_MAX = 2500, WAGON_GOOD = 2000, KIT_LBS = 300;
 /* ================= who's going ================= */
 // goods: the things from home in the wagon (pounds), worth points in Oregon if you don't have to leave them by the trail
 const LEADERS = {
-  shopkeeper: { name: 'Store owner', from: 'St. Louis', money: 800, mult: 1, perk: 'You pay 15% less at forts and stores.', goods: 450, goodsName: 'a cookstove, a sewing machine and a crate of dishes' },
-  doctor: { name: 'Doctor', from: 'Ohio', money: 680, mult: 1.5, perk: 'Sick people heal faster, and your medicine kits work much better.', goods: 350, goodsName: 'a medicine chest, a trunk of books and a rocking chair' },
-  blacksmith: { name: 'Blacksmith', from: 'Illinois', money: 560, mult: 2, perk: 'You can fix any broken wagon part, even without a spare, as long as you keep your anvil.', goods: 400, goodsName: 'an anvil, a bellows and a box of tools' },
-  trapper: { name: 'Trapper', from: 'Kentucky', money: 420, mult: 3, perk: 'You hunt longer and reload faster, and your party carries more meat back.', goods: 150, goodsName: 'a bundle of traps and a few keepsakes' }
+  shopkeeper: { name: 'Store owner', from: 'St. Louis', money: 760, mult: 1, perk: 'You pay 15% less at forts and stores.', goods: 450, goodsName: 'a cookstove, a sewing machine and a crate of dishes' },
+  doctor: { name: 'Doctor', from: 'Ohio', money: 640, mult: 1.5, perk: 'Sick people heal faster, and your medicine kits work much better.', goods: 350, goodsName: 'a medicine chest, a trunk of books and a rocking chair' },
+  blacksmith: { name: 'Blacksmith', from: 'Illinois', money: 520, mult: 2, perk: 'You can fix any broken wagon part, even without a spare, as long as you keep your anvil.', goods: 400, goodsName: 'an anvil, a bellows and a box of tools' },
+  trapper: { name: 'Trapper', from: 'Kentucky', money: 380, mult: 3, perk: 'You hunt longer and reload faster, and your party carries more meat back.', goods: 150, goodsName: 'a bundle of traps and a few keepsakes' }
 };
 const NAMES = ['John', 'Mary', 'Samuel', 'Sarah', 'William', 'Martha', 'James', 'Elizabeth', 'Thomas', 'Ann', 'George', 'Hannah', 'Henry', 'Catherine',
   'Charles', 'Margaret', 'Joseph', 'Emily', 'Daniel', 'Susan', 'Isaac', 'Rebecca', 'Jacob', 'Lydia', 'Eliza', 'Nathan', 'Abigail', 'Caleb', 'Ruth', 'Amos',
@@ -594,7 +603,7 @@ const START_MONTHS = [
 /* ================= sickness and injury ================= */
 // sev: health lost a day; days: how long it lasts
 const ILLS = {
-  cholera:    { name: 'cholera', sev: 15, days: [3, 6] },
+  cholera:    { name: 'cholera', sev: 19, days: [3, 6] },
   dysentery:  { name: 'dysentery', sev: 6, days: [5, 9] },
   typhoid:    { name: 'typhoid fever', sev: 4.5, days: [9, 15] },
   measles:    { name: 'measles', sev: 4.5, days: [6, 10] },
@@ -679,7 +688,8 @@ function weather(day = S.day, doy = S.doy + (day - S.day), reg = REGIONS[region(
   t = Math.round(t + (r() - 0.5) * 18);
   const wetP = reg.wet * (m === 3 || m === 4 ? 1.25 : m === 6 || m === 7 ? 0.75 : 1) * (m >= 9 ? 1.3 : 1);
   let kind = 'clear';
-  if (r() < wetP) { const heavy = r() < 0.28; kind = t <= 32 ? (heavy ? 'blizzard' : 'snow') : (heavy ? 'storm' : 'rain'); }
+  // from November the mountain passes fill with deep snow, so a late party can be trapped for days
+  if (r() < wetP * (reg.mtn && m >= 10 ? 1.4 : 1)) { const heavy = r() < (reg.mtn && m >= 10 ? 0.45 : 0.28); kind = t <= 32 ? (heavy ? 'blizzard' : 'snow') : (heavy ? 'storm' : 'rain'); }
   else if (r() < 0.035) kind = 'fog';
   else if (r() < 0.32) kind = 'cloudy';
   return { t, kind };
@@ -778,7 +788,7 @@ function simulateDay(kind = 'travel') {
   let warm = cold ? Math.floor(S.clothes / cold) : 99;
   if (cold && warm < alive.length && !S.warned.cold) { S.warned.cold = 1; stop({ type: 'info', bad: 1, title: 'Not enough clothing', text: `It\u2019s ${w.t < 20 ? 'freezing' : 'cold'}, and there aren\u2019t enough coats and blankets to go around. ${cold === 2 ? 'Each person needs two sets in weather like this.' : 'Each person needs a set.'} Buy or trade for more.` }); }
   for (const p of alive) {
-    let d = (resting ? 2.2 : [1, 0.2, -0.7][S.pace]) + [0.7, 0, -2.2][S.rations];
+    let d = (resting ? 1.7 : [1, 0.2, -0.7][S.pace]) + [0.7, 0, -2.2][S.rations];
     if (starving) d -= 6;
     p.chill = false;
     if (cold) { if (warm > 0) warm--; else { d -= cold === 2 ? 5 : 2.5; p.chill = true; } }
@@ -795,15 +805,15 @@ function simulateDay(kind = 'travel') {
   const choleraTime = reg.cholera && month >= 4 && month <= 7;
   for (const p of living()) {
     if (p.ill || p.hp <= 0) continue;
-    let pr = 0.0105 * (p.hp < 35 ? 2.6 : p.hp < 60 ? 1.6 : 1) * [0.8, 1, 1.6][S.rations] * (moving ? [0.85, 1, 1.4][S.pace] : 0.8)
-      * (w.kind === 'rain' || w.kind === 'storm' || w.t < 40 ? 1.25 : 1) * (S.leader === 'doctor' ? 0.88 : 1) * (choleraTime ? 1.5 : 1) * (reg.dry ? 1.1 : 1);
+    let pr = 0.0195 * (p.hp < 35 ? 2.6 : p.hp < 60 ? 1.6 : 1) * [0.8, 1, 1.6][S.rations] * (moving ? [0.85, 1, 1.4][S.pace] : 0.8)
+      * (w.kind === 'rain' || w.kind === 'storm' || w.t < 40 ? 1.25 : 1) * (S.leader === 'doctor' ? 0.92 : 1) * (choleraTime ? 2.3 : 1) * (reg.dry ? 1.15 : 1);
     if (chance(pr)) {
-      const wts = { cholera: choleraTime ? 3 : 0.4, dysentery: 3, typhoid: 1.8, measles: 1, fever: reg.fever ? 2.5 : 0.3, scurvy: S.scraps > 25 ? 3 : 0, exhaustion: moving && S.pace === 2 ? 3 : 0.5 };
+      const wts = { cholera: choleraTime ? 4.5 : 0.4, dysentery: 3, typhoid: 1.8, measles: 1, fever: reg.fever ? 2.5 : 0.3, scurvy: S.scraps > 25 ? 3 : 0, exhaustion: moving && S.pace === 2 ? 3 : 0.5 };
       getSick(p, weighted(wts, r()), r);
       stop({ type: 'ill', who: S.people.indexOf(p) });
       continue;
     }
-    if (moving && chance(0.0007)) {
+    if (moving && chance(0.0012)) {
       p.hp = Math.max(0, p.hp - 30 - Math.floor(r() * 25));
       stop({ type: 'info', bad: 1, title: 'A bad fall', text: `${p.name} slipped from the wagon tongue and was badly hurt.${p.hp <= 0 ? '' : ' Rest will help.'}` });
       say(`${p.name} fell from the wagon and was hurt.`, 'bad');
@@ -817,10 +827,10 @@ function simulateDay(kind = 'travel') {
   }
 
   /* ---- oxen ---- */
-  let ox = moving ? [0.6, -0.25, -1.5][S.pace] : 2.2;
+  let ox = moving ? [0.3, -0.55, -1.9][S.pace] : 2.0;
   if (moving) { const st = strain(); if (st > 0.85) ox -= (st - 0.85) * 2.6; }
   const grass = reg.grass * (month <= 2 ? 0.3 : month === 3 ? 0.7 : month >= 9 ? 0.6 : 1) * (w.kind === 'snow' || w.kind === 'blizzard' ? 0.3 : 1);
-  if (grass < 0.55) ox -= (0.55 - grass) * 3.5;
+  if (grass < 0.6) ox -= (0.6 - grass) * 4.5;
   if (moving && w.t >= 92) ox -= 0.6;
   if (reg.dry === 2 && moving) ox -= 1.3;
   S.oxHp = clamp(S.oxHp + ox, 0, 100);
@@ -853,6 +863,11 @@ function simulateDay(kind = 'travel') {
       else if (what === 'clothes' && S.clothes > 0) { const n = Math.min(S.clothes, rint(1, 2)); S.clothes -= n; lost = n > 1 ? `${n} sets of clothing` : 'a set of clothing'; }
       else if (what === 'medicine' && S.medicine > 0) { S.medicine--; lost = 'a medicine kit'; }
       if (lost) { stop({ type: 'info', bad: 1, title: 'A thief in the night', text: `Someone crept into camp last night and stole ${lost}.` }); say(`A thief stole ${lost}.`, 'bad'); }
+    } else if (S.food > 150 && chance(w.t > 85 || w.kind === 'rain' ? 0.012 : 0.004)) {
+      const n = Math.round(S.food * (0.06 + r() * 0.09)); S.food -= n;
+      const why = w.kind === 'rain' ? 'Rain soaked through the canvas and the flour turned to paste.' : w.t > 85 ? 'In the heat, the bacon went rancid.' : 'Weevils got into the flour.';
+      stop({ type: 'info', bad: 1, title: 'Spoiled food', text: `${why} You threw out ${num(n)} pounds of food.` });
+      say(`${num(n)} pounds of food spoiled.`, 'bad');
     } else if (moving && chance(0.004 * (w.kind === 'fog' || w.kind === 'snow' ? 5 : 1))) {
       const n = rint(1, 3); S.rest = n; S.restWhy = 'lost';
       stop({ type: 'info', bad: 1, title: 'Lost the trail', text: `${w.kind === 'fog' ? 'In the fog we' : w.kind === 'snow' ? 'In the snow we' : 'We'} wandered off the trail. It will take ${n === 1 ? 'a day' : n + ' days'} to find it again.` });
@@ -935,7 +950,7 @@ function getSick(p, k, r) {
   const I = ILLS[k];
   // cholera can come on hard: some cases are twice as bad
   const hard = k === 'cholera' && r() < 0.3 ? 2 : 1;
-  p.ill = { k, sev: I.sev * hard * (S.leader === 'doctor' ? 0.82 : 1), days: I.days[0] + Math.floor(r() * (I.days[1] - I.days[0] + 1)), treated: false };
+  p.ill = { k, sev: I.sev * hard * (S.leader === 'doctor' ? 0.92 : 1), days: I.days[0] + Math.floor(r() * (I.days[1] - I.days[0] + 1)), treated: false };
   note(illText(p) + '.', 'bad');
 }
 function illText(p) {
@@ -1113,6 +1128,7 @@ function descend(which, res) {
   if (res.crash > 0.5 && !S.broken) { S.broken = r() < 0.6 ? 'wheel' : 'axle'; lines.push(`The wagon slammed into ${which === 'laurel' ? 'a stump' : 'the rocks'} at the bottom and broke ${S.broken === 'axle' ? 'an axle' : 'a wheel'}.`); }
   if (res.spill > 0.05 && S.food > 0) { const n = Math.round(S.food * Math.min(0.3, res.spill * 0.35)); S.food -= n; if (n) lines.push(`${num(n)} pounds of food spilled and were ruined.`); }
   if (res.hurt) { const a = living(), p = a[Math.floor(r() * a.length)]; if (p) { p.hp = Math.max(1, p.hp - 25); lines.push(`A rope burned through ${p.name}\u2019s hands, and ${p.name} was hurt.`); } }
+  if (res.late) lines.push('It took until dark to work the wagon the rest of the way down.');
   if (!lines.length) S.stats['hill_' + which] = res.auto ? 1 : 2;
   note(lines.length ? `Let the wagon down ${HILLS[which].name} on ropes. ${lines.join(' ')}` : `Let the wagon down ${HILLS[which].name} on ropes without a scratch.`, lines.length ? 'bad' : 'good');
   const out = simulateDay('wait');
@@ -1530,6 +1546,21 @@ function bonnetGeo(L = 3.25, W = 1.22, H = 1.42, bows = 5, flare = 0.3) {
     const a = i * (nv + 1) + j, b = a + nv + 1;
     idx.push(a, b, a + 1, b, b + 1, a + 1);
   }
+  // each end is drawn in with a drawstring to a small round opening (the inside is dark), so you can't see through the wagon
+  const dark = new THREE.Color('#2a2018'), cs = new THREE.Color('#d8cbaa');
+  for (const i of [0, nu]) {
+    const base = pos.length / 3, ring = [];
+    for (let j = 0; j <= nv; j++) ring.push([pos[(i * (nv + 1) + j) * 3], pos[(i * (nv + 1) + j) * 3 + 1], pos[(i * (nv + 1) + j) * 3 + 2]]);
+    const zc = ring.reduce((t, p) => t + p[2], 0) / ring.length, c = [0, H * 0.5, zc];
+    // the outer ring, a gathered inner ring, and the dark middle
+    ring.forEach(p => { pos.push(...p); col.push(cs.r, cs.g, cs.b); });
+    ring.forEach(p => { pos.push(c[0] + (p[0] - c[0]) * 0.32, c[1] + (p[1] - c[1]) * 0.36, zc + (p[2] - zc) * 0.3); col.push(cs.r * 0.9, cs.g * 0.9, cs.b * 0.9); });
+    pos.push(...c); col.push(dark.r, dark.g, dark.b);
+    const n = ring.length, mid = base + n * 2;
+    for (let j = 0; j < n - 1; j++) { idx.push(base + j, base + j + 1, base + n + j, base + j + 1, base + n + j + 1, base + n + j); idx.push(base + n + j, base + n + j + 1, mid); }
+    idx.push(base, base + n - 1, base + n, base + n - 1, base + 2 * n - 1, base + n);   // across the bottom
+    for (let j = 0; j < n; j++) { const k = (base + n + j) * 3; col[k] = dark.r; col[k + 1] = dark.g; col[k + 2] = dark.b; }
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx); g.computeVertexNormals();
@@ -1548,33 +1579,34 @@ function makeWagon(opts = {}) {
     P(BOX(0.065, 0.02, BL), WAG.trim, -BW / 2, floor + BH * 0.36, 0), P(BOX(0.065, 0.02, BL), WAG.trim, BW / 2, floor + BH * 0.36, 0),
     P(BOX(0.065, 0.02, BL), WAG.trim, -BW / 2, floor + BH * 0.7, 0), P(BOX(0.065, 0.02, BL), WAG.trim, BW / 2, floor + BH * 0.7, 0),
     // running gear: axles, bolsters, the reach pole
-    P(BOX(1.62, 0.11, 0.13), WAG.wood, 0, 0.6, -1.1), P(BOX(1.62, 0.11, 0.13), WAG.wood, 0, 0.66, 1.15),
+    P(BOX(1.62, 0.11, 0.13), WAG.wood, 0, 0.53, -1.1), P(BOX(1.62, 0.11, 0.13), WAG.wood, 0, 0.64, 1.15),
     P(BOX(BW + 0.1, 0.12, 0.16), WAG.wood, 0, 0.71, -1.1), P(BOX(BW + 0.1, 0.12, 0.16), WAG.wood, 0, 0.74, 1.15),
     P(BOX(0.1, 0.09, 2.7), WAG.wood, 0, 0.62, 0.05),
     // the jockey box up front, a water barrel, the tar bucket under the back
     P(BOX(0.9, 0.3, 0.32), WAG.wood, 0, floor + 0.32, -BL / 2 - 0.2),
-    P(CYL(0.24, 0.24, 0.62, 10), '#7a5634', -BW / 2 - 0.26, floor + 0.08, 0.55, 0, 0, Math.PI / 2),
-    P(CYL(0.245, 0.245, 0.04, 10), WAG.iron, -BW / 2 - 0.08, floor + 0.08, 0.55, 0, 0, Math.PI / 2), P(CYL(0.245, 0.245, 0.04, 10), WAG.iron, -BW / 2 - 0.44, floor + 0.08, 0.55, 0, 0, Math.PI / 2),
+    // the water barrel rides on a little shelf between the wheels
+    P(CYL(0.22, 0.22, 0.56, 10), '#7a5634', -BW / 2 - 0.25, floor + 0.12, -0.03, Math.PI / 2, 0, 0), P(BOX(0.5, 0.05, 0.6), WAG.wood, -BW / 2 - 0.24, floor - 0.12, -0.03),
+    P(CYL(0.226, 0.226, 0.04, 10), WAG.iron, -BW / 2 - 0.25, floor + 0.12, 0.17, Math.PI / 2, 0, 0), P(CYL(0.226, 0.226, 0.04, 10), WAG.iron, -BW / 2 - 0.25, floor + 0.12, -0.23, Math.PI / 2, 0, 0),
     P(CYL(0.13, 0.1, 0.24, 8), '#1d1915', 0.3, 0.38, 1.5), P(BOX(0.02, 0.26, 0.02), WAG.iron, 0.3, 0.55, 1.5),
-    // a chicken coop lashed to the tailboard
-    P(BOX(0.8, 0.42, 0.34), '#8b6a44', 0, floor + 0.52, BL / 2 + 0.22),
+    // the feed box on the back, with a chicken coop lashed on top of it
+    P(BOX(0.95, 0.32, 0.4), WAG.wood, 0, floor + 0.08, BL / 2 + 0.2), P(BOX(0.8, 0.36, 0.34), '#8b6a44', 0, floor + 0.42, BL / 2 + 0.2),
+    ...[-0.3, -0.15, 0, 0.15, 0.3].map(x => P(BOX(0.03, 0.36, 0.02), '#d9cdb0', x, floor + 0.42, BL / 2 + 0.38)),
     // the tongue the oxen pull on
-    P(BOX(0.11, 0.1, 2.9), WAG.wood, 0, 0.5, -1.1 - 1.55, 0.05, 0, 0)
+    P(BOX(0.11, 0.1, 3.25), WAG.wood, 0, 0.84, -2.78, 0.17, 0, 0)   // the tongue rises from the front axle to the first yoke
   ];
   const body = mesh(merge(parts)); grp.add(body);
-  for (let i = 0; i < 5; i++) { const s = mesh(merge([P(BOX(0.82, 0.03, 0.03), '#d9cdb0', 0, floor + 0.73, BL / 2 + 0.06 + i * 0.075 - 0.15)]), MAT.flat, false); s.position.z += 0.0; grp.add(s); }
   const bon = mesh(bonnetGeo(), MAT.cloth); bon.position.y = floor + BH - 0.04; grp.add(bon);
   // the dark inside, seen through the round openings at each end
-  for (const z of [-1, 1]) { const d = new THREE.Mesh(new THREE.CircleGeometry(1, 16, 0, Math.PI), MAT.dark); d.scale.set(0.5, 1.15, 1); d.position.set(0, floor + BH - 0.02, z * 1.5); if (z < 0) d.rotation.y = Math.PI; grp.add(d); }
   const wheels = [];
   for (const [x, z, r] of [[-0.82, -1.1, 0.53], [0.82, -1.1, 0.53], [-0.84, 1.15, 0.64], [0.84, 1.15, 0.64]]) {
     const w = mesh(wheelGeo(r, r > 0.6 ? 14 : 12)); w.position.set(x, r, z); w.userData.r = r; grp.add(w); wheels.push(w);
   }
-  const spare = mesh(wheelGeo(0.5, 12)); spare.rotation.z = Math.PI / 2 - 0.12; spare.position.set(BW / 2 + 0.12, floor + 0.38, -0.5); spare.scale.setScalar(0.9); grp.add(spare);
+  // the spare wheel, tied flat against the side of the box between the wheels
+  const spare = mesh(wheelGeo(0.5, 12)); spare.scale.setScalar(0.88); spare.position.set(BW / 2 + 0.09, floor + 0.2, -0.02); grp.add(spare);
   grp.userData = { wheels, spare, bonnet: bon };
   return grp;
 }
-function spinWheels(wagon, dist) { for (const w of wagon.userData.wheels) w.rotation.x -= dist / w.userData.r; }
+function spinWheels(wagon, dist) { for (const w of wagon.userData.wheels) w.rotation.x -= Math.min(dist / w.userData.r, 0.17); }
 
 /* ---------------- oxen ---------------- */
 const COATS = ['#8a4b2a', '#5e3a22', '#2c2622', '#cbb89c', '#9e6430', '#dcd4c6', '#6e4a30', '#b07a44'];
@@ -1611,7 +1643,8 @@ function makeYoke(gap = 1.0) {
 // walking: legs swing in diagonal pairs, the body bobs. speed in m/s; dt in seconds
 function walk(animal, speed, dt, stride = 1.9) {
   const U = animal.userData;
-  U.phase += dt * Math.min(speed, 14) / stride * Math.PI * 2;
+  // a steady walking or running beat, never more than a few steps a second
+  U.phase += Math.min(dt * Math.min(speed / stride, speed > 4 ? 2.4 : 1.4) * Math.PI * 2, 0.4);
   const a = Math.min(1, speed / 1.5) * 0.42;
   const L = U.legs;
   if (L) {
@@ -1658,7 +1691,7 @@ function makePerson(kind = 'man', seed = 1) {
   return grp;
 }
 function walkPerson(p, speed, dt) {
-  const U = p.userData; U.phase += dt * Math.min(speed, 9) / (1.3 * U.s) * Math.PI * 2;
+  const U = p.userData; U.phase += Math.min(dt * Math.min(speed / (1.3 * U.s), 1.9) * Math.PI * 2, 0.4);
   const a = Math.min(1, speed / 1.2) * 0.5, sn = Math.sin(U.phase);
   if (U.legs) { U.legs[0].rotation.x = sn * a; U.legs[1].rotation.x = -sn * a; }
   U.arms[0].rotation.x = -sn * a * 0.8; U.arms[1].rotation.x = sn * a * 0.8;
@@ -1976,15 +2009,15 @@ const LANDMARKS = {
     if (Math.abs(x + 13) < 3.5) h *= 0.45;   // the gap beside it
     return h - 2;
   }, (c, x, y, z, ny) => c.set(ny > 0.8 && y > 20 ? '#7d8a4a' : STRATA[Math.floor(y / 3.2 + gnoise(x * 0.1, 3) * 0.7 + 10) % STRATA.length]), 11)),
-  indrock: () => mesh(rockField(76, 32, 58, 26, (x, z) => {
-    const e = 1 - (x * x) / (36 * 36) - (z * z) / (14 * 14); if (e <= 0) return -1.5;
+  indrock: () => mesh(rockField(32, 76, 26, 58, (x, z) => {   // long and low, lying beside the road
+    const e = 1 - (x * x) / (14 * 14) - (z * z) / (36 * 36); if (e <= 0) return -1.5;
     let h = 9.5 * Math.pow(e, 0.5) - 1.0 - Math.pow(Math.abs(gnoise(x * 0.16, z * 0.22)), 2) * 2.4 + gnoise(x * 0.5, z * 0.5) * 0.25;
     return h;
   }, (c, x, y, z, ny) => c.set(ny < 0.5 ? '#8f857c' : '#a39890').lerp(_col.set('#b8a49a'), Math.max(0, gnoise(x * 0.2, z * 0.2))), 13)),
-  devilsgate: () => mesh(rockField(90, 34, 46, 20, (x, z) => {
-    const e = 1 - Math.pow(Math.abs(x) / 44, 2) - Math.pow(z / 15, 2); if (e <= 0) return -2;
+  devilsgate: (left = 16) => mesh(rockField(100, 34, 50, 20, (x, z) => {   // the cleft is at x = 0, on the river
+    const ex = x < 0 ? left : 46, e = 1 - Math.pow(Math.abs(x) / ex, 2) - Math.pow(z / 15, 2); if (e <= 0) return -2;
     let h = 18 * Math.pow(e, 0.6) + ridged(x * 0.12, z * 0.12, 3) * 4;
-    const gap = Math.abs(x - 4 + Math.sin(z * 0.2) * 1.5);
+    const gap = Math.abs(x + Math.sin(z * 0.2) * 1.5);
     if (gap < 3.2) h = Math.min(h, -1.5 + gap * 0.3);   // the cleft the Sweetwater runs through
     else h *= smooth(3.2, 6.5, gap);
     return h - 1;
@@ -2000,11 +2033,11 @@ const LANDMARKS = {
 };
 
 /* ================= the land along the trail: terrain, rivers, plants ================= */
-const K_MI = 1.6;      // meters of 3D world for each mile of trail (the world is a model of the trail, like a model railroad)
+const K_MI = 4.5;      // meters of 3D world for each mile of trail (the world is a model of the trail, like a model railroad)
 const TILE = 64;       // the land is built in strips this long, just ahead of the wagon
 const W3 = { plan: null, tiles: new Map(), timeU: { value: 0 }, look: null, month: 4, built: false };
-const trailX = z => 7 * Math.sin(z / 95) + 4 * Math.sin(z / 41 + 1.7);
-const trailDX = z => 7 / 95 * Math.cos(z / 95) + 4 / 41 * Math.cos(z / 41 + 1.7);
+const trailX = z => (7 * Math.sin(z / 95) + 4 * Math.sin(z / 41 + 1.7)) * smooth(45, 120, Math.abs(z - 12));   // straight through town
+const trailDX = z => (trailX(z + 0.25) - trailX(z - 0.25)) * 2;
 
 /* ---------------- the route, laid out in the world ---------------- */
 // spans: each leg of the trail and each river gap, with where it starts and ends (z gets more negative going west)
@@ -2051,7 +2084,7 @@ function spanAt(z) {
   return z > 0 ? 0 : sp.length - 1;
 }
 // the look (or two looks blended) at a point along the trail
-const BLEND = 34;
+const BLEND = 110;
 const _lw = { a: null, b: null, t: 0, span: null };
 function lookAt(z) {
   const sp = W3.plan.spans, i = spanAt(z), s = sp[i];
@@ -2301,7 +2334,7 @@ function buildTile(idx) {
   const ground = new THREE.Mesh(g, terrainMat); ground.receiveShadow = true;
   const tile = { idx, z0, z1: z0 - TILE, ground, H, nx, nz, xs: pos, buf: {}, extra: [] };
   E3.scene.add(ground);
-  buildRoad(tile); buildWater(tile); growPlants(tile);
+  buildRoad(tile); buildWater(tile); tile.needPlants = true;
   return tile;
 }
 const _idxCache = {};
@@ -2476,6 +2509,8 @@ function streamTiles(zc, maxNew = 1) {
   // build the nearest missing tiles first
   const missing = [...want].filter(k => !W3.tiles.has(k)).sort((a, b) => Math.abs(a - k0) - Math.abs(b - k0));
   for (let i = 0; i < Math.min(maxNew, missing.length); i++) { W3.tiles.set(missing[i], buildTile(missing[i])); changed = true; }
+  // plants for new tiles, nearest first, one tile a frame
+  for (const t of [...W3.tiles.values()].sort((a, b) => Math.abs(a.z0 - zc) - Math.abs(b.z0 - zc))) if (t.needPlants) { growPlants(t); t.needPlants = false; changed = true; if (maxNew < 5) break; }
   // thick grass only near the wagon
   let grown = 0;
   for (const t of W3.tiles.values()) {
@@ -2518,17 +2553,19 @@ function layoutFeatures() {
     if (s.id === 'independence') addFeature('town', 0, 16, () => makeTown(), 78, { sinkH: 14 });
     else if (st.kind === 'fort') addFeature(s.id, 34, s.z - 16, () => makeFort(st.fort || 'adobe', st.flag), 30, { look: true });
     else if (st.kind === 'landmark') {
-      const x = { chimney: -44, indrock: 30, springs: 20 }[st.art] || 30;
+      const x = { chimney: -44, indrock: 36, springs: 36 }[st.art] || 34;
       addFeature(s.id, x, s.z - (st.art === 'chimney' ? 4 : 10), () => LANDMARKS[st.art](), 0, { look: true, big: st.art !== 'springs', sinkH: { chimney: 24, indrock: 13, springs: 4 }[st.art] || 20 });
-    } else if (st.kind === 'final') addFeature(s.id, -24, s.z - 12, () => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const c = mesh(cabin(5 + i, 4, 2.8, { chimney: i === 0 })); c.position.set(i * 9 - 9, 0, (i % 2) * 6); c.rotation.y = 0.2 * i; g.add(c); } return g; }, 22, { look: true });
-    else if (st.kind === 'end') addFeature(s.id, 16, s.z - 14, () => makeFarm(), 26, { look: true });
-    else if (st.kind === 'hill') addFeature(s.id, -16, s.z - 10, () => { const g = new THREE.Group(); for (let i = 0; i < 9; i++) { const t = new THREE.Mesh(PLANT.oak, MAT.flat); t.castShadow = true; t.position.set(Math.cos(i * 2.4) * 9, 0, Math.sin(i * 2.4) * 7); t.scale.setScalar(0.7 + (i % 3) * 0.2); g.add(t); } return g; }, 0, { look: true });
+    } else if (st.kind === 'final') addFeature(s.id, -34, s.z - 12, () => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const c = mesh(cabin(5 + i, 4, 2.8, { chimney: i === 0 })); c.position.set(i * 9 - 9, 0, (i % 2) * 6); c.rotation.y = 0.2 * i; g.add(c); } return g; }, 22, { look: true });
+    else if (st.kind === 'end') addFeature(s.id, 38, s.z - 14, () => makeFarm(), 30, { look: true });
+    else if (st.kind === 'hill') addFeature(s.id, -27, s.z - 10, () => { const g = new THREE.Group(); for (let i = 0; i < 9; i++) { const t = new THREE.Mesh(PLANT.oak, MAT.flat); t.castShadow = true; t.position.set(Math.cos(i * 2.4) * 9, 0, Math.sin(i * 2.4) * 7); t.scale.setScalar(0.7 + (i % 3) * 0.2); g.add(t); } return g; }, 0, { look: true });
     else if (st.kind === 'river' && st.river.ferry) { const rv = P.rivers.find(r => r.stop === s.id); addFeature(s.id + ':ferry', 5.5, rv.zc + rv.w / 2 - 3.6, () => makeFerry(), 0, { ground: null, ferry: rv }); }
   }
   for (const g of P.sights) {
     let x = g.x;
-    if (x === 'river') { const L = LOOKS[P.spans[spanAt(g.z)].look], R = L.river; x = R ? riverX(R, g.z) - 4 : 40; }
-    addFeature(g.id, x, g.z, () => LANDMARKS[g.art](), 0, { big: true, sinkH: { courthouse: 20, scottsbluff: 32, devilsgate: 21 }[g.art] || 24 });
+    let left = 16;
+    // Devil's Gate sits right on the river; keep its near end well clear of the road
+    if (x === 'river') { const L = LOOKS[P.spans[spanAt(g.z)].look], R = L.river; x = R ? riverX(R, g.z) : 40; left = Math.max(5, x - trailX(g.z) - 15); }
+    addFeature(g.id, x, g.z, () => LANDMARKS[g.art](left), 0, { big: true, sinkH: { courthouse: 20, scottsbluff: 32, devilsgate: 21 }[g.art] || 24 });
   }
 }
 function makeFerry() {
@@ -2548,7 +2585,7 @@ function updateFeatures(zc) {
     } else if (!near && f.obj) { E3.scene.remove(f.obj); f.obj = null; }
     if (f.obj) {
       // far-off landmarks sink below the horizon, so they rise into view as you get close
-      const ahead = zc - f.z, vis = f.big ? 110 : 70, sink = ahead > 0 ? 1 - smooth(vis, vis * 0.5, ahead) : 0;
+      const ahead = zc - f.z, vis = f.big ? 270 : 150, sink = ahead > 0 ? 1 - smooth(vis, vis * 0.5, ahead) : 0;
       f.obj.position.y = f.ground - sink * (f.sinkH || 26);
       f.obj.visible = sink < 0.995;
       if (f.obj.userData.flag) waveFlag(f.obj.userData.flag, E3.t);
@@ -2802,7 +2839,8 @@ function ghostGeo() {
 function updateGhosts(zW, show) {
   if (!GHOST.units.length) {
     const g = ghostGeo();
-    for (const dz of [-58, -66, -150, -160, 70, 78, 190]) { const m = new THREE.Mesh(g, MAT.flat); m.castShadow = true; m.userData.dz = dz; E3.scene.add(m); GHOST.units.push(m); }
+    const gm = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+    for (const dz of [-58, -70, -150, -163, 70, 83, 190]) { const m = new THREE.Mesh(g, gm); m.castShadow = true; m.userData.dz = dz; E3.scene.add(m); GHOST.units.push(m); }
   }
   for (const m of GHOST.units) {
     m.visible = show;
@@ -2814,7 +2852,7 @@ function updateGhosts(zW, show) {
 
 /* ---------------- the camera ---------------- */
 const _tg2 = new THREE.Vector3();
-const CAM = { yaw: -0.62, pitch: 0.3, dist: 21, dYaw: -0.62, dPitch: 0.3, dDist: 21, idle: 99, focus: null, drag: null, pinch: 0 };
+const CAM = { yaw: -0.62, pitch: 0.34, dist: 24, dYaw: -0.62, dPitch: 0.34, dDist: 24, idle: 99, focus: null, drag: null, pinch: 0 };
 function updateCamera(dt, target, heading, moving) {
   CAM.idle += dt;
   if (CAM.idle > 5) {   // drift back to the usual view after you let go
@@ -2881,7 +2919,7 @@ function worldFrame(dt, st) {
   updateGhosts(st.z, !st.alone && !st.ov);
   const heading = Math.atan(trailDX(st.z));
   const woods = W3.look && W3.look.flora && ((W3.look.flora.fir || 0) + (W3.look.flora.pine || 0)) > 0.3;
-  CAM.dPitch = woods ? 0.5 : 0.3; CAM.dDist = woods ? 19 : 21;
+  CAM.dPitch = woods ? 0.5 : 0.34; CAM.dDist = woods ? 21 : 24;
   _tgt.set(TR.wagon.position.x, TR.wagon.position.y + 1.6, TR.wagon.position.z - 3);
   if (!st.noCam) { updateCamera(dt, _tgt, heading, st.speed > 0); aimSun(_tgt); }
   else aimSun(st.camTarget || _tgt);
@@ -2934,13 +2972,19 @@ function startHunt(done) {
   H.pos.y = groundAt(H.pos.x, H.pos.z) + 1.62;
   // the rifle, held in front of the camera
   const gun = new THREE.Group();
-  // the barrel and sights (always seen) and the stock (only seen when the rifle is down at your hip)
-  gun.add(mesh(merge([P(CYL(0.011, 0.013, 0.95, 6), '#2a2622', 0, 0.02, -0.4, Math.PI / 2, 0, 0), P(BOX(0.03, 0.016, 0.5), '#6a4630', 0, 0.0, -0.3),
-    P(BOX(0.005, 0.018, 0.008), '#d8c8a0', 0, 0.04, -0.86), P(BOX(0.006, 0.012, 0.006), '#3a3430', -0.009, 0.037, -0.05), P(BOX(0.006, 0.012, 0.006), '#3a3430', 0.009, 0.037, -0.05)]), MAT.flat, false));
-  const stock = mesh(merge([P(BOX(0.05, 0.07, 0.4), '#6a4630', 0, -0.02, 0.15), P(BOX(0.06, 0.12, 0.22), '#5a3a26', 0, -0.06, 0.42, 0.25, 0, 0), P(BOX(0.025, 0.035, 0.07), '#8a7a50', 0.028, -0.005, 0.02)]), MAT.flat, false);
+  // an octagon-barreled plains rifle: barrel, front blade and rear notch (the sight tops sit level at y 0.058, so the eye lines them up)
+  gun.add(mesh(merge([P(CYL(0.0115, 0.0125, 0.95, 8), '#3e3832', 0, 0.02, -0.4, Math.PI / 2, 0, 0), P(BOX(0.026, 0.018, 0.62), '#6a4630', 0, -0.006, -0.24),
+    P(CYL(0.0035, 0.0035, 0.7, 5), '#4a3424', 0, -0.019, -0.38, Math.PI / 2, 0, 0), P(BOX(0.028, 0.03, 0.006), '#b08a48', 0, 0.002, -0.56),
+    P(BOX(0.004, 0.026, 0.006), '#d8c8a0', 0, 0.045, -0.86), P(BOX(0.007, 0.026, 0.007), '#2a2622', -0.0095, 0.045, -0.05), P(BOX(0.007, 0.026, 0.007), '#2a2622', 0.0095, 0.045, -0.05),
+    P(BOX(0.028, 0.006, 0.007), '#2a2622', 0, 0.034, -0.05)]), MAT.flat, false));
+  // the breech, lock, hammer, trigger guard and stock: they sit below the sight line, so they stay in view when you aim
+  const stock = mesh(merge([P(BOX(0.03, 0.034, 0.07), '#4a4038', 0, 0.016, 0.07), P(BOX(0.026, 0.014, 0.172), '#6a4630', 0, 0.012, 0.19, 0.164, 0, 0), P(BOX(0.05, 0.062, 0.4), '#6a4630', 0, -0.024, 0.15), P(BOX(0.06, 0.12, 0.22), '#5a3a26', 0, -0.06, 0.42, 0.25, 0, 0),
+    P(BOX(0.005, 0.026, 0.07), '#8a7a50', 0.0165, 0.008, 0.07), P(BOX(0.006, 0.02, 0.012), '#2a2622', 0.019, 0.03, 0.085, -0.4, 0, 0), P(BOX(0.005, 0.018, 0.07), '#b08a48', 0, -0.062, 0.13)]), MAT.flat, false);
   gun.add(stock); gun.userData.stock = stock;
-  gun.traverse(o => { if (o.isMesh) { o.renderOrder = 10; o.material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, depthTest: false }); } });
-  E3.scene.add(E3.camera); E3.camera.add(gun); H.gun = gun;
+  gun.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  const gs = new THREE.Scene(), holder = new THREE.Group();
+  gs.add(new THREE.HemisphereLight(0xdfe8f4, 0x6b5a3a, 1.2)); const gl = new THREE.DirectionalLight(0xffffff, 2.2); gl.position.set(0.4, 1, 0.3); gs.add(gl);
+  gs.add(holder); holder.add(gun); H.gun = gun; H.gunScene = gs; H.gunHolder = holder; H.gunLight = gl;
   // the gun smoke
   const smoke = document.createElement('canvas'); smoke.width = smoke.height = 64; { const g = smoke.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(235,230,220,0.85)'); gr.addColorStop(1, 'rgba(235,230,220,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
   H.smokeTex = new THREE.CanvasTexture(smoke);
@@ -2958,26 +3002,26 @@ function startHunt(done) {
   const cv = document.getElementById('scene');
   if (touch) {
     document.getElementById('pFire').addEventListener('pointerdown', e => { e.preventDefault(); fire(); });
-    holdBtn(document.getElementById('pAim'), 'aim');
+    document.getElementById('pAim').addEventListener('pointerdown', e => { e.preventDefault(); H.aimOn = !H.aimOn; e.currentTarget.classList.toggle('on', H.aimOn); });
     stickInput(document.getElementById('pStick'), H);
     lookDrag(cv, H, 0.005);
-    say3('Drag to look around. Use the stick to walk. Tap Fire to shoot, hold Aim for a closer look.', 5500);
+    say3('Drag to look around. Use the stick to walk. Tap Aim to raise the rifle, tap Fire to shoot.', 5500);
   } else {
-    say3('Click to start. Move the mouse to look, click to shoot, hold right-click to aim. W A S D to walk. Esc frees the mouse.', 6500);
+    say3('Click to start. Move the mouse or touchpad to look, click to shoot. Press E or right-click to aim. W A S D to walk. Esc frees the mouse.', 7000);
     H.onDown = e => {
-      if (e.button === 2) { H.hold.aim = true; return; }
+      if (e.button === 2) { H.aimOn = !H.aimOn; return; }   // right-click (or a two-finger click on a touchpad) raises or lowers the rifle
       if (document.pointerLockElement !== cv) { cv.requestPointerLock && cv.requestPointerLock(); if (!cv.requestPointerLock) fire(); return; }
       fire();
     };
-    H.onUp = e => { if (e.button === 2) H.hold.aim = false; };
+    H.onUp = () => {};
     H.onMove = e => { if (document.pointerLockElement === cv) { const s = H.aimK > 0.5 ? 0.0011 : 0.0022; H.yaw -= e.movementX * s; H.pitch = Math.max(-1.1, Math.min(1.1, H.pitch - e.movementY * s)); } };
     H.ctx = e => e.preventDefault();
     cv.addEventListener('pointerdown', H.onDown); addEventListener('pointerup', H.onUp); addEventListener('pointermove', H.onMove); cv.addEventListener('contextmenu', H.ctx);
     lookDrag(cv, H, 0.004, true);
   }
-  H.key = (code, down) => { if (down && (code === 'Space' || code === 'Enter')) fire(); if (down && code === 'Escape' && !document.pointerLockElement) endHunt(); if (code === 'KeyE' || code === 'ShiftRight') H.hold.aim = down; };
+  H.key = (code, down) => { if (down && (code === 'Space' || code === 'Enter')) fire(); if (down && code === 'Escape' && !document.pointerLockElement) endHunt(); if (down && (code === 'KeyE' || code === 'KeyQ' || code === 'KeyF')) H.aimOn = !H.aimOn; };
   H.cleanup = () => {
-    E3.camera.remove(gun); E3.scene.remove(E3.camera);
+    holder.remove(gun);
     for (const a of H.animals) E3.scene.remove(a.obj);
     for (const p of H.puffs) E3.scene.remove(p.s);
     cv.removeEventListener('pointerdown', H.onDown); removeEventListener('pointerup', H.onUp); removeEventListener('pointermove', H.onMove); cv.removeEventListener('contextmenu', H.ctx);
@@ -3054,12 +3098,12 @@ function huntStep(dt) {
   const H = PLAY; if (!H || H.kind !== 'hunt') return;
   if (!H.over) H.t += dt;
   H.reload = Math.max(0, H.reload - dt); H.kick = Math.max(0, H.kick - dt * 5);
-  H.aimK += ((H.hold.aim ? 1 : 0) - H.aimK) * Math.min(1, dt * 9);
+  H.aimK += ((H.aimOn ? 1 : 0) - H.aimK) * Math.min(1, dt * 9);
   // walking
   let mx = 0, mz = 0;
   if (key('KeyW', 'ArrowUp')) mz += 1; if (key('KeyS', 'ArrowDown')) mz -= 1; if (key('KeyA', 'ArrowLeft')) mx -= 1; if (key('KeyD', 'ArrowRight')) mx += 1;
   if (H.stick) { mx += H.stick.x; mz -= H.stick.y; }
-  const run = key('ShiftLeft') && !H.hold.aim, sp = (run ? 6 : 3.2) * (H.aimK > 0.5 ? 0.45 : 1), l = Math.hypot(mx, mz);
+  const run = key('ShiftLeft') && !H.aimOn, sp = (run ? 6 : 3.2) * (H.aimK > 0.5 ? 0.45 : 1), l = Math.hypot(mx, mz);
   if (l > 0.05) {
     const f = Math.min(1, l), fx = -Math.sin(H.yaw), fz = -Math.cos(H.yaw), rx = Math.cos(H.yaw), rz = -Math.sin(H.yaw);
     H.pos.x += (fx * mz + rx * mx) / l * f * sp * dt; H.pos.z += (fz * mz + rz * mx) / l * f * sp * dt;
@@ -3128,11 +3172,10 @@ function animalStep(a, H, dt) {
       const hx = a.herd.x - a.x, hz = a.herd.z - a.z; if (Math.hypot(hx, hz) > 8) toward = Math.atan2(-hx, -hz);
     } else if (a.state === 'walk') { want = a.G.walk; if (a.t <= 0) { a.state = 'graze'; a.t = 3 + Math.random() * 4; } }
     else if (a.state === 'flee') {
-      want = a.G.run * (a.hp < a.G.hp ? 1.15 : 1); toward = Math.atan2(dx, dz) + Math.sin(a.t * 1.3 + a.x) * 0.35;
-      if (a.t <= 0 && d > 90) { a.state = 'walk'; a.t = 3; }
-      if (d > 160) a.gone = true;
+      want = a.G.run * (a.hp < a.G.hp ? 1.15 : 1); toward = Math.atan2(-dx, -dz) + Math.sin(a.t * 0.9 + a.x) * 0.25;   // straight away from you
+      if (d > 150) a.gone = true;
     } else if (a.state === 'charge') {
-      want = a.G.run; toward = Math.atan2(-dx, -dz);
+      want = a.G.run; toward = Math.atan2(dx, dz);   // straight at you
       if (d < 2.2 && !H.over) { const p = living()[0]; if (p) p.hp = Math.max(1, p.hp - 30); say3(`The bear knocked ${p ? p.name : 'you'} down! You barely got away.`, 3000); H.mauled = true; endHunt(); }
       if (a.t <= 0) { a.state = 'flee'; a.t = 5; }
     }
@@ -3182,11 +3225,15 @@ function huntDraw(dt) {
   const fov = (E3.w / E3.h < 0.8 ? 62 : 50) * (1 - H.aimK * 0.38); if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = fov; cam.updateProjectionMatrix(); }
   // the rifle comes up to your eye when you aim
   const g = H.gun, k = H.aimK;
-  g.position.set(0.24 * (1 - k), -0.2 * (1 - k) - 0.045 * k + Math.sin(H.bob * 0.5) * 0.008, -0.42 + 0.06 * k + H.kick * 0.08);
+  g.position.set(0.24 * (1 - k), -0.2 * (1 - k) - 0.058 * k + Math.sin(H.bob * 0.5) * 0.008 * (1 - k), -0.42 + H.kick * 0.08);
   g.rotation.set(H.kick * 0.2 + (1 - k) * 0.03, (1 - k) * 0.06, 0);
-  g.userData.stock.visible = k < 0.6;
   if (H.reload > 0) g.rotation.x -= Math.sin(Math.min(1, (H.reloadT - H.reload) / H.reloadT) * Math.PI) * 0.6;
   render3d();
+  // the rifle, drawn last so the world never shows through it
+  const r = E3.renderer;
+  H.gunHolder.position.copy(cam.position); H.gunHolder.quaternion.copy(cam.quaternion);
+  H.gunLight.color.copy(E3.sun.color); H.gunLight.intensity = 0.6 + E3.sun.intensity * 0.5;
+  r.autoClear = false; r.clearDepth(); r.render(H.gunScene, cam); r.autoClear = true;
   // the overlay
   document.getElementById('pSun').style.width = Math.max(0, 100 - H.t / H.dur * 100) + '%';
   document.getElementById('pBul').textContent = H.bullets - H.shots;
@@ -3359,7 +3406,7 @@ function hillStep(dt) {
   const slope = (H.hy(H.x, z + 0.5) - H.hy(H.x, z - 0.5));   // rise over one meter
   const brake = (key('Space', 'ArrowDown', 'KeyS') || H.hold.brake) && !H.snapped && H.tie <= 0;
   // gravity down the slope; the chained wheels skid and slow it some
-  let a = 9.8 * Math.max(0, slope) * 0.42 - 0.35 - H.v * 0.04;
+  let a = 9.8 * Math.max(0, slope) * 0.42 - 0.35 - H.v * 0.04 - (H.drag ? 0.3 * H.v : 0);   // the tree dragged behind holds her back more the faster she goes
   if (brake) { a -= 5.2; H.heat += dt * (0.24 + H.v * 0.09); }
   else H.heat = Math.max(0, H.heat - dt * 0.3);
   if (H.tie > 0) a = -H.v * 6;
@@ -3374,6 +3421,7 @@ function hillStep(dt) {
     if (o.done || Math.abs(-H.s - o.z) > 1.6) continue;
     if (Math.abs(H.x - o.x) < o.r + 0.7) {
       o.done = true; H.hit = 0.6;
+      H.x = o.x + (H.x >= o.x ? 1 : -1) * (o.r + 0.75);   // glance off to the side
       const hard = Math.min(1, H.v / 4);
       H.spill += 0.12 + hard * 0.2; if (H.v > 3.2) H.crash += 0.35;
       Kit.noise({ t: 0.35, v: 0.22, f: 260, type: 'lowpass' });
@@ -3392,12 +3440,12 @@ function hillStep(dt) {
     else if (H.v > 3.2) H.spill += 0.15;
     hillEnd();
   }
-  if (H.t > 120) hillEnd();
+  if (H.t > 180) { H.late = H.s < spec.len - 3; hillEnd(); }
 }
 function hillEnd() {
   const H = PLAY; if (H.over) return;
   H.over = true;
-  const res = { crash: Math.min(1, H.crash), spill: Math.min(1, H.spill), hurt: H.hurt };
+  const res = { crash: Math.min(1, H.crash), spill: Math.min(1, H.spill), hurt: H.hurt, late: !!H.late };
   setTimeout(() => { const d = H.done; endPlayModes(); d(res); }, 700);
 }
 const _hc = new THREE.Vector3();
@@ -3527,7 +3575,7 @@ function raftStep(dt) {
   if (Math.abs(off) > lim) { R.x = C.cx(R.z) + Math.sign(off) * lim; R.vx *= -0.4; if (R.inv <= 0 && Math.abs(R.vx) > 0.5) bumpRaft(R, 'the cliff'); }
   for (const k of C.rocks) {
     const d = Math.hypot(k.x - R.x, (k.z - R.z) * 0.6);
-    if (d < k.r + 1.9 && R.inv <= 0) { bumpRaft(R, 'a rock'); R.vx += (R.x - k.x) * 1.5; R.vz *= 0.4; }
+    if (d < k.r + 1.9) { if (R.inv <= 0) { bumpRaft(R, 'a rock'); R.vz *= 0.4; } const s = R.x >= k.x ? 1 : -1; R.x = k.x + s * Math.sqrt(Math.max(0, (k.r + 1.9) ** 2 - ((k.z - R.z) * 0.6) ** 2)); R.vx = s * Math.max(Math.abs(R.vx), 1.5); }
   }
   if (-R.z >= RAFT_LEN) { R.over = true; say3('The Cascades! Time to carry everything around the falls.', 2200); setTimeout(() => { const d = R.done, h = R.hits; endPlayModes(); d(h); }, 1600); }
 }
@@ -3565,7 +3613,7 @@ const touch = matchMedia('(pointer: coarse)').matches;
 let mode = 'title', queue = [], stopReq = false, talkIx = 0, sheetClose = null;
 // a day on the trail plays as a short time-lapse: the sun crosses the sky while the wagon rolls on
 const travel = { on: false, kind: 'travel', left: 0, t: 0, dur: 0, out: null, z0: 0, z1: 0 };
-const DAY_SEC = [2.6, 1.2], IDLE_SEC = [1.3, 0.6];
+const DAY_SEC = [3.1, 1.45], IDLE_SEC = [1.3, 0.6];
 const VIEW = { z: 0, speed: 0, hour: 10, wx: 'clear', cross: null, demoZ: 0 };
 const ACT = {};
 

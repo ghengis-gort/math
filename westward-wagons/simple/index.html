@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Westward Wagons</title>
+<meta name="description" content="Lead a wagon party two thousand miles to Oregon in 1850. Buy supplies, ford rivers, hunt, trade, keep everyone alive, and beat the snow to the Willamette Valley.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Westward Wagons">
+<meta property="og:description" content="Two thousand miles to Oregon in 1850. Keep your party alive and beat the snow.">
+<meta property="og:image" content="https://ghengis-gort.github.io/math/westward-wagons/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f3651">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script>/* the browser tab looks like a calculator; the Gort Arcade page has a switch to turn this off */(function(){try{if(!/(^|\.)github\.io$/.test(location.hostname)||localStorage.getItem('gortArcade.tab')==='real')return}catch(e){return}document.title='Calculator';var l=document.querySelector('link[rel~="icon"]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.type='image/svg+xml';l.href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='9' y='2' width='46' height='60' rx='9' fill='%23475569'/%3E%3Crect x='15' y='8' width='34' height='14' rx='3' fill='%23d1fae5'/%3E%3Cg fill='%23f1f5f9'%3E%3Crect x='15' y='28' width='9' height='8' rx='2'/%3E%3Crect x='27.5' y='28' width='9' height='8' rx='2'/%3E%3Crect x='15' y='40' width='9' height='8' rx='2'/%3E%3Crect x='27.5' y='40' width='9' height='8' rx='2'/%3E%3Crect x='15' y='52' width='21.5' height='5' rx='2'/%3E%3C/g%3E%3Crect x='40' y='28' width='9' height='29' rx='2' fill='%23f59e0b'/%3E%3C/svg%3E"})()</script>
+<style>
+@font-face{font-family:Rye;src:url(../fonts/rye.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fell;src:url(../fonts/fell.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fell;src:url(../fonts/fell-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+:root{--ink:#241a11;--ink2:#5d4c39;--muslin:#f1e8d4;--muslin2:#e5d8bb;--blue:#2c4a6e;--blue2:#1f3651;--blue3:#16273b;--red:#b8402c;--red2:#982f1f;--gold:#e7b54d;--sage:#5f8443;--amber:#c0812a;--line:rgba(241,232,212,.16)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--blue3);color:var(--muslin);font:17px/1.4 Fell,Georgia,"Times New Roman",serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.42;cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3{font-family:Rye,Georgia,serif;font-weight:400;margin:0;letter-spacing:.01em}
+.num{font-variant-numeric:lining-nums tabular-nums}
+
+/* ---- buttons ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 16px;border:0;border-radius:6px;background:transparent;color:var(--muslin);box-shadow:inset 0 0 0 1.5px rgba(241,232,212,.45);font-size:17px;line-height:1.15;text-align:center}
+.btn:not(:disabled):hover{background:rgba(241,232,212,.08)}
+.btn.go{background:var(--red);box-shadow:inset 0 -3px 0 var(--red2),0 1px 0 rgba(0,0,0,.25);color:#fff6ea;font-size:19px}
+.btn.go:not(:disabled):hover{background:#c64a34}
+.btn .k{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.18);font-size:13px;opacity:.85}
+.paper .btn{color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(36,26,17,.4)}
+.paper .btn:not(:disabled):hover{background:rgba(36,26,17,.06)}
+.paper .btn.go{color:#fff6ea;box-shadow:inset 0 -3px 0 var(--red2)}
+.paper .btn.go:not(:disabled):hover{background:#c64a34}
+.paper .btn.blue{background:var(--blue);color:var(--muslin);box-shadow:inset 0 -3px 0 var(--blue2)}
+
+/* ---- the panel under the landscape ---- */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1.2fr);grid-template-rows:auto auto;gap:0 18px;padding:10px max(18px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));max-height:46vh;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 23px,rgba(0,0,0,.08) 23px 24px),var(--blue2);box-shadow:0 -3px 0 var(--red),0 -1px 18px rgba(0,0,0,.35)}
+.strip{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 26px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.strip .date{font-family:Rye,serif;font-size:21px;color:#fff6ea}
+.strip span{color:rgba(241,232,212,.72)}
+.strip b{font-weight:400;color:#fff6ea}
+.strip .menu{margin-left:auto;align-self:center;min-height:36px;padding:4px 12px;font-size:15px}
+#diary{min-height:0;height:196px;overflow:auto;padding:12px 16px;border-radius:4px;background:var(--muslin);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(36,26,17,.12),0 2px 0 rgba(0,0,0,.25);font-style:italic;font-size:16.5px;line-height:1.38;scrollbar-width:thin}
+#diary p{margin:0 0 6px}
+#diary time{font-style:normal;color:var(--ink2);margin-right:6px}
+#diary .bad{color:#8a2b1c}
+#diary .death{color:#7b1f14;font-weight:700}
+#diary .good{color:#3e6a2a}
+#diary .stop{color:var(--blue)}
+.ledger{min-height:0;max-height:196px;overflow:auto;display:grid;align-content:start;gap:6px}
+.ledger dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0}
+.ledger dt{color:rgba(241,232,212,.7)}
+.ledger dd{margin:0;color:#fff6ea}
+.people{display:grid;gap:2px;margin-top:2px}
+.who{display:grid;grid-template-columns:minmax(0,1fr) 72px;align-items:center;gap:10px;font-size:15.5px}
+.who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who i{font-style:italic;color:#ffc8a8}
+.bar{height:8px;border-radius:4px;background:rgba(0,0,0,.3);overflow:hidden}
+.bar b{display:block;height:100%;border-radius:4px;background:var(--sage)}
+.who.dead span{color:rgba(241,232,212,.42);text-decoration:line-through}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:7px}
+.acts .btn{min-height:40px}
+.acts .go{grid-column:1/-1;min-height:50px}
+.tune{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:3px;font-size:14.5px}
+.seg>span{color:rgba(241,232,212,.7);margin-right:4px}
+.seg button{min-height:32px;padding:2px 4px;border:0;border-radius:5px;background:rgba(0,0,0,.2);color:var(--muslin);font-size:14.5px}
+.seg button[aria-pressed="true"]{background:var(--muslin);color:var(--ink)}
+#ticker{position:fixed;left:50%;transform:translateX(-50%);z-index:6;padding:8px 16px;border-radius:999px;background:rgba(31,54,81,.92);color:#fff6ea;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none;transition:opacity .4s;white-space:nowrap}
+
+/* ---- sheets: paper cards for everything you read and decide ---- */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));overflow:auto;background:rgba(14,22,32,.45)}
+/* on wide screens, small cards sit to the left so the wagon stays in sight */
+@media (min-width:1100px){.sheet.side{padding-left:5vw}.sheet.side .paper{margin-left:0;width:min(560px,100%)}}
+.paper{position:relative;margin:auto;width:min(600px,100%);padding:26px 30px 26px;border-radius:6px;color:var(--ink);background:radial-gradient(120% 80% at 20% 0%,#f8f1e1,var(--muslin) 55%,#e9dcc0);box-shadow:0 0 0 1px rgba(36,26,17,.2),0 30px 70px rgba(0,0,0,.5)}
+.paper.wide{width:min(860px,100%)}
+.paper h2{font-size:30px;line-height:1.1;color:var(--blue2)}
+.paper .where{margin:2px 0 0;color:var(--ink2);font-style:italic}
+.paper p{margin:12px 0 0}
+.paper .lead{font-size:18px}
+.paper .small{font-size:15px;color:var(--ink2)}
+.paper .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.paper .row .btn{flex:1 1 160px}
+.paper .col{display:grid;gap:10px;margin-top:20px}
+.paper .col .btn{justify-content:flex-start;text-align:left;padding:10px 14px}
+.paper .col .btn span{display:block;font-size:14.5px;color:var(--ink2);margin-top:2px}
+.paper .col .btn.go span{color:rgba(255,246,234,.85)}
+.paper hr{border:0;border-top:1px solid rgba(36,26,17,.18);margin:18px 0 0}
+.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--ink2);font-size:26px;line-height:1}
+.x:hover{background:rgba(36,26,17,.07)}
+.say{margin:16px 0 0;padding:12px 16px;border-left:3px solid var(--red);background:rgba(255,255,255,.35);font-style:italic}
+.say b{display:block;font-style:normal;font-weight:400;color:var(--ink2);font-size:15px;margin-bottom:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.card{display:grid;gap:4px;padding:14px 16px;border:0;border-radius:6px;background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1.5px rgba(36,26,17,.22);text-align:left;color:var(--ink)}
+.card:hover{background:rgba(255,255,255,.6)}
+.card[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--red);background:rgba(255,255,255,.7)}
+.card b{font-family:Rye,serif;font-weight:400;font-size:19px;color:var(--blue2)}
+.card span{font-size:15px;color:var(--ink2)}
+.card em{font-style:normal;font-size:15px;color:var(--red2)}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.names label{display:grid;gap:3px;font-size:14.5px;color:var(--ink2)}
+.names input{min-height:44px;padding:6px 10px;border:0;border-radius:5px;background:rgba(255,255,255,.65);box-shadow:inset 0 0 0 1.5px rgba(36,26,17,.25);color:var(--ink);font-size:18px}
+.names input:focus{outline:2px solid var(--red);outline-offset:1px}
+.shop{display:grid;gap:2px;margin-top:14px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 70px 128px;align-items:center;gap:12px;padding:8px 0;border-top:1px solid rgba(36,26,17,.14)}
+.item b{font-weight:400;font-size:18px}
+.item small{display:block;font-size:14px;color:var(--ink2);line-height:1.3}
+.item .price{text-align:right;color:var(--ink2);font-size:15px}
+.step{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;text-align:center}
+.step button{height:38px;border:0;border-radius:5px;background:var(--blue);color:var(--muslin);font-size:22px;line-height:1}
+.step output{font-size:17px}
+.total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:14px;padding-top:12px;border-top:2px solid rgba(36,26,17,.3);font-size:18px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.fact{padding:10px 12px;border-radius:5px;background:rgba(255,255,255,.45)}
+.fact span{display:block;font-size:14px;color:var(--ink2)}
+.fact b{font-weight:400;font-size:22px}
+.risk{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:13px;font-style:normal}
+.risk.lo{background:#d9e6c8;color:#3c5d25}.risk.md{background:#f2dfb5;color:#7a5414}.risk.hi{background:#f0c9bd;color:#86271a}
+table.t{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px}
+table.t td,table.t th{padding:7px 4px;border-top:1px solid rgba(36,26,17,.14);text-align:left;font-weight:400}
+table.t th{color:var(--ink2);font-size:14.5px}
+table.t td:last-child,table.t th:last-child{text-align:right}
+.book{max-height:56vh;overflow:auto;margin-top:12px;padding-right:6px;font-style:italic;scrollbar-width:thin}
+.book p{margin:0 0 8px}
+.book time{font-style:normal;color:var(--ink2);margin-right:6px}
+.book .death{color:#7b1f14}
+.book .good{color:#3e6a2a}
+.book .bad{color:#8a2b1c}
+.map{display:block;width:100%;height:auto;margin-top:12px;border-radius:4px;background:#efe3c6}
+
+/* ---- title ---- */
+#title{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;padding:max(22px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(20,28,40,0) 35%,rgba(16,22,32,.55) 75%,rgba(14,20,28,.8))}
+.tblock{width:min(560px,100%)}
+.arc{display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;color:rgba(241,232,212,.85);font-size:16px;text-decoration:none}
+.arc svg{width:9px;height:14px}
+#title h1{font-size:clamp(44px,8vw,86px);line-height:.95;color:#fff3dc;text-shadow:0 3px 0 rgba(120,40,20,.55),0 10px 30px rgba(0,0,0,.45)}
+#title .sub{margin:14px 0 0;max-width:30em;font-size:19px;font-style:italic;color:#f6ead2;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.tbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.tbtns .btn{background:rgba(16,24,36,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.tbtns .btn.go{grid-column:1/-1;background:var(--red)}
+.tbtns .btn small{display:block;font-size:14px;opacity:.8}
+.tbtns .btn.two{flex-direction:column;gap:0}
+.sound{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:12;min-height:40px;padding:4px 14px;font-size:15px;background:rgba(16,24,36,.5)}
+
+/* ---- hunting and the river ---- */
+.hud{position:fixed;left:0;right:0;top:0;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(16,24,36,.75),rgba(16,24,36,0));color:#fff6ea;font-size:17px;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none}
+.hud b{font-family:Rye,serif;font-weight:400;font-size:20px}
+.hud .tbar{flex:1 1 160px;max-width:300px;height:10px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden}
+.hud .tbar i{display:block;height:100%;background:var(--gold)}
+.hud .btn{pointer-events:auto;margin-left:auto;background:rgba(16,24,36,.6);min-height:40px}
+.steer{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));z-index:8;width:84px;height:84px;border:0;border-radius:50%;background:rgba(16,24,36,.55);color:#fff6ea;font-size:34px;box-shadow:inset 0 0 0 2px rgba(241,232,212,.4);touch-action:none}
+.steer.l{left:max(18px,env(safe-area-inset-left))}.steer.r{right:max(18px,env(safe-area-inset-right))}
+.hint{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;padding:8px 16px;border-radius:999px;background:rgba(16,24,36,.6);color:#fff6ea;font-size:16px;pointer-events:none;white-space:nowrap}
+
+/* ---- phones ---- */
+@media (max-width:860px){
+  #dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;max-height:62vh;gap:8px 14px;padding-top:8px}
+  .strip{margin-bottom:0;gap:2px 16px;font-size:15.5px}
+  .strip .date{font-size:18px}
+  .acts{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .acts .btn{min-height:42px;padding:6px 4px;font-size:15.5px}
+  .acts .btn .k{display:none}
+  .tune{grid-column:1/-1;gap:8px}
+  .seg>span{display:none}
+  .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #diary{grid-row:3;height:auto;max-height:22vh;font-size:15.5px;padding:10px 12px}
+  .ledger{grid-row:3;font-size:15px;max-height:22vh}
+  .who{grid-template-columns:minmax(0,1fr) 46px;font-size:14.5px}
+  .paper{padding:22px 18px 20px}
+  .paper h2{font-size:26px}
+  .grid2,.names{grid-template-columns:1fr}
+  .item{grid-template-columns:minmax(0,1fr) 112px;gap:4px 10px}
+  .item .price{grid-column:1;grid-row:2;text-align:left;font-size:14px}
+  .item .step{grid-column:2;grid-row:1/3}
+  .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .fact b{font-size:18px}
+  .tbtns{grid-template-columns:1fr}
+  .hud{font-size:15px;gap:4px 14px}
+  .hud b{font-size:17px}
+}
+@media (max-width:860px) and (max-height:520px){
+  #dock{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);max-height:58vh}
+  .acts{grid-column:1/-1}
+  #diary,.ledger{max-height:15vh}
+  #title{align-items:center}
+  #title h1{font-size:44px}
+  #title .sub{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){#ticker{transition:none}}
+.vswitch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:16px;color:#f6ead2;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.vswitch span{font-style:italic;margin-right:2px}
+.vswitch a{padding:6px 16px;border-radius:999px;border:1px solid rgba(255,243,220,.55);color:#fff3dc;text-decoration:none;background:rgba(16,24,36,.45);text-shadow:none}
+.vswitch a[aria-current]{background:#fff3dc;color:#2a1c12;border-color:#fff3dc}
+.vswitch a:hover{border-color:#fff3dc}
+.vswitch a:focus-visible{outline:2px solid #fff3dc;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="The wagon on the trail"></canvas>
+
+<section id="title" aria-label="Westward Wagons">
+  <div class="tblock">
+    <a id="arcade" class="arc" href="https://ghengis-gort.github.io/math/" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Gort Arcade</a>
+    <h1>Westward Wagons</h1>
+    <p class="sub">Two thousand miles to Oregon in 1850. One wagon, a team of oxen, and four people counting on you to get them there before the snow.</p>
+    <div class="tbtns">
+      <button class="btn go" id="tNew">Start a new trip</button>
+      <button class="btn two" id="tCont" hidden>Continue your trip<small id="tContS"></small></button>
+      <button class="btn two" id="tDaily">Daily trail<small id="tDailyS">Same party and luck for everyone today</small></button>
+      <button class="btn" id="tBest">Top trails</button>
+      <button class="btn" id="tHow">How to play</button>
+    </div>
+    <div class="vswitch" role="group" aria-label="Game version"><span>Version</span><a href="../?v=3d" data-v="3d">3D</a><a href="./" data-v="simple" aria-current="page">Simple 2D</a></div>
+  </div>
+</section>
+<button class="btn sound" id="sound" aria-pressed="false">Sound on</button>
+<script>document.querySelectorAll('.vswitch a').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('westwardWagons.version', a.dataset.v); } catch (e) {} }));</script>
+
+<section id="dock" hidden aria-label="Your wagon">
+  <div class="strip">
+    <span class="date num" id="dDate"></span>
+    <span id="dWx"></span>
+    <span>Next: <b id="dNext"></b></span>
+    <span>Traveled: <b class="num" id="dMiles"></b></span>
+    <button class="btn menu" id="dMenu" aria-label="Menu">Menu</button>
+  </div>
+  <div id="diary" aria-live="polite"></div>
+  <div class="ledger">
+    <dl>
+      <dt>Food</dt><dd class="num" id="lFood"></dd>
+      <dt>Oxen</dt><dd class="num" id="lOxen"></dd>
+      <dt>Money</dt><dd class="num" id="lMoney"></dd>
+    </dl>
+    <div class="people" id="lPeople"></div>
+  </div>
+  <div class="acts" id="acts">
+    <button class="btn go" id="aGo"><span id="aGoT">Keep going</span> <span class="k">Space</span></button>
+    <button class="btn" id="aRest">Rest <span class="k">R</span></button>
+    <button class="btn" id="aHunt">Hunt <span class="k">H</span></button>
+    <button class="btn" id="aTrade">Trade <span class="k">T</span></button>
+    <button class="btn" id="aSupplies">Supplies <span class="k">S</span></button>
+    <button class="btn" id="aMap">Map <span class="k">M</span></button>
+    <button class="btn" id="aDiary">Diary <span class="k">D</span></button>
+    <div class="tune"><div class="seg" id="sPace"><span>Pace</span></div><div class="seg" id="sRations"><span>Rations</span></div></div>
+  </div>
+</section>
+<div id="ticker" hidden></div>
+
+<div class="hud" id="huntHud" hidden>
+  <span><b id="hTime"></b> left</span><span class="tbar"><i id="hBar"></i></span>
+  <span><b class="num" id="hBullets"></b> bullets</span>
+  <span><b class="num" id="hMeat"></b> of <span class="num" id="hCap"></span> lbs you can carry</span>
+  <button class="btn" id="hBack">Head back</button>
+</div>
+<div class="hint" id="huntHint" hidden></div>
+<div class="hud" id="raftHud" hidden>
+  <span>The Columbia River</span><span class="tbar"><i id="rBar"></i></span>
+  <span><b class="num" id="rHits">0</b> rocks hit</span>
+</div>
+<button class="steer l" id="rLeft" hidden aria-label="Steer left">&#9664;</button>
+<button class="steer r" id="rRight" hidden aria-label="Steer right">&#9654;</button>
+
+<div class="sheet" id="sheet" hidden><div class="paper" id="paper" role="dialog" aria-modal="true"></div></div>
+<script src="../../kit/kit.js"></script>
+<script>
+/* ================= the trail, 1850 ================= */
+'use strict';
+const YEAR = 1850;
+// Regions are the country a leg of the trail runs through. speed: how fast wagons go; wear: how hard on wagons
+// temp: offset from the Missouri prairie's temperature; wet: chance of rain or snow on a day
+const REGIONS = {
+  prairie:    { name: 'Kansas prairie', speed: 1.0, wear: 1.0, temp: 0, wet: 0.24, grass: 1, game: ['deer', 'deer', 'rabbit', 'rabbit', 'turkey', 'bird'] },
+  platte:     { name: 'Platte River valley', speed: 1.05, wear: 0.9, temp: -1, wet: 0.17, grass: 0.9, cholera: 1, game: ['bison', 'bison', 'bison', 'antelope', 'deer', 'rabbit', 'bird'] },
+  highplains: { name: 'Wyoming sagebrush', speed: 0.95, wear: 1.3, temp: -7, wet: 0.1, grass: 0.6, dry: 1, snakes: 1, game: ['antelope', 'antelope', 'bison', 'rabbit', 'rabbit', 'grouse'] },
+  cutoff:     { name: 'the dry cutoff', speed: 0.92, wear: 1.4, temp: -8, wet: 0.06, grass: 0.3, dry: 2, game: ['antelope', 'rabbit', 'rabbit', 'grouse'] },
+  mountains:  { name: 'Rocky Mountain valleys', mtn: 1, speed: 0.82, wear: 1.7, temp: -16, wet: 0.15, grass: 0.9, fever: 1, game: ['elk', 'deer', 'deer', 'bear', 'rabbit', 'grouse'] },
+  snake:      { name: 'Snake River plain', speed: 0.9, wear: 1.3, temp: -3, wet: 0.06, grass: 0.5, dry: 1, snakes: 1, fish: 1, game: ['antelope', 'rabbit', 'rabbit', 'rabbit', 'grouse', 'deer'] },
+  bluemtns:   { name: 'Blue Mountains', mtn: 1, speed: 0.72, wear: 1.9, temp: -13, wet: 0.18, grass: 1, game: ['elk', 'deer', 'deer', 'bear', 'grouse'] },
+  columbia:   { name: 'Columbia plateau', speed: 0.92, wear: 1.2, temp: -5, wet: 0.08, grass: 0.6, dry: 1, fish: 1, game: ['deer', 'antelope', 'rabbit', 'rabbit', 'bird'] },
+  cascades:   { name: 'Barlow Road', mtn: 1, speed: 0.58, wear: 2.2, temp: -14, wet: 0.32, grass: 0.5, game: ['deer', 'elk', 'bear', 'grouse'] },
+  oregon:     { name: 'Willamette Valley', speed: 1.0, wear: 1.0, temp: -6, wet: 0.3, grass: 1, game: ['deer', 'elk', 'bird'] }
+};
+// Average daytime temperature (°F) on the Kansas prairie, January to December
+const PRAIRIE_TEMP = [30, 36, 48, 60, 70, 80, 86, 84, 75, 63, 48, 36];
+
+// The stops. dist is the miles from the stop before (from each one, where two roads join). lat/lon put them on the map.
+const STOPS = {
+  independence: { name: 'Independence', where: 'Missouri', kind: 'town', store: 1, lat: 39.09, lon: -94.42, next: 'kansas',
+    blurb: 'The busiest of the jumping-off towns on the Missouri River. Every spring the streets fill with wagons, oxen and families buying their last supplies before the long road west.',
+    talk: [['A store clerk', 'Most folks buy three yoke of oxen. Two yoke can pull a light wagon, but lose one ox and you\u2019re stuck.'],
+      ['An old trapper', 'Leave in April or May. Go too early and there\u2019s no grass for your oxen. Go too late and you\u2019ll meet snow in the Blue Mountains.'],
+      ['A wagon captain', 'Don\u2019t push your people too hard. A family that walks twenty miles a day and eats half rations gets sick, and sick folks die.']] },
+  kansas: { name: 'Kansas River', kind: 'river', dist: 102, lat: 39.05, lon: -95.68, region: 'prairie', next: 'bigblue',
+    river: { depth: 3.4, width: 620, swift: 0.45, ferry: 5 },
+    blurb: 'The first big river on the trail. Ferrymen work a flatboat across for wagons, if you\u2019ll pay and wait your turn.',
+    talk: [['A ferryman', 'Spring rains have her running high. Five dollars a wagon and you\u2019ll keep your flour dry.'],
+      ['A man drying his blankets', 'We tried to ford it. Lost a barrel of flour and all our bedding got soaked.'],
+      ['A Kansa trader', 'If the rain holds off, the river will drop in a few days. Plenty of wagons wait it out.']] },
+  bigblue: { name: 'Big Blue River', kind: 'river', dist: 83, lat: 39.84, lon: -96.65, region: 'prairie', next: 'kearny',
+    river: { depth: 2.4, width: 210, swift: 0.4 },
+    blurb: 'A clear, quick river with no ferry. Nearby at Alcove Spring, emigrants carve their names in the rocks while they wait for the water to fall.',
+    talk: [['A girl filling buckets', 'Papa says this water is the best we\u2019ll taste till Oregon.'],
+      ['A wagon captain', 'If it\u2019s under three feet, ford it and don\u2019t dawdle in the middle.'],
+      ['A man carving his name', 'Put your name on the rock. Folks behind you like to know who made it this far.']] },
+  kearny: { name: 'Fort Kearny', where: 'Nebraska', kind: 'fort', flag: 'us', store: 1.25, dist: 119, lat: 40.64, lon: -99.0, region: 'prairie', next: 'chimney',
+    blurb: 'The army built this post in 1848 to watch over the trail along the Platte River. Its sod and adobe buildings are the last real shelter for hundreds of miles.',
+    talk: [['A soldier', 'From here you follow the Platte for weeks. It\u2019s a mile wide and an inch deep. Don\u2019t drink it without boiling it.'],
+      ['A sutler', 'Cholera\u2019s been bad on the Platte this year. Keep your people strong and keep them away from the camps where folks are sick.'],
+      ['An emigrant woman', 'We\u2019ve buried two since the Blue. I\u2019d trade anything for a medicine chest.']] },
+  chimney: { name: 'Chimney Rock', where: 'Nebraska', kind: 'landmark', dist: 250, lat: 41.70, lon: -103.35, region: 'platte', next: 'laramie', art: 'chimney',
+    blurb: 'A tall spire of clay and sandstone rising out of the plains. Travelers can see it for days before they reach it, and nearly every diary on the trail mentions it.',
+    talk: [['A boy pointing', 'We saw it two days ago and thought we\u2019d be there by supper!'],
+      ['A preacher', 'Some say it was taller when the first trappers came through. Wind and rain wear it away a little every year.'],
+      ['An old trapper', 'Scotts Bluff is next, then Fort Laramie. The country gets drier from here.']] },
+  laramie: { name: 'Fort Laramie', where: 'Wyoming', kind: 'fort', flag: 'us', store: 1.5, dist: 86, lat: 42.20, lon: -104.56, region: 'platte', next: 'indrock',
+    blurb: 'An old fur trading post the army bought in 1849. Wagons stop here to rest, repair and buy what they can before the climb into the mountains.',
+    talk: [['A blacksmith', 'Wheels dry out and shrink in this air. Soak \u2019em in the river overnight or the iron tires roll right off.'],
+      ['A Lakota trader', 'Your oxen look thin. There\u2019s better grass up the river, away from the fort.'],
+      ['An emigrant', 'We left our cookstove and a chest of drawers back there. Too heavy. The oxen come first.']] },
+  indrock: { name: 'Independence Rock', where: 'Wyoming', kind: 'landmark', dist: 190, lat: 42.49, lon: -107.13, region: 'highplains', next: 'southpass', art: 'indrock',
+    blurb: 'A great granite dome beside the Sweetwater River. Wagon trains hope to reach it by the Fourth of July, and thousands of emigrants have painted or carved their names on it.',
+    talk: [['A schoolteacher', 'If you get here by the Fourth of July, you\u2019ll beat the snow to Oregon. That\u2019s the saying, anyway.'],
+      ['A man with a paintbrush', 'Axle grease and gunpowder make a fine paint. My name\u2019ll be here a hundred years.'],
+      ['A wagon captain', 'Follow the Sweetwater to South Pass. Good water, good grass, and the climb is gentle.']] },
+  southpass: { name: 'South Pass', where: 'Wyoming', kind: 'fork', dist: 102, lat: 42.36, lon: -108.92, region: 'highplains', art: 'pass',
+    blurb: 'The gateway over the Rocky Mountains: a wide, gentle saddle where the climb is so gradual you hardly notice crossing the Continental Divide. Past here the rivers run to the Pacific.',
+    talk: [['A guide', 'Sublette Cutoff saves you near eighty miles, but there\u2019s fifty without water. Hard on oxen.'],
+      ['A trader', 'Fort Bridger\u2019s the long way, but you can buy supplies and rest your animals there.'],
+      ['A tired emigrant', 'Halfway, they say. It doesn\u2019t feel like halfway.']],
+    fork: [
+      { to: 'green', label: 'Take Sublette Cutoff', note: 'Shorter, but about fifty miles without water, then the Green River to cross.', cutoff: true },
+      { to: 'bridger', label: 'Go by Fort Bridger', note: 'Longer, with a fort to buy supplies and rest.' }] },
+  green: { name: 'Green River', where: 'Wyoming', kind: 'river', dist: 60, lat: 42.27, lon: -110.2, region: 'cutoff', next: 'soda',
+    river: { depth: 4.6, width: 380, swift: 0.75, ferry: 10 },
+    blurb: 'A deep, fast, cold river at the end of the dry cutoff. Ferrymen charge high prices here, and they know you have little choice.',
+    talk: [['A ferryman', 'Ten dollars. Take it or swim it.'],
+      ['A man watering his oxen', 'Never seen animals so glad of a river. Two of ours didn\u2019t make it across the dry stretch.'],
+      ['A guide', 'From here it\u2019s mountain country to Soda Springs. Watch your wheels on the rocky descents.']] },
+  bridger: { name: 'Fort Bridger', where: 'Wyoming', kind: 'fort', store: 1.75, dist: 115, lat: 41.32, lon: -110.39, region: 'mountains', next: 'soda',
+    blurb: 'A log trading post started by the mountain man Jim Bridger in 1843, in a green valley full of streams. A good place to rest worn-out oxen.',
+    talk: [['A trader', 'Bridger himself is off guiding somewhere. I can sell you flour, but it isn\u2019t cheap this far out.'],
+      ['A Shoshone horseman', 'The grass in this valley is good. Let your animals eat for a few days.'],
+      ['A blacksmith', 'Your wagon\u2019s holding up. Check the tongue pin before the mountains, though.']] },
+  soda: { name: 'Soda Springs', where: 'Idaho', kind: 'landmark', dist: { green: 150, bridger: 175 }, lat: 42.65, lon: -111.6, region: 'mountains', next: 'hall', art: 'springs',
+    blurb: 'Bubbling springs whose water fizzes like soda. Steamboat Spring hisses and spouts beside the Bear River. Emigrants mix the water with sugar and call it a treat.',
+    talk: [['A girl with a cup', 'Mama put sugar in it and it tastes like lemonade without the lemons!'],
+      ['A doctor', 'Some swear the water cures the ague. I wouldn\u2019t count on it.'],
+      ['A wagon captain', 'Fort Hall\u2019s a few days on. After that comes the Snake River country, and it\u2019s dry.']] },
+  hall: { name: 'Fort Hall', where: 'Idaho', kind: 'fort', flag: 'hbc', store: 2, dist: 55, lat: 43.03, lon: -112.43, region: 'mountains', next: 'snake',
+    blurb: 'A Hudson\u2019s Bay Company trading post on the Snake River. Here the California-bound wagons turn south, and the Oregon wagons follow the Snake west.',
+    talk: [['A Hudson\u2019s Bay clerk', 'Prices are high, but so is the cost of hauling flour from the Columbia.'],
+      ['A Shoshone fisherman', 'The salmon come up the river in late summer. I\u2019ll trade you dried fish for cloth.'],
+      ['An emigrant bound for California', 'Gold, friend! Why plow a farm in Oregon when there\u2019s gold for the taking?']] },
+  snake: { name: 'Three Island Crossing', where: 'Snake River', kind: 'river', dist: 180, lat: 42.95, lon: -115.31, region: 'snake', next: 'boise',
+    river: { depth: 6.2, width: 1000, swift: 0.6, guide: true },
+    blurb: 'Here the Snake River is broken by islands, and wagons can cross in stages. The water is deep and swift, but the north side has better grass and water.',
+    talk: [['A Shoshone guide', 'I know where the bottom is firm. For two sets of clothing, I\u2019ll lead your wagon across.'],
+      ['A man counting his oxen', 'We lost a wagon here last week. Chained it to two others and still she tipped.'],
+      ['An emigrant woman', 'The other choice is the south side, a hundred miles of dust and no grass. We\u2019re crossing.']] },
+  boise: { name: 'Fort Boise', where: 'Idaho', kind: 'fort', flag: 'hbc', store: 2.25, dist: 115, lat: 43.79, lon: -116.94, region: 'snake', next: 'bluemtns',
+    blurb: 'A small Hudson\u2019s Bay Company post near where the Boise River meets the Snake. The mountains of Oregon are in sight from here.',
+    talk: [['A clerk', 'Last chance for supplies before the Blue Mountains.'],
+      ['A fisherman', 'Salmon\u2019s running. Fish is cheaper than flour here.'],
+      ['A wagon captain', 'Rest your oxen before the mountains. The climb will take everything they have.']] },
+  bluemtns: { name: 'Blue Mountains', where: 'Oregon', kind: 'fork', dist: 160, lat: 45.32, lon: -118.09, region: 'bluemtns', art: 'pines',
+    blurb: 'Steep, forested mountains that wagons must climb and then be let down on ropes. Snow can come early here, and many trains race to cross before October.',
+    talk: [['A Cayuse trader', 'I have potatoes and fresh horses to trade. Your oxen look worn out.'],
+      ['A man chopping trees', 'We cut the road ourselves through here. Two days for six miles.'],
+      ['A missionary', 'Walla Walla is out of your way, but the fort sells flour, and you\u2019ll need it.']],
+    fork: [
+      { to: 'wallawalla', label: 'Go by Fort Walla Walla', note: 'A detour north to a fort with supplies.' },
+      { to: 'dalles', label: 'Take the Umatilla route to The Dalles', note: 'Straight on to the Columbia River.' }] },
+  wallawalla: { name: 'Fort Walla Walla', where: 'Washington', kind: 'fort', flag: 'hbc', store: 2.5, dist: 55, lat: 46.08, lon: -118.91, region: 'columbia', next: 'dalles',
+    blurb: 'A Hudson\u2019s Bay Company fort where the Walla Walla River meets the mighty Columbia. The trading post is old, and its walls are made of adobe.',
+    talk: [['A clerk', 'Flour comes up from the valley by boat. That\u2019s why it costs so much.'],
+      ['An emigrant', 'Only about two hundred miles left. I can almost smell the rain.'],
+      ['A guide', 'Follow the Columbia down to The Dalles. From there you\u2019ll choose: the river or the Barlow Road.']] },
+  dalles: { name: 'The Dalles', where: 'Oregon', kind: 'final', dist: { bluemtns: 125, wallawalla: 120 }, lat: 45.6, lon: -121.18, region: 'columbia', art: 'dalles',
+    blurb: 'The end of the wagon road along the Columbia River. From here, the only ways to the Willamette Valley are down the river on a raft, or over the Barlow Road around the shoulder of Mount Hood.',
+    talk: [['A raftsman', 'The river\u2019s quicker, three or four days. But the rapids have drowned more folks than I can count.'],
+      ['Sam Barlow\u2019s toll keeper', 'Five dollars a wagon and ten cents an animal. It\u2019s slow, but it\u2019s dry land.'],
+      ['A Wasco fisherman', 'Lots of wagons wait here for a boat. The river is hard on rafts.']] },
+  oregon: { name: 'Willamette Valley', where: 'Oregon', kind: 'end', lat: 45.36, lon: -122.61,
+    blurb: 'Green fields, tall firs and rich black soil: the end of the Oregon Trail.' }
+};
+// the two ways west from The Dalles
+const FINAL = {
+  raft: { label: 'Raft down the Columbia', note: 'A few days on the river, if you get through the rapids.' },
+  barlow: { label: 'Take the Barlow Road', note: 'About 100 miles over the mountains on a toll road: $5 for the wagon and 10\u00a2 an ox.', dist: 100, region: 'cascades' }
+};
+const TRAIL_LEN = 2000;
+const legDist = (from, to) => { const d = STOPS[to].dist; return typeof d === 'number' ? d : d[from]; };
+
+/* ================= supplies ================= */
+const ITEMS = [
+  { id: 'oxen', name: 'Oxen', unit: 'oxen', step: 2, price: 20, help: 'Sold in pairs, a yoke at a time. Six to eight pull a wagon well.' },
+  { id: 'food', name: 'Food', unit: 'lbs', step: 50, price: 0.12, help: 'Flour, bacon, beans and coffee. Each person eats one to three pounds a day.', max: 2000 },
+  { id: 'clothes', name: 'Clothing', unit: 'sets', step: 1, price: 10, help: 'Coats, boots and blankets. Mountains and late fall are cold.' },
+  { id: 'bullets', name: 'Bullets', unit: 'bullets', step: 20, price: 0.1, help: 'For hunting, sold in boxes of 20.' },
+  { id: 'wheel', name: 'Spare wheel', unit: '', step: 1, price: 10, help: 'Wheels crack on rocks and dry out.' },
+  { id: 'axle', name: 'Spare axle', unit: '', step: 1, price: 10, help: 'A broken axle stops a wagon dead.' },
+  { id: 'tongue', name: 'Spare tongue', unit: '', step: 1, price: 10, help: 'The pole the oxen pull on.' },
+  { id: 'medicine', name: 'Medicine kit', unit: 'kits', step: 1, price: 15, help: 'Quinine, salve and bandages. Treats one sick or hurt person.' }
+];
+const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+// what the guidebooks say to buy
+const SUGGEST = { oxen: 6, food: 1000, clothes: 10, bullets: 200, wheel: 1, axle: 1, tongue: 1, medicine: 2 };
+
+/* ================= who's going ================= */
+const LEADERS = {
+  shopkeeper: { name: 'Store owner', from: 'St. Louis', money: 1200, mult: 1, perk: 'You pay 15% less at forts and stores.' },
+  doctor: { name: 'Doctor', from: 'Ohio', money: 1000, mult: 1.5, perk: 'Sick people heal faster, and your medicine kits work much better.' },
+  blacksmith: { name: 'Blacksmith', from: 'Illinois', money: 800, mult: 2, perk: 'You can fix any broken wagon part, even without a spare.' },
+  trapper: { name: 'Trapper', from: 'Kentucky', money: 500, mult: 3, perk: 'You get more time to hunt, and your party carries more meat back.' }
+};
+const NAMES = ['John', 'Mary', 'Samuel', 'Sarah', 'William', 'Martha', 'James', 'Elizabeth', 'Thomas', 'Ann', 'George', 'Hannah', 'Henry', 'Catherine',
+  'Charles', 'Margaret', 'Joseph', 'Emily', 'Daniel', 'Susan', 'Isaac', 'Rebecca', 'Jacob', 'Lydia', 'Eliza', 'Nathan', 'Abigail', 'Caleb', 'Ruth', 'Amos',
+  'Jesse', 'Clara', 'Levi', 'Harriet', 'Peter', 'Lucy', 'Andrew', 'Nancy', 'Ezra', 'Phoebe', 'Silas', 'Matilda', 'Asa', 'Louisa', 'Elijah', 'Rachel'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const START_MONTHS = [
+  { m: 2, note: 'Early. Cold, muddy, and little grass for the oxen yet.' },
+  { m: 3, note: 'Grass is coming up. A good, safe start.' },
+  { m: 4, note: 'The most popular month. Crowded, but well timed.' },
+  { m: 5, note: 'Late. You\u2019ll have to hurry to beat the snow.' },
+  { m: 6, note: 'Very late. Snow in the mountains is likely.' }
+];
+
+/* ================= sickness and injury ================= */
+// sev: health lost a day; days: how long it lasts
+const ILLS = {
+  cholera:    { name: 'cholera', sev: 15, days: [3, 6] },
+  dysentery:  { name: 'dysentery', sev: 6, days: [5, 9] },
+  typhoid:    { name: 'typhoid fever', sev: 4.5, days: [9, 15] },
+  measles:    { name: 'measles', sev: 4.5, days: [6, 10] },
+  fever:      { name: 'mountain fever', sev: 5.5, days: [5, 10] },
+  scurvy:     { name: 'scurvy', sev: 2.5, days: [12, 20] },
+  exhaustion: { name: 'exhaustion', sev: 3.5, days: [3, 6] },
+  arm:        { name: 'a broken arm', sev: 1, days: [18, 28], hurt: 1 },
+  leg:        { name: 'a broken leg', sev: 2.4, days: [22, 34], hurt: 1 },
+  snakebite:  { name: 'a snakebite', sev: 7, days: [4, 7], hurt: 1 }
+};
+const PACES = [{ name: 'Easy', mi: 14, note: 'Short days. Kind to people and oxen.' },
+  { name: 'Steady', mi: 18, note: 'What most trains do.' },
+  { name: 'Hard', mi: 22, note: 'Long days. Wears everyone down.' }];
+const RATIONS = [{ name: 'Full', lbs: 3, note: 'Three pounds a day each. Keeps people strong.' },
+  { name: 'Light', lbs: 2, note: 'Two pounds a day each. Enough to get by.' },
+  { name: 'Scraps', lbs: 1, note: 'One pound a day each. People weaken and get sick.' }];
+
+/* ================= hunting ================= */
+// lbs: meat; spd: how fast they run (screen widths a second at the near lane); size: body length in lane units
+const GAME = {
+  bison:    { name: 'bison', lbs: 450, spd: 0.07, size: 2.1, hp: 2, herd: [2, 5] },
+  elk:      { name: 'elk', lbs: 260, spd: 0.1, size: 1.75, hp: 1 },
+  bear:     { name: 'bear', lbs: 220, spd: 0.06, size: 1.4, hp: 2 },
+  deer:     { name: 'deer', lbs: 90, spd: 0.13, size: 1.2, hp: 1 },
+  antelope: { name: 'pronghorn', lbs: 55, spd: 0.2, size: 1.05, hp: 1, herd: [1, 3] },
+  turkey:   { name: 'wild turkey', lbs: 12, spd: 0.09, size: 0.55, hp: 1 },
+  rabbit:   { name: 'rabbit', lbs: 3, spd: 0.16, size: 0.42, hp: 1, hop: 1 },
+  grouse:   { name: 'sage grouse', lbs: 3, spd: 0.12, size: 0.38, hp: 1, fly: 1 },
+  bird:     { name: 'prairie chicken', lbs: 2, spd: 0.13, size: 0.36, hp: 1, fly: 1 }
+};
+
+/* ================= the trip: everything that happens on the trail (no drawing here) ================= */
+const SAVE = 'westwardWagons.v1';
+const store = Object.assign({ run: null, drun: null, best: [], trips: 0, arrived: 0, speed: 1 }, Kit.load(SAVE, {}) || {});
+const saveAll = () => Kit.save(SAVE, store);
+let S = null;   // the trip being played
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const living = () => S.people.filter(p => !p.dead);
+const healthWord = hp => hp >= 75 ? 'Strong' : hp >= 50 ? 'Fair' : hp >= 25 ? 'Weak' : 'Failing';
+const partyHp = () => { const a = living(); return a.length ? a.reduce((t, p) => t + p.hp, 0) / a.length : 0; };
+const dateOf = doy => new Date(YEAR, 0, 1 + doy);
+const monthOf = doy => dateOf(doy).getMonth();
+const doyOf = (m, d) => Math.round((new Date(YEAR, m, d) - new Date(YEAR, 0, 1)) / 864e5);
+const dateText = (doy, short) => { const d = dateOf(doy); return short ? `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getDate()}` : `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+const money = v => '$' + (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const num = v => Math.round(v).toLocaleString('en-US');
+// the same luck for the same trip on the same day, whatever order things happen in
+const rngFor = (tag, day = S.day) => Kit.rng((S.seed ^ Kit.hash(tag + ':' + day)) >>> 0);
+const region = () => S.phase === 'done' ? 'oregon' : S.legRegion || STOPS[S.at].region || 'prairie';
+
+function newTrip({ leader, names, month, seed, daily }) {
+  S = {
+    v: 1, seed: seed >>> 0, daily: daily || null, leader,
+    people: names.map(n => ({ name: n, hp: 100, ill: null, dead: false })),
+    startMonth: month, doy: doyOf(month, 1), day: 0,
+    money: LEADERS[leader].money, oxen: 0, oxHp: 100, food: 0, clothes: 0, bullets: 0, wheel: 0, axle: 0, tongue: 0, medicine: 0,
+    pace: 1, rations: 0,
+    at: 'independence', to: null, legRegion: null, leg: 0, legDist: 0, miles: 0, route: ['independence'],
+    phase: 'store', rest: 0, restWhy: '', stuck: 0, broken: null, wx: null,
+    log: [], scraps: 0, hunted: {}, trades: 0, river: null, warned: {},
+    stats: { meat: 0, shots: 0, hits: 0, bison: 0, deaths: 0, cutoff: false, barlow: false, raft: false, raftHits: 0, july4: false, fordDeep: false },
+    end: null
+  };
+  S.wx = weather();
+  note(`Set out to buy supplies in Independence, Missouri. ${S.people.length} of us, one wagon, and two thousand miles to go.`);
+  return S;
+}
+function note(t, k = '') { S.log.push({ d: S.doy, t, k }); if (S.log.length > 400) S.log.splice(0, S.log.length - 400); }
+
+/* ---------------- the weather ---------------- */
+function tempOn(doy) {   // the prairie temperature for a date, between the monthly averages
+  const d = dateOf(doy), m = d.getMonth(), f = (d.getDate() - 15) / 30;
+  const a = PRAIRIE_TEMP[m], b = PRAIRIE_TEMP[(m + (f >= 0 ? 1 : 11)) % 12];
+  return a + (b - a) * Math.abs(f);
+}
+function weather(day = S.day, doy = S.doy + (day - S.day), reg = REGIONS[region()]) {
+  const r = rngFor('wx', day), m = monthOf(doy);
+  // deserts are hotter in high summer; mountains get cold early in the fall
+  let t = tempOn(doy) + reg.temp + (reg.dry && m >= 6 && m <= 7 ? 7 : 0) + (reg.mtn && m >= 8 ? (m - 7) * -4 : 0);
+  t = Math.round(t + (r() - 0.5) * 18);
+  const wetP = reg.wet * (m === 3 || m === 4 ? 1.25 : m === 6 || m === 7 ? 0.75 : 1) * (m >= 9 ? 1.3 : 1);
+  let kind = 'clear';
+  if (r() < wetP) { const heavy = r() < 0.28; kind = t <= 32 ? (heavy ? 'blizzard' : 'snow') : (heavy ? 'storm' : 'rain'); }
+  else if (r() < 0.035) kind = 'fog';
+  else if (r() < 0.32) kind = 'cloudy';
+  return { t, kind };
+}
+const WX_SLOW = { clear: 1, cloudy: 1, rain: 0.8, storm: 0.55, snow: 0.5, blizzard: 0, fog: 0.7 };
+function wxText(w) {
+  const t = w.t, temp = t < 15 ? 'Bitter cold' : t < 33 ? 'Freezing' : t < 45 ? 'Cold' : t < 60 ? 'Cool' : t < 78 ? 'Warm' : t < 92 ? 'Hot' : 'Very hot';
+  const k = { clear: '', cloudy: 'cloudy', rain: 'rain', storm: 'thunderstorms', snow: 'snow', blizzard: 'blizzard', fog: 'fog' }[w.kind];
+  return k ? `${temp}, ${k}` : temp;
+}
+
+/* ---------------- moving ---------------- */
+function oxFactor() {
+  const n = S.oxen, base = n < 2 ? 0 : n < 3 ? 0.6 : n < 4 ? 0.72 : n < 5 ? 0.86 : n < 6 ? 0.94 : n < 8 ? 1 : 1.04;
+  return base * (0.7 + 0.3 * S.oxHp / 100);
+}
+function price(id, at = S.at) {
+  const st = STOPS[at], f = (st && st.store) || 1;
+  return ITEM[id].price * f * (S.leader === 'shopkeeper' ? 0.85 : 1);
+}
+function buy(id, qty) {
+  const cost = price(id) * qty;
+  if (qty <= 0 || cost > S.money + 1e-9) return false;
+  S.money = Math.round((S.money - cost) * 100) / 100; S[id] += qty;
+  return true;
+}
+function setLeg(to, dist, reg) { S.to = to; S.leg = 0; S.legDist = dist; S.legRegion = reg; S.phase = 'trail'; S.river = null; }
+function depart() {   // leave Independence
+  setLeg('kansas', legDist('independence', 'kansas'), STOPS.kansas.region);
+  note(`Left Independence with ${S.oxen} oxen and ${num(S.food)} pounds of food.`);
+}
+function leave(to) {   // go on from the stop we're at; to is only needed at a fork
+  const st = STOPS[S.at];
+  if (st.kind === 'fork') {
+    const f = st.fork.find(x => x.to === to) || st.fork[0];
+    if (f.cutoff) S.stats.cutoff = true;
+    setLeg(f.to, legDist(S.at, f.to), STOPS[f.to].region);
+    note(`${f.label}.`);
+  } else setLeg(st.next, legDist(S.at, st.next), STOPS[st.next].region);
+}
+function arrive() {
+  S.at = S.to; S.route.push(S.at); S.to = null;
+  const st = STOPS[S.at];
+  S.phase = st.kind === 'end' ? 'done' : 'stop';
+  S.legRegion = st.region || S.legRegion;
+  if (S.at === 'indrock' && S.doy <= doyOf(6, 4)) S.stats.july4 = true;
+  if (st.kind === 'river') S.river = riverNow();
+  if (st.kind === 'end') { finish(true); return; }
+  note(`Reached ${st.name}${st.where && st.kind !== 'river' ? ', ' + st.where : ''}.`, 'stop');
+}
+
+/* ---------------- one day on the trail ---------------- */
+// kind: 'travel', 'rest', 'hunt' or 'wait'. Returns what happened: miles, weather, diary lines, and stops (things the player has to see)
+function simulateDay(kind = 'travel') {
+  const r = rngFor('day'), chance = p => r() < p, pick = a => a[Math.floor(r() * a.length)], rint = (a, b) => a + Math.floor(r() * (b - a + 1));
+  const reg = REGIONS[region()], w = weather(), month = monthOf(S.doy);
+  const out = { miles: 0, w, lines: [], stops: [], good: [], arrived: false, kind };
+  const say = (t, k = '') => { out.lines.push(t); note(t, k); };
+  const stop = ev => out.stops.push(ev);
+  S.wx = w;
+  let moving = kind === 'travel' && S.phase === 'trail';
+  const blocked = S.phase === 'trail' && (S.oxen < 2 || !!S.broken);
+  S.stuck = blocked ? S.stuck + 1 : 0;
+  if (moving && S.rest > 0) { S.rest--; moving = false; if (S.restWhy === 'lost') say('Still trying to find the trail.'); }
+  if (blocked) moving = false;
+  if (moving && w.kind === 'blizzard') { moving = false; say('A blizzard. We couldn\u2019t move at all.', 'wx'); }
+  if (moving) {
+    let m = PACES[S.pace].mi * reg.speed * oxFactor() * WX_SLOW[w.kind];
+    const sick = living().filter(p => p.ill).length;
+    if (sick > living().length / 2) m *= 0.85;
+    if (S.food <= 0) m *= 0.9;
+    m = Math.max(1, Math.round(m * (0.88 + r() * 0.24)));
+    if (S.leg + m >= S.legDist) { m = S.legDist - S.leg; out.arrived = true; }
+    S.leg += m; S.miles += m; out.miles = m;
+  }
+  const resting = !moving;
+  // the steepest hill on the whole trail, near the end of the Barlow Road
+  if (moving && S.to === 'oregon' && S.legRegion === 'cascades' && S.leg >= 60 && !S.warned.laurel) {
+    S.warned.laurel = 1;
+    const bad = r() < 0.35, a = living(), who = a[Math.floor(r() * a.length)];
+    let extra = ' Everyone held on, and the wagon reached the bottom in one piece.';
+    if (bad && r() < 0.5 && !S.broken) { S.broken = 'wheel'; extra = ' A rope slipped and the wagon slammed into a tree, cracking a wheel.'; }
+    else if (bad && who) { who.hp = Math.max(1, who.hp - 22); extra = ` A rope burned through ${who.name}’s hands and ${who.name} was hurt.`; }
+    stop({ type: 'info', bad: bad ? 1 : 0, title: 'Laurel Hill', text: 'The road drops so steeply here that wagons are let down on ropes wrapped around the trees.' + extra });
+    if (S.broken === 'wheel' && bad) stop({ type: 'broken' });
+    say('Let the wagon down Laurel Hill on ropes.', bad ? 'bad' : '');
+  }
+
+  /* ---- food, health and sickness ---- */
+  const alive = living(), need = alive.length * RATIONS[S.rations].lbs, starving = S.food < need;
+  S.food = Math.max(0, Math.round(S.food - need));
+  S.scraps = S.rations === 2 || starving ? S.scraps + 1 : Math.max(0, S.scraps - 2);
+  if (starving && !S.warned.food) { S.warned.food = 1; stop({ type: 'info', bad: 1, title: 'Out of food', text: 'There\u2019s no food left in the wagon. Everyone will weaken fast. Hunt, trade, or buy food at the next fort.' }); }
+  if (!starving) S.warned.food = 0;
+  const cold = w.t < 20 ? 2 : w.t < 40 ? 1 : 0;
+  let warm = cold ? Math.floor(S.clothes / cold) : 99;
+  if (cold && warm < alive.length && !S.warned.cold) { S.warned.cold = 1; stop({ type: 'info', bad: 1, title: 'Not enough clothing', text: `It\u2019s ${w.t < 20 ? 'freezing' : 'cold'}, and there aren\u2019t enough coats and blankets to go around. ${cold === 2 ? 'Each person needs two sets in weather like this.' : 'Each person needs a set.'} Buy or trade for more.` }); }
+  for (const p of alive) {
+    let d = (resting ? 2.2 : [1, 0.2, -0.7][S.pace]) + [0.7, 0, -2.2][S.rations];
+    if (starving) d -= 6;
+    p.chill = false;
+    if (cold) { if (warm > 0) warm--; else { d -= cold === 2 ? 5 : 2.5; p.chill = true; } }
+    if (moving && w.t >= 92) d -= S.pace === 2 ? 1.5 : 0.5;
+    if (moving && (w.kind === 'rain' || w.kind === 'storm')) d -= 0.6;
+    if (p.ill) {
+      const sev = p.ill.sev * (resting ? 0.65 : 1);
+      d = Math.min(d, 0.5) - sev;
+      if (--p.ill.days <= 0) { say(`${p.name} is over ${ILLS[p.ill.k].name}.`, 'good'); p.ill = null; }
+    }
+    p.hp = clamp(p.hp + d, 0, 100);
+  }
+  // new sickness and injuries
+  const choleraTime = reg.cholera && month >= 4 && month <= 7;
+  for (const p of living()) {
+    if (p.ill || p.hp <= 0) continue;
+    let pr = 0.0105 * (p.hp < 35 ? 2.6 : p.hp < 60 ? 1.6 : 1) * [0.8, 1, 1.6][S.rations] * (moving ? [0.85, 1, 1.4][S.pace] : 0.8)
+      * (w.kind === 'rain' || w.kind === 'storm' || w.t < 40 ? 1.25 : 1) * (S.leader === 'doctor' ? 0.88 : 1) * (choleraTime ? 1.5 : 1) * (reg.dry ? 1.1 : 1);
+    if (chance(pr)) {
+      const wts = { cholera: choleraTime ? 3 : 0.4, dysentery: 3, typhoid: 1.8, measles: 1, fever: reg.fever ? 2.5 : 0.3, scurvy: S.scraps > 25 ? 3 : 0, exhaustion: moving && S.pace === 2 ? 3 : 0.5 };
+      getSick(p, weighted(wts, r()), r);
+      stop({ type: 'ill', who: S.people.indexOf(p) });
+      continue;
+    }
+    if (moving && chance(0.0007)) {
+      p.hp = Math.max(0, p.hp - 30 - Math.floor(r() * 25));
+      stop({ type: 'info', bad: 1, title: 'A bad fall', text: `${p.name} slipped from the wagon tongue and was badly hurt.${p.hp <= 0 ? '' : ' Rest will help.'}` });
+      say(`${p.name} fell from the wagon and was hurt.`, 'bad');
+      continue;
+    }
+    if (chance(0.0015 * reg.wear * (moving ? 1 : 0.3))) {
+      const k = weighted({ arm: 1, leg: 0.6, snakebite: reg.snakes && month >= 4 && month <= 8 ? 1.5 : 0 }, r());
+      getSick(p, k, r);
+      stop({ type: 'ill', who: S.people.indexOf(p) });
+    }
+  }
+
+  /* ---- oxen ---- */
+  let ox = moving ? [0.6, -0.25, -1.5][S.pace] : 2.2;
+  const grass = reg.grass * (month <= 2 ? 0.3 : month === 3 ? 0.7 : month >= 9 ? 0.6 : 1) * (w.kind === 'snow' || w.kind === 'blizzard' ? 0.3 : 1);
+  if (grass < 0.55) ox -= (0.55 - grass) * 3.5;
+  if (moving && w.t >= 92) ox -= 0.6;
+  if (reg.dry === 2 && moving) ox -= 1.3;
+  S.oxHp = clamp(S.oxHp + ox, 0, 100);
+  if (S.oxen > 0) {
+    if (S.oxHp < 30 && chance(0.03 + (30 - S.oxHp) * 0.004)) {
+      S.oxen--; S.oxHp = Math.min(100, S.oxHp + 8);
+      stop({ type: 'info', bad: 1, title: 'An ox died', text: `One of the oxen lay down and didn\u2019t get up. ${S.oxen} left.${S.oxen < 2 ? ' You can\u2019t pull the wagon with fewer than two.' : ''}` });
+      say(`An ox died. ${S.oxen} left.`, 'bad');
+    } else if (moving && chance(0.0045 * reg.wear)) {
+      S.oxHp = Math.max(0, S.oxHp - 18);
+      stop({ type: 'info', bad: 1, title: 'A lame ox', text: 'One of the oxen went lame on the rocks. The team will be slower until it heals. Resting helps.' });
+      say('An ox went lame.', 'bad');
+    } else if (chance(0.003)) stop({ type: 'strayed' });
+  }
+
+  /* ---- the wagon ---- */
+  if (moving && !S.broken && chance(0.0085 * reg.wear * [0.75, 1, 1.5][S.pace])) {
+    S.broken = pick(['wheel', 'wheel', 'axle', 'tongue']);
+    stop({ type: 'broken' });
+    say(`Broke a wagon ${S.broken}.`, 'bad');
+  }
+
+  /* ---- everything else ---- */
+  if (!out.stops.length) {
+    if (chance(0.0045)) {
+      const what = pick(['food', 'food', 'bullets', 'clothes', 'medicine']);
+      let lost = '';
+      if (what === 'food' && S.food > 20) { const n = Math.round(S.food * (0.1 + r() * 0.15)); S.food -= n; lost = `${num(n)} pounds of food`; }
+      else if (what === 'bullets' && S.bullets > 10) { const n = Math.round(S.bullets * (0.2 + r() * 0.2)); S.bullets -= n; lost = `${n} bullets`; }
+      else if (what === 'clothes' && S.clothes > 0) { const n = Math.min(S.clothes, rint(1, 2)); S.clothes -= n; lost = n > 1 ? `${n} sets of clothing` : 'a set of clothing'; }
+      else if (what === 'medicine' && S.medicine > 0) { S.medicine--; lost = 'a medicine kit'; }
+      if (lost) { stop({ type: 'info', bad: 1, title: 'A thief in the night', text: `Someone crept into camp last night and stole ${lost}.` }); say(`A thief stole ${lost}.`, 'bad'); }
+    } else if (moving && chance(0.004 * (w.kind === 'fog' || w.kind === 'snow' ? 5 : 1))) {
+      const n = rint(1, 3); S.rest = n; S.restWhy = 'lost';
+      stop({ type: 'info', bad: 1, title: 'Lost the trail', text: `${w.kind === 'fog' ? 'In the fog we' : w.kind === 'snow' ? 'In the snow we' : 'We'} wandered off the trail. It will take ${n === 1 ? 'a day' : n + ' days'} to find it again.` });
+      say('Lost the trail.', 'bad');
+    } else if (reg.dry && chance(0.016 * reg.dry)) {
+      for (const p of living()) p.hp = Math.max(1, p.hp - 6);
+      stop({ type: 'info', bad: 1, title: 'Bad water', text: 'The only water today was brackish and foul. Everyone is sick to their stomach. A day of rest would help.' });
+      say('Bad water. Everyone feels sick.', 'bad');
+    } else if (moving && w.kind === 'storm' && (reg === REGIONS.prairie || reg === REGIONS.platte) && chance(0.22)) {
+      S.oxHp = Math.max(0, S.oxHp - 6);
+      stop({ type: 'info', bad: 1, title: 'Hail', text: 'Hailstones as big as hen\u2019s eggs pounded the wagon cover. The oxen bolted, and it took an hour to calm them.' });
+      say('A hailstorm. The oxen bolted.', 'bad');
+    } else if (moving && reg === REGIONS.platte && chance(0.004)) {
+      const lostOx = S.oxen > 2 && chance(0.35);
+      if (lostOx) S.oxen--;
+      S.rest = 1; S.restWhy = 'stampede';
+      stop({ type: 'info', bad: 1, title: 'Stampede', text: `A herd of bison thundered across the trail. We lost a day rounding up the animals${lostOx ? ', and one ox is gone for good' : ''}.` });
+      say('A bison stampede.', 'bad');
+    } else if (moving && reg === REGIONS.platte && chance(0.002) && S.food > 50) {
+      const n = Math.round(S.food * (0.05 + r() * 0.1)); S.food -= n;
+      stop({ type: 'info', bad: 1, title: 'Quicksand', text: `A wheel sank in the Platte\u2019s quicksand. We dug it out, but ${num(n)} pounds of food were ruined.` });
+      say('Stuck in quicksand.', 'bad');
+    } else if (chance(0.0045)) {
+      const got = abandoned(r);
+      stop({ type: 'info', title: 'An abandoned wagon', text: `We found a wagon left beside the trail. Inside: ${got}.` });
+      say(`Found an abandoned wagon with ${got}.`, 'good');
+    } else if (chance(0.02)) {
+      stop({ type: 'trade', offer: makeOffer(r) });
+    } else if (month >= 5 && month <= 7 && (reg.game.includes('deer') && !reg.dry) && chance(0.018)) {
+      const n = rint(20, 45); S.food += n; out.good.push(`Found wild ${pick(['gooseberries', 'currants', 'chokecherries', 'raspberries', 'onions'])}: +${n} lbs of food`);
+      note(`Picked ${n} pounds of wild fruit and greens.`, 'good');
+    } else if (reg.fish && chance(0.02)) {
+      const n = rint(15, 35); S.food += n; out.good.push(`Caught fish in the river: +${n} lbs of food`);
+      note(`Caught ${n} pounds of fish.`, 'good');
+    } else {
+      const fl = flavor(r, reg, month, moving);
+      if (fl) say(fl);
+    }
+  }
+
+  /* ---- deaths ---- */
+  for (const p of S.people) {
+    if (p.dead || p.hp > 0) continue;
+    p.dead = true; p.died = S.doy; S.stats.deaths++;
+    const k = p.ill && p.ill.k;
+    p.cause = !k ? (starving ? 'starvation' : p.chill ? 'the cold' : 'exhaustion') : k === 'snakebite' ? 'a snakebite' : ILLS[k].hurt ? `an infection from a broken ${k}` : ILLS[k].name;
+    p.ill = null;
+    stop({ type: 'death', who: S.people.indexOf(p) });
+    note(`${p.name} died of ${p.cause}. We buried ${p.name} beside the trail.`, 'death');
+  }
+
+  if (moving) { if (!out.lines.length && (S.day % 3 === 0 || w.kind !== 'clear' && w.kind !== 'cloudy')) say(`${wxText(w)}. Made ${out.miles} miles.`); }
+  else if (kind === 'travel' && S.oxen < 2) say('Stuck without enough oxen to pull the wagon.');
+  else if (kind === 'travel' && S.broken) say(`Stuck with a broken ${S.broken}.`);
+  S.day++; S.doy++;
+  if (out.arrived) arrive();
+  if (!living().length) finish(false, 'dead');
+  else if (S.stuck >= 30 && S.phase === 'trail') finish(false, 'stuck');
+  return out;
+}
+function weighted(wts, x) {
+  const tot = Object.values(wts).reduce((a, b) => a + b, 0);
+  let acc = 0;
+  for (const [k, v] of Object.entries(wts)) { acc += v / tot; if (x < acc) return k; }
+  return Object.keys(wts).pop();
+}
+function getSick(p, k, r) {
+  const I = ILLS[k];
+  // cholera can come on hard: some cases are twice as bad
+  const hard = k === 'cholera' && r() < 0.3 ? 2 : 1;
+  p.ill = { k, sev: I.sev * hard * (S.leader === 'doctor' ? 0.82 : 1), days: I.days[0] + Math.floor(r() * (I.days[1] - I.days[0] + 1)), treated: false };
+  note(illText(p) + '.', 'bad');
+}
+function illText(p) {
+  const k = p.ill.k, n = p.name;
+  return k === 'arm' ? `${n} broke an arm` : k === 'leg' ? `${n} broke a leg` : k === 'snakebite' ? `A rattlesnake bit ${n}` : k === 'exhaustion' ? `${n} has collapsed from exhaustion` : `${n} has ${ILLS[k].name}`;
+}
+function treat(i) {   // use a medicine kit on someone
+  const p = S.people[i];
+  if (!p || !p.ill || p.ill.treated || S.medicine < 1) return false;
+  S.medicine--; p.ill.treated = true;
+  const doc = S.leader === 'doctor';
+  p.ill.sev *= doc ? 0.45 : 0.6; p.ill.days = Math.max(1, Math.ceil(p.ill.days * (doc ? 0.55 : 0.75)));
+  note(`Used a medicine kit on ${p.name}.`);
+  return true;
+}
+function abandoned(r) {
+  const opts = [['food', 40 + Math.floor(r() * 80), 'pounds of food'], ['bullets', 20 + Math.floor(r() * 40), 'bullets'], ['clothes', 1 + Math.floor(r() * 2), 'sets of clothing'],
+    ['wheel', 1, 'a spare wheel'], ['axle', 1, 'a spare axle'], ['tongue', 1, 'a spare tongue'], ['medicine', 1, 'a medicine kit']];
+  const a = opts[Math.floor(r() * opts.length)], b = opts[Math.floor(r() * opts.length)];
+  const got = [];
+  for (const o of a === b ? [a] : [a, b]) { S[o[0]] += o[1]; got.push(o[1] > 1 ? `${o[1]} ${o[2]}` : o[2].startsWith('a ') ? o[2] : `1 ${o[2].replace(/s$/, '')}`); }
+  return got.join(' and ');
+}
+function flavor(r, reg, month, moving) {
+  const x = r();
+  if ((reg === REGIONS.platte || reg === REGIONS.prairie || reg === REGIONS.highplains) && month >= 4 && month <= 7 && x < 0.06) {
+    const n = 1 + Math.floor(r() * 4);
+    return n === 1 ? 'Passed a fresh grave beside the trail.' : `Passed ${n} graves today. Some were marked only with a board from a wagon.`;
+  }
+  if (x < 0.09) return ['Camped near a train from Indiana. The children played tag until dark.', 'A family from Iowa shared their coffee with us.', 'Met a man riding east with letters. He says the trail ahead is crowded.', 'Traded stories with a train of Methodists. They sing every night.'][Math.floor(r() * 4)];
+  if (reg === REGIONS.platte && x < 0.11) return 'Someone wrote on a bison skull by the trail: \u201cThe Harper party passed here. All well.\u201d';
+  if ((reg.dry || reg === REGIONS.highplains) && x < 0.12) return 'Passed a heap of things left by the trail: a cookstove, a rocking chair and a box of books. Too heavy to haul.';
+  if (moving && month >= 3 && month <= 5 && reg === REGIONS.prairie && x < 0.13) return 'Wildflowers everywhere today, as far as we could see.';
+  return '';
+}
+
+/* ---------------- trouble on the trail ---------------- */
+function fixWagon(how) {   // 'spare' or 'repair'; takes a day either way
+  const part = S.broken; let ok = false;
+  if (how === 'spare' && S[part] > 0) { S[part]--; ok = true; }
+  else if (how === 'repair') ok = S.leader === 'blacksmith' || rngFor('repair:' + part)() < 0.4;
+  const out = simulateDay('wait');
+  if (ok) { S.broken = null; note(how === 'spare' ? `Put on the spare ${part}.` : `Fixed the broken ${part}.`, 'good'); }
+  else note(`Couldn\u2019t fix the ${part}.`, 'bad');
+  out.fixed = ok;
+  return out;
+}
+function searchOx() {
+  const found = rngFor('stray')() < 0.6;
+  const out = simulateDay('wait');
+  if (!found) { S.oxen = Math.max(0, S.oxen - 1); note('Searched all day for the strayed ox and never found it.', 'bad'); }
+  else note('Found the strayed ox in a gully.', 'good');
+  out.found = found;
+  return out;
+}
+function loseOx() { S.oxen = Math.max(0, S.oxen - 1); note('Left the strayed ox behind.', 'bad'); }
+
+/* ---------------- trading ---------------- */
+const TRADE_GOODS = { oxen: [1, 24], food: [100, 14], clothes: [2, 22], bullets: [40, 4.5], wheel: [1, 12], axle: [1, 12], tongue: [1, 12], medicine: [1, 18] };
+function traderFor(reg, r) {
+  const local = { prairie: 'A Kansa man', platte: 'A party of Pawnee traders', highplains: 'Lakota traders', mountains: 'Shoshone traders', snake: 'Shoshone fishermen', bluemtns: 'Cayuse traders', columbia: 'Wasco fishermen', cascades: 'A settler driving cattle east', cutoff: 'A mountain man' }[region()];
+  const all = [local, 'An emigrant family', 'A trader heading east', 'A mountain man', 'A family that\u2019s turning back'];
+  return all[Math.floor(r() * all.length)];
+}
+function makeOffer(r, want) {
+  const ids = Object.keys(TRADE_GOODS), reg = REGIONS[region()];
+  let give = want || ids[Math.floor(r() * ids.length)];
+  if (!want && reg.fish && r() < 0.5) give = 'food';
+  const giveQ = want === 'oxen' ? Math.max(1, 2 - S.oxen) : TRADE_GOODS[give][0] * (give === 'food' ? 1 + Math.floor(r() * 2) : 1);
+  const value = giveQ / TRADE_GOODS[give][0] * TRADE_GOODS[give][1] * (0.85 + r() * 0.5);
+  const opts = ids.filter(id => id !== give && S[id] > 0);
+  const take = opts.length ? opts[Math.floor(r() * opts.length)] : ids.filter(id => id !== give)[0];
+  const step = TRADE_GOODS[take][0], unit = TRADE_GOODS[take][1] / step;
+  const takeQ = Math.max(take === 'food' || take === 'bullets' ? step / 2 : 1, Math.round(value / unit / (take === 'food' ? 25 : take === 'bullets' ? 10 : 1)) * (take === 'food' ? 25 : take === 'bullets' ? 10 : 1));
+  return { who: traderFor(reg, r), give, giveQ, take, takeQ };
+}
+const goodsText = (id, q) => id === 'food' ? `${num(q)} pounds of food` : id === 'bullets' ? `${q} bullets` : id === 'clothes' ? (q > 1 ? `${q} sets of clothing` : 'a set of clothing')
+  : id === 'oxen' ? (q > 1 ? `${q} oxen` : 'an ox') : id === 'medicine' ? (q > 1 ? `${q} medicine kits` : 'a medicine kit') : q > 1 ? `${q} spare ${id}s` : `a spare ${id}`;
+function canAccept(o) { return S[o.take] >= o.takeQ; }
+function accept(o) {
+  if (!canAccept(o)) return false;
+  S[o.take] -= o.takeQ; S[o.give] += o.giveQ; S.trades++;
+  if (o.give === S.broken) { S[o.give]--; S.broken = null; note(`Traded for a ${o.give} and fixed the wagon.`, 'good'); }
+  note(`Traded ${goodsText(o.take, o.takeQ)} for ${goodsText(o.give, o.giveQ)}.`);
+  return true;
+}
+function lookForTrade() {   // asking around takes a day
+  const out = simulateDay('wait');
+  const r = rngFor('trade');
+  const need = S.broken || (S.oxen < 2 ? 'oxen' : null);
+  out.offer = makeOffer(r, need && r() < 0.6 ? need : null);
+  return out;
+}
+
+/* ---------------- rivers ---------------- */
+function riverNow() {
+  const R = STOPS[S.at].river, r = rngFor('river'), m = monthOf(S.doy);
+  const season = m <= 2 ? 0.95 : m <= 4 ? 1.22 : m === 5 ? 1.08 : 0.82;
+  let wet = 0;
+  for (let k = 1; k <= 3; k++) { const w = weather(S.day - k, S.doy - k); if (w.kind === 'rain' || w.kind === 'storm') wet += w.kind === 'storm' ? 0.12 : 0.07; }
+  const depth = Math.round(R.depth * season * (1 + wet) * (0.86 + r() * 0.28) * 10) / 10;
+  const width = Math.round(R.width * (0.9 + 0.2 * depth / (R.depth * season)) / 10) * 10;
+  const swift = clamp(R.swift * season * (0.85 + r() * 0.3) + wet, 0.15, 1);
+  return { depth, width, swift, ferry: R.ferry || 0, wait: R.ferry ? Math.floor(r() * 3) : 0, guide: !!R.guide };
+}
+const swiftWord = s => s < 0.4 ? 'slow' : s < 0.6 ? 'steady' : s < 0.8 ? 'swift' : 'very swift';
+function riskOf(how) {
+  const R = S.river;
+  if (how === 'ford') { const d = R.depth; return d < 2.5 ? 0.03 : d < 3.5 ? 0.22 : d < 5 ? 0.55 : 0.85; }
+  if (how === 'float') return clamp(0.1 + R.swift * 0.32 + R.width / 5000, 0.08, 0.6);
+  if (how === 'guide') return 0.05;
+  return 0.02;
+}
+function crossRiver(how) {
+  const R = S.river, r = rngFor('cross:' + how), lines = [];
+  let days = 1;
+  if (how === 'ferry') { S.money = Math.round((S.money - R.ferry) * 100) / 100; days += R.wait; }
+  if (how === 'guide') S.clothes = Math.max(0, S.clothes - 2);
+  const bad = r() < riskOf(how);
+  let result = 'safe';
+  if (bad) result = (how === 'ford' && R.depth < 3.5) || (how !== 'ford' && r() < 0.45) ? 'wet' : 'tipped';
+  if (result === 'wet') {
+    const n = Math.round(S.food * (0.05 + r() * 0.1)); S.food -= n;
+    const c = S.clothes > 0 && r() < 0.6 ? 1 : 0; S.clothes -= c;
+    lines.push(`Water got into the wagon. ${num(n)} pounds of food${c ? ' and a set of clothing' : ''} were ruined.`);
+  } else if (result === 'tipped') {
+    const n = Math.round(S.food * (0.2 + r() * 0.25)); S.food -= n;
+    const c = Math.min(S.clothes, Math.floor(r() * 3)); S.clothes -= c;
+    const b = Math.round(S.bullets * (0.1 + r() * 0.3)); S.bullets -= b;
+    lines.push(`The wagon tipped over in the current! We lost ${num(n)} pounds of food${c ? `, ${c} set${c > 1 ? 's' : ''} of clothing` : ''}${b ? ` and ${b} bullets` : ''}.`);
+    const parts = ['wheel', 'axle', 'tongue'].filter(p => S[p] > 0);
+    if (parts.length && r() < 0.4) { const p = parts[Math.floor(r() * parts.length)]; S[p]--; lines.push(`The spare ${p} floated away.`); }
+    if (S.oxen > 0 && r() < 0.35) { S.oxen--; lines.push('One of the oxen drowned.'); }
+    const drown = how === 'ford' ? (R.depth > 4 ? 0.22 : 0.08) : how === 'float' ? 0.15 : 0.04;
+    const a = living();
+    if (a.length && r() < drown) {
+      const p = a[Math.floor(r() * a.length)];
+      p.dead = true; p.hp = 0; p.died = S.doy; p.cause = 'drowning'; p.ill = null; S.stats.deaths++;
+      lines.push(`${p.name} was swept away and drowned.`);
+      note(`${p.name} drowned crossing the ${STOPS[S.at].name}.`, 'death');
+    }
+  }
+  if (how === 'ford' && result === 'safe' && R.depth > 3) S.stats.fordDeep = true;
+  const verb = { ford: 'Forded', float: 'Floated the wagon across', ferry: 'Took the ferry across', guide: 'Followed a guide across' }[how];
+  note(`${verb === 'Forded' ? 'Forded the ' + STOPS[S.at].name : verb + ' the ' + STOPS[S.at].name}.${result === 'safe' ? ' Everything came through dry.' : ''}`, result === 'safe' ? 'good' : 'bad');
+  const outs = [];
+  for (let i = 0; i < days && S.phase !== 'done'; i++) outs.push(simulateDay('wait'));
+  if (!living().length) finish(false, 'dead');
+  else if (S.phase !== 'done') leave();
+  return { result, lines, days, outs };
+}
+function waitAtRiver() { const out = simulateDay('wait'); if (S.phase !== 'done') S.river = riverNow(); return out; }
+
+/* ---------------- The Dalles, the river and the end ---------------- */
+function chooseFinal(way) {
+  if (way === 'barlow') {
+    const toll = 5 + 0.1 * S.oxen;
+    S.money = Math.max(0, Math.round((S.money - toll) * 100) / 100);
+    S.stats.barlow = true;
+    setLeg('oregon', FINAL.barlow.dist, 'cascades');
+    note(`Paid the toll and started up the Barlow Road (${money(toll)}).`);
+  } else { S.stats.raft = true; S.phase = 'raft'; note('Took the wagon apart and built a raft for the Columbia.'); }
+}
+function raftDone(hits, r = rngFor('raft')) {   // after the river: what the rocks cost
+  const lines = [];
+  S.stats.raftHits = hits;
+  for (let i = 0; i < hits; i++) {
+    const x = r();
+    if (x < 0.4 && S.food > 0) { const n = Math.round(S.food * (0.15 + r() * 0.2)); S.food -= n; lines.push(`${num(n)} pounds of food went into the river.`); }
+    else if (x < 0.6 && S.clothes > 0) { const n = Math.min(S.clothes, 1 + Math.floor(r() * 2)); S.clothes -= n; lines.push(`${n > 1 ? n + ' sets' : 'A set'} of clothing washed overboard.`); }
+    else if (x < 0.8) { const a = living(); if (a.length) { const p = a[Math.floor(r() * a.length)]; p.hp = Math.max(1, p.hp - 25); lines.push(`${p.name} was hurt when we hit the rocks.`); } }
+    else if (S.oxen > 0) { S.oxen--; lines.push('One of the oxen on the raft was swept away.'); }
+    if (hits >= 4 && i === hits - 1 && r() < 0.5) {
+      const a = living();
+      if (a.length > 1) { const p = a[Math.floor(r() * a.length)]; p.dead = true; p.hp = 0; p.died = S.doy; p.cause = 'drowning'; S.stats.deaths++; lines.push(`${p.name} fell into the rapids and drowned.`); note(`${p.name} drowned on the Columbia.`, 'death'); }
+    }
+  }
+  for (let i = 0; i < 4 && S.phase !== 'done'; i++) simulateDay('wait');   // the river, the portage at the Cascades, and the last miles
+  S.legRegion = 'oregon'; S.to = 'oregon'; S.miles += 95;
+  if (living().length && S.phase !== 'done') arrive();
+  return lines;
+}
+function score() {
+  const alive = living(), L = LEADERS[S.leader];
+  const ppl = alive.reduce((a, p) => a + (p.hp >= 75 ? 500 : p.hp >= 50 ? 400 : p.hp >= 25 ? 300 : 200), 0);
+  const items = 50 + S.oxen * 30 + (S.wheel + S.axle + S.tongue) * 10 + S.clothes * 5 + S.medicine * 10 + Math.floor(S.food / 25) + Math.floor(S.bullets / 50) + Math.floor(S.money / 5);
+  return { ppl, items, mult: L.mult, total: Math.round((ppl + items) * L.mult) };
+}
+function finish(arrived, why = '') {
+  if (S.end) return S.end;
+  S.phase = 'done';
+  S.end = { arrived, why, doy: S.doy, alive: living().length, miles: S.miles, at: S.at, score: arrived ? score().total : 0 };
+  if (arrived) note(`Reached the Willamette Valley, ${dateText(S.doy)}. ${S.end.alive === S.people.length ? 'All of us made it.' : `${S.end.alive} of us made it.`}`, 'stop');
+  return S.end;
+}
+function lastPlace() { return STOPS[S.at].name; }
+
+/* ================= the painted trail ================= */
+const cv = document.getElementById('scene'), ctx = cv.getContext('2d');
+// how each kind of country looks: sky, far hills, middle hills, near ground, and what grows by the trail
+const LOOK = {
+  prairie:    { far: '#9db5a3', farShape: 'rolling', mid: '#7fa463', ground: '#98bd67', ground2: '#86ab57', trail: '#b39466', deco: ['grass', 'grass', 'flowers', 'tree', 'grass'] },
+  platte:     { far: '#c3b99a', farShape: 'rolling', mid: '#a9ad78', ground: '#b9b97a', ground2: '#a7a86b', trail: '#c4a473', deco: ['grass', 'grass', 'skull', 'grass', 'flowers'], river: 1 },
+  highplains: { far: '#a3a3ba', farShape: 'buttes', mid: '#b3a17f', ground: '#c3b088', ground2: '#b29f78', trail: '#cdb48a', deco: ['sage', 'sage', 'rock', 'cactus', 'sage'] },
+  cutoff:     { far: '#c2ab92', farShape: 'mesas', mid: '#c8b28d', ground: '#d6c196', ground2: '#c7b084', trail: '#dcc59a', deco: ['sage', 'bones', 'rock', 'sage'] },
+  mountains:  { far: '#8d9bbb', farShape: 'peaks', mid: '#6b8766', ground: '#93a86c', ground2: '#82985e', trail: '#b39a70', deco: ['pine', 'grass', 'rock', 'pine', 'grass'] },
+  snake:      { far: '#ac9f90', farShape: 'plateau', mid: '#a08f72', ground: '#c7b38c', ground2: '#b7a27c', trail: '#d2bb90', deco: ['sage', 'rock', 'sage', 'sage'], river: 1 },
+  bluemtns:   { far: '#61789a', farShape: 'forest', mid: '#3e6a4b', ground: '#6f8f56', ground2: '#5f7f49', trail: '#9b8463', deco: ['pine', 'pine', 'fern', 'stump', 'pine'] },
+  columbia:   { far: '#a29684', farShape: 'cliffs', mid: '#a8966f', ground: '#c3ad80', ground2: '#b39d72', trail: '#cdb68a', deco: ['sage', 'rock', 'sage'], river: 1 },
+  cascades:   { far: '#576a85', farShape: 'hood', mid: '#2f5a44', ground: '#5c7c4b', ground2: '#4f6e41', trail: '#8a7458', deco: ['pine', 'fern', 'pine', 'stump', 'pine'] },
+  oregon:     { far: '#7290a6', farShape: 'hood', mid: '#5e9051', ground: '#80ae5b', ground2: '#6f9d4f', trail: '#a58a5f', deco: ['fence', 'tree', 'grass', 'grass'] }
+};
+const SKY = {
+  clear:    ['#6da3d4', '#a9cbe4', '#e6efe9'],
+  cloudy:   ['#8aa3bb', '#b6c6d1', '#e1e5e2'],
+  rain:     ['#6f7f8e', '#97a4ad', '#c3c9c9'],
+  storm:    ['#3e4a57', '#63707b', '#98a0a2'],
+  snow:     ['#a9b6c2', '#c9d2d9', '#eef1f2'],
+  blizzard: ['#c3ccd3', '#d9dfe3', '#f1f3f4'],
+  fog:      ['#c2c9cc', '#d5d9da', '#e6e8e6'],
+  sunset:   ['#2f4a78', '#d98a5c', '#f6c987']
+};
+const V = { mi: 0, want: 0, t: 0, wagonDx: 0, bob: 0, crossing: null, flash: 0, drops: [], view: { w: 1, h: 1 } };
+let W = 1, H = 1, DPR = 1;
+
+/* ---- smooth noise for hills ---- */
+function hash1(n) { n |= 0; n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n ^= n >>> 16; return (n >>> 0) / 2147483648 - 1; }
+function vnoise(x, seed) {
+  const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
+  return hash1(i * 57 + seed * 131) * (1 - u) + hash1((i + 1) * 57 + seed * 131) * u;
+}
+const fbm = (x, seed) => vnoise(x, seed) * 0.6 + vnoise(x * 2.1, seed + 7) * 0.28 + vnoise(x * 4.3, seed + 13) * 0.12;
+const rnd = k => (hash1(k) + 1) / 2;   // 0..1 for an integer
+
+function resize() {
+  const r = Kit.sharp(cv); W = r.w; H = r.h; DPR = r.d;
+}
+// the part of the window the landscape fills (the rest is covered by the panel)
+function viewRect() {
+  const dock = document.getElementById('dock');
+  const hide = !dock || dock.hidden || getComputedStyle(dock).display === 'none';
+  const dh = hide ? 0 : Math.min(H * 0.62, dock.getBoundingClientRect().height);
+  return { w: W, h: Math.max(160, H - dh) };
+}
+
+/* ---- the scene ---- */
+function drawScene(dt, opts = {}) {
+  resize();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  V.t += dt;
+  const v = V.view = viewRect(), w = v.w, h = v.h;
+  const regKey = opts.region || (S ? region() : 'prairie'), L = LOOK[regKey] || LOOK.prairie;
+  const wx = opts.sky || (S && S.wx ? S.wx.kind : 'clear');
+  const u = Math.max(3.2, Math.min(h * 0.0105, w * 0.0085));
+  const horizon = h * (opts.horizon || (L.farShape === 'peaks' || L.farShape === 'hood' || L.farShape === 'forest' ? 0.5 : 0.56));
+  const groundY = h * 0.8;
+  const ppm = u * 2.3;   // pixels per mile on the near ground
+  const mi = V.mi;
+
+  // sky
+  const sky = SKY[wx] || SKY.clear, g = ctx.createLinearGradient(0, 0, 0, horizon + 20);
+  g.addColorStop(0, sky[0]); g.addColorStop(0.6, sky[1]); g.addColorStop(1, sky[2]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (wx === 'sunset') { const sx = w * 0.72, sy = horizon - h * 0.06, sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, h * 0.5); sg.addColorStop(0, 'rgba(255,236,180,.95)'); sg.addColorStop(0.08, 'rgba(255,214,140,.8)'); sg.addColorStop(1, 'rgba(255,190,120,0)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, horizon + 40); }
+  else if (wx === 'clear' || wx === 'cloudy') { const sx = w * 0.18, sy = h * 0.16, sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, h * 0.28); sg.addColorStop(0, 'rgba(255,250,228,.9)'); sg.addColorStop(0.12, 'rgba(255,246,214,.55)'); sg.addColorStop(1, 'rgba(255,246,214,0)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, horizon); }
+  clouds(w, horizon, wx, mi);
+
+  // far range
+  farRange(L.farShape, L.far, w, h, horizon, mi * ppm * 0.06, wx);
+  // the landmark ahead (a stop with its own picture), growing as we get close
+  if (!opts.noLandmark && S) landmark(w, h, horizon, u);
+  // middle hills
+  const mo = mi * ppm * 0.32;
+  ctx.fillStyle = shade(L.mid, wx);
+  ctx.beginPath(); ctx.moveTo(0, h);
+  for (let x = 0; x <= w + 8; x += 8) ctx.lineTo(x, horizon + h * 0.05 - fbm((x - mo) / (w * 0.35), 3) * h * 0.06);
+  ctx.lineTo(w, h); ctx.fill();
+  if (L.river) {   // a river along the valley floor
+    ctx.fillStyle = shade(regKey === 'columbia' ? '#5f8fb3' : '#86aac2', wx);
+    ctx.beginPath(); const ry = horizon + h * 0.085;
+    ctx.moveTo(0, ry); for (let x = 0; x <= w + 10; x += 10) ctx.lineTo(x, ry + Math.sin((x - mo * 1.2) / 90) * 2.5);
+    ctx.lineTo(w, ry + h * 0.018); for (let x = w; x >= 0; x -= 10) ctx.lineTo(x, ry + h * 0.018 + Math.sin((x - mo * 1.2) / 70) * 2);
+    ctx.fill();
+  }
+  // tree line or rocks on the middle hills
+  midDeco(regKey, L, w, h, horizon, mo, wx);
+  // near ground
+  const gg = ctx.createLinearGradient(0, horizon + h * 0.06, 0, h);
+  gg.addColorStop(0, shade(L.ground2, wx)); gg.addColorStop(1, shade(L.ground, wx));
+  ctx.fillStyle = gg;
+  ctx.beginPath(); ctx.moveTo(0, h);
+  for (let x = 0; x <= w + 8; x += 8) ctx.lineTo(x, horizon + h * 0.1 - vnoise((x - mi * ppm * 0.6) / (w * 0.5), 5) * h * 0.012);
+  ctx.lineTo(w, h); ctx.fill();
+  // the trail: two wheel ruts worn into the ground
+  if (!opts.noTrail) {
+    ctx.fillStyle = shade(L.trail, wx);
+    ctx.fillRect(0, groundY - u * 1.4, w, u * 5.2);
+    ctx.fillStyle = 'rgba(70,50,30,.18)';
+    ctx.fillRect(0, groundY - u * 0.4, w, u * 0.7); ctx.fillRect(0, groundY + u * 2.4, w, u * 0.7);
+  }
+  // river crossing ahead
+  const rv = S && !opts.noRiver ? riverAhead(u, ppm) : null;
+  if (rv) river(rv, w, h, horizon, groundY, u);
+  // things beside the trail, far side first
+  nearDeco(regKey, L, w, h, groundY, u, ppm, mi, -1, wx);
+  if (opts.train) wagonTrain(w, h, groundY, u, opts.train);
+  else if (!opts.noWagon) {
+    const x = w * (w < 700 ? 0.6 : 0.62) + V.wagonDx;
+    party(x, groundY, u, mi, opts.moving);
+  }
+  nearDeco(regKey, L, w, h, groundY, u, ppm, mi, 1, wx);
+  if (rv && V.crossing) splash(rv, u);
+  weatherFx(wx, w, h, dt, mi);
+  // a soft frame at the bottom edge of the view so the panel sits on it nicely
+  const fg = ctx.createLinearGradient(0, h - 26, 0, h); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(20,14,8,.28)');
+  ctx.fillStyle = fg; ctx.fillRect(0, h - 26, w, 26);
+  if (h < H) { ctx.fillStyle = '#1a2331'; ctx.fillRect(0, h, W, H - h); }
+}
+function shade(hex, wx) {   // dull colors under grey skies, whiten in snow
+  if (wx === 'clear' || wx === 'cloudy' || wx === 'sunset' || !wx) return wx === 'sunset' ? mix(hex, '#ffb27a', 0.18) : hex;
+  const k = { rain: ['#6b7580', 0.25], storm: ['#3f4852', 0.38], snow: ['#eef2f4', 0.45], blizzard: ['#f3f5f6', 0.6], fog: ['#d8dcdc', 0.4] }[wx];
+  return k ? mix(hex, k[0], k[1]) : hex;
+}
+function mix(a, b, t) {
+  const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+function clouds(w, horizon, wx, mi) {
+  const n = wx === 'clear' ? 4 : wx === 'sunset' ? 5 : 8, dark = wx === 'storm' || wx === 'rain';
+  for (let i = 0; i < n; i++) {
+    const span = w + 400, x = ((rnd(i * 31 + 1) * span + V.t * (6 + rnd(i) * 8) + mi * 3) % span) - 200;
+    const y = horizon * (0.12 + rnd(i * 17 + 3) * 0.45), s = 30 + rnd(i * 7) * 50;
+    const col = wx === 'sunset' ? 'rgba(255,214,186,.55)' : dark ? 'rgba(90,100,112,.55)' : wx === 'snow' || wx === 'blizzard' || wx === 'fog' ? 'rgba(240,243,245,.6)' : 'rgba(255,255,255,.78)';
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    for (let k = 0; k < 5; k++) { const cx = x + (k - 2) * s * 0.55, cy = y - Math.sin(k / 4 * Math.PI) * s * 0.32; ctx.moveTo(cx + s * 0.45, cy); ctx.arc(cx, cy, s * (0.32 + Math.sin(k / 4 * Math.PI) * 0.22), 0, 7); }
+    ctx.fill();
+  }
+}
+function farRange(shape, col, w, h, horizon, off, wx) {
+  const c = shade(col, wx);
+  const top = x => {
+    const t = (x - off) / w;
+    switch (shape) {
+      case 'peaks': return horizon - peakAt(x - off, w, h);
+      case 'hood': { const n = fbm(t * 2.2, 21); let y = horizon - h * (0.05 + Math.abs(n) * 0.08); const cx = (0.3 * w + off * 0.15) % (w * 1.6); const d = Math.abs(x - cx) / (h * 0.42); if (d < 1) y = Math.min(y, horizon - h * 0.34 * (1 - d) - h * 0.04); return y; }
+      case 'forest': return horizon - h * (0.05 + fbm(t * 2.5, 31) * 0.09) - Math.abs(vnoise(x / 6, 32)) * h * 0.012;
+      case 'buttes': case 'mesas': case 'plateau': { const n = vnoise(t * (shape === 'plateau' ? 1.5 : 3), 41); const q = n > 0.25 ? 0.13 : n > -0.1 ? 0.07 + (n + 0.1) * 0.15 : 0.035; return horizon - h * q * (shape === 'plateau' ? 0.6 : 1); }
+      case 'cliffs': { const n = vnoise(t * 2.5, 51); return horizon - h * (0.08 + (n > 0 ? 0.08 : 0.03)) - Math.abs(vnoise(t * 14, 52)) * h * 0.01; }
+      default: return horizon - h * (0.025 + fbm(t * 2, 61) * 0.045 + 0.03);
+    }
+  };
+  const fg = ctx.createLinearGradient(0, horizon - h * 0.3, 0, horizon + h * 0.05);
+  fg.addColorStop(0, mix(c, '#ffffff', 0.12)); fg.addColorStop(1, mix(c, '#c9d6dc', 0.35));
+  ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(0, horizon + h * 0.1);
+  for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, top(x));
+  ctx.lineTo(w, horizon + h * 0.1); ctx.fill();
+  if (shape === 'peaks') {   // snow on the tops of the peaks
+    ctx.fillStyle = 'rgba(250,252,255,.88)';
+    const sp = w * 0.16, k0 = Math.floor((0 - off) / sp) - 1, k1 = Math.ceil((w - off) / sp) + 1;
+    for (let k = k0; k <= k1; k++) {
+      const pk = peak(k, sp, h); if (pk.ht < h * 0.17) continue;
+      const px = k * sp + pk.dx + off, cap = h * 0.045, sl = pk.slope;
+      ctx.beginPath(); ctx.moveTo(px, horizon - pk.ht);
+      ctx.lineTo(px + cap / sl, horizon - pk.ht + cap);
+      for (let i = 4; i >= -4; i--) ctx.lineTo(px + i / 4 * cap / sl * 0.9, horizon - pk.ht + cap * (0.75 + 0.25 * Math.abs(Math.sin(i * 1.7 + k))));
+      ctx.lineTo(px - cap / sl, horizon - pk.ht + cap); ctx.fill();
+    }
+  }
+  if (shape === 'hood') {   // snow on the high tops
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0, horizon + h * 0.1);
+    for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, top(x));
+    ctx.lineTo(w, horizon + h * 0.1); ctx.clip();
+    ctx.fillStyle = 'rgba(250,252,255,.85)';
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, horizon - h * (shape === 'hood' ? 0.25 : 0.19) + Math.sin(x / 9) * 3 + vnoise(x / 40, 71) * 8);
+    ctx.lineTo(w, 0); ctx.fill(); ctx.restore();
+  }
+}
+// mountain peaks at regular spacing with their own height and steepness, for a jagged range
+function peak(k, sp, h) { return { ht: h * (0.08 + rnd(k * 31 + 7) * 0.17), dx: (rnd(k * 17 + 3) - 0.5) * sp * 0.5, slope: 0.6 + rnd(k * 23 + 5) * 0.5 }; }
+function peakAt(x, w, h) {
+  const sp = w * 0.16, k0 = Math.floor(x / sp);
+  let best = h * 0.03;
+  for (let k = k0 - 2; k <= k0 + 2; k++) { const p = peak(k, sp, h); best = Math.max(best, p.ht - Math.abs(x - (k * sp + p.dx)) * p.slope); }
+  return best + vnoise(x / 23, 13) * h * 0.006;
+}
+function midDeco(regKey, L, w, h, horizon, mo, wx) {
+  const forest = regKey === 'bluemtns' || regKey === 'cascades' || regKey === 'mountains';
+  const trees = forest || regKey === 'prairie' || regKey === 'oregon';
+  if (!trees) return;
+  const col = shade(forest ? '#2d5240' : '#5f8a4a', wx);
+  ctx.fillStyle = col;
+  const step = forest ? 9 : 22;
+  for (let x = -20; x < w + 20; x += step) {
+    const k = Math.floor((x - (mo % step)) / step) - Math.floor(mo / step);
+    const xx = x + (mo % step);
+    const yb = horizon + h * 0.05 - fbm((xx - mo) / (w * 0.35), 3) * h * 0.06 + 2;
+    if (!forest && rnd(k * 13 + 5) > 0.35) continue;
+    const s = (forest ? 9 : 7) * (0.7 + rnd(k * 7) * 0.6);
+    if (forest) { ctx.beginPath(); ctx.moveTo(xx, yb - s * 2.4); ctx.lineTo(xx + s * 0.75, yb); ctx.lineTo(xx - s * 0.75, yb); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(xx, yb - s, s, 0, 7); ctx.arc(xx + s * 0.8, yb - s * 0.6, s * 0.7, 0, 7); ctx.fill(); }
+  }
+}
+// ground decorations sit at fixed mile marks so they scroll with the trail. side -1: beyond the trail, 1: in front of it
+function nearDeco(regKey, L, w, h, groundY, u, ppm, mi, side, wx) {
+  const sp = 1.15, wagonX = w * (w < 700 ? 0.6 : 0.62);
+  const m0 = mi - (w - wagonX + 60) / ppm, m1 = mi + (wagonX + 60) / ppm;
+  for (let k = Math.floor(m0 / sp); k <= Math.ceil(m1 / sp); k++) {
+    const r1 = rnd(k * 7 + (side > 0 ? 3 : 11)), mpos = k * sp + r1 * sp * 0.8;
+    const x = wagonX + (mi - mpos) * ppm;
+    let kind = L.deco[Math.floor(rnd(k * 5 + side * 2) * L.deco.length)];
+    if ((kind === 'tree' || kind === 'fence') && (side > 0 || rnd(k * 11) > 0.45)) kind = 'grass';   // big things stay back from the trail
+    if (kind === 'pine' && side > 0 && rnd(k * 13) > 0.5) kind = L.deco.includes('fern') ? 'fern' : 'grass';
+    if ((kind === 'skull' || kind === 'bones') && rnd(k * 19) > 0.3) kind = L.deco[0];
+    const y = side < 0 ? groundY - u * (2.6 + rnd(k * 3) * 5) : groundY + u * (5.5 + rnd(k * 3 + 1) * 9);
+    if (y > V.view.h + 10) continue;
+    const s = u * (side < 0 ? 0.8 : 1.15) * (0.75 + rnd(k * 9) * 0.5);
+    decoItem(kind, x, y, s, k, wx);
+  }
+}
+function decoItem(kind, x, y, s, k, wx) {
+  switch (kind) {
+    case 'grass': ctx.strokeStyle = shade('#5d7f3c', wx); ctx.lineWidth = Math.max(1, s * 0.28); ctx.beginPath(); for (let i = -2; i <= 2; i++) { ctx.moveTo(x + i * s * 0.4, y); ctx.quadraticCurveTo(x + i * s * 0.5, y - s * 1.6, x + i * s * 0.9 + s * 0.3, y - s * (2 + rnd(k + i) * 1.2)); } ctx.stroke(); break;
+    case 'flowers': decoItem('grass', x, y, s * 0.8, k, wx); ctx.fillStyle = ['#f2d14b', '#e8794e', '#b98ad6', '#f4f1e8'][k % 4]; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + (i - 1) * s * 0.7, y - s * (1.6 + rnd(k * 3 + i)), s * 0.32, 0, 7); ctx.fill(); } break;
+    case 'sage': ctx.fillStyle = shade('#8a9a7a', wx); ctx.beginPath(); ctx.arc(x, y - s * 0.7, s * 1.1, Math.PI, 0); ctx.arc(x + s * 0.9, y - s * 0.4, s * 0.7, Math.PI, 0); ctx.arc(x - s * 0.9, y - s * 0.4, s * 0.7, Math.PI, 0); ctx.fill(); ctx.fillStyle = shade('#6d7b5e', wx); ctx.fillRect(x - s * 1.4, y - s * 0.3, s * 2.8, s * 0.3); break;
+    case 'rock': ctx.fillStyle = shade('#8b8478', wx); ctx.beginPath(); ctx.moveTo(x - s * 1.6, y); ctx.quadraticCurveTo(x - s * 1.2, y - s * 1.6, x, y - s * 1.5); ctx.quadraticCurveTo(x + s * 1.3, y - s * 1.2, x + s * 1.5, y); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(x - s * 0.4, y - s * 1.1, s * 0.6, s * 0.25, -0.3, 0, 7); ctx.fill(); break;
+    case 'cactus': ctx.fillStyle = shade('#6e8a4e', wx); ctx.beginPath(); ctx.ellipse(x, y - s * 0.7, s * 0.6, s * 0.8, 0.2, 0, 7); ctx.ellipse(x + s * 0.7, y - s * 1.3, s * 0.45, s * 0.6, 0.5, 0, 7); ctx.fill(); break;
+    case 'skull': case 'bones': ctx.fillStyle = '#efe8da'; ctx.beginPath(); ctx.ellipse(x, y - s * 0.4, s * 0.9, s * 0.5, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#efe8da'; ctx.lineWidth = s * 0.28; ctx.beginPath(); ctx.moveTo(x - s * 0.8, y - s * 0.6); ctx.quadraticCurveTo(x - s * 1.6, y - s * 1.2, x - s * 1.3, y - s * 1.8); ctx.moveTo(x + s * 0.8, y - s * 0.6); ctx.quadraticCurveTo(x + s * 1.6, y - s * 1.2, x + s * 1.3, y - s * 1.8); ctx.stroke(); ctx.fillStyle = '#5b4b3a'; ctx.beginPath(); ctx.arc(x - s * 0.3, y - s * 0.5, s * 0.14, 0, 7); ctx.arc(x + s * 0.3, y - s * 0.5, s * 0.14, 0, 7); ctx.fill(); break;
+    case 'tree': { ctx.fillStyle = '#5a4330'; ctx.fillRect(x - s * 0.25, y - s * 4, s * 0.5, s * 4); ctx.fillStyle = shade('#4f7d3e', wx); ctx.beginPath(); ctx.arc(x, y - s * 5, s * 2, 0, 7); ctx.arc(x - s * 1.4, y - s * 4, s * 1.3, 0, 7); ctx.arc(x + s * 1.4, y - s * 4.2, s * 1.4, 0, 7); ctx.fill(); break; }
+    case 'pine': { ctx.fillStyle = '#4a3624'; ctx.fillRect(x - s * 0.22, y - s * 1.2, s * 0.44, s * 1.2); ctx.fillStyle = shade('#2f5a3e', wx); for (let i = 0; i < 3; i++) { const yy = y - s * (1 + i * 1.5), ww = s * (1.9 - i * 0.45); ctx.beginPath(); ctx.moveTo(x, yy - s * 2.2); ctx.lineTo(x + ww, yy); ctx.lineTo(x - ww, yy); ctx.fill(); } if (wx === 'snow' || wx === 'blizzard') { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.moveTo(x, y - s * 5.2); ctx.lineTo(x + s * 0.5, y - s * 4.3); ctx.lineTo(x - s * 0.5, y - s * 4.3); ctx.fill(); } break; }
+    case 'fern': ctx.strokeStyle = shade('#3f6b3c', wx); ctx.lineWidth = s * 0.25; ctx.beginPath(); for (let i = -2; i <= 2; i++) { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + i * s * 0.6, y - s * 1.5, x + i * s * 1.3, y - s * (0.8 + (2 - Math.abs(i)) * 0.4)); } ctx.stroke(); break;
+    case 'stump': ctx.fillStyle = '#6a4f36'; ctx.fillRect(x - s * 0.7, y - s * 1.1, s * 1.4, s * 1.1); ctx.fillStyle = '#c9a777'; ctx.beginPath(); ctx.ellipse(x, y - s * 1.1, s * 0.7, s * 0.25, 0, 0, 7); ctx.fill(); break;
+    case 'fence': ctx.strokeStyle = '#7a5b3c'; ctx.lineWidth = s * 0.3; ctx.beginPath(); ctx.moveTo(x - s * 3, y - s * 1.2); ctx.lineTo(x + s * 3, y - s * 1.4); ctx.moveTo(x - s * 3, y - s * 2.2); ctx.lineTo(x + s * 3, y - s * 2.4); ctx.moveTo(x - s * 2.6, y); ctx.lineTo(x - s * 2.6, y - s * 2.8); ctx.moveTo(x + s * 2.6, y); ctx.lineTo(x + s * 2.6, y - s * 2.9); ctx.stroke(); break;
+  }
+}
+
+/* ---- landmarks on the horizon ---- */
+function landmark(w, h, horizon, u) {
+  let id = null, ahead = 0;
+  if (S.phase === 'trail' && S.to) { id = S.to; ahead = S.legDist - S.leg; }
+  else if (S.phase === 'stop' || S.phase === 'raft' || S.phase === 'store') { id = S.at; ahead = 0; }
+  // the place you just left slides away behind you for the first few miles
+  if (S.phase === 'trail' && S.leg < 14 && !V.crossing) {
+    const pst = STOPS[S.at], part = pst && (pst.art || (pst.kind === 'fort' ? 'fort' : pst.kind === 'town' ? 'town' : null));
+    if (part && part !== 'pass' && part !== 'pines' && part !== 'springs') {
+      const wagonX = w * (w < 700 ? 0.6 : 0.62), k = S.leg / 14;
+      ctx.save(); ctx.globalAlpha = 1 - k * 0.7;
+      drawArt(part, wagonX - w * 0.27 + k * w * 0.75, horizon + h * 0.06 * (1 - k), h * (1 - k * 0.45), 1 - k * 0.5, S.at);
+      ctx.restore();
+    }
+  }
+  if (!id) return;
+  const st = STOPS[id];
+  const art = st.art || (st.kind === 'fort' ? 'fort' : st.kind === 'town' ? 'town' : st.kind === 'end' ? 'farm' : null);
+  if (!art || art === 'pass' || art === 'pines' || art === 'springs' && ahead > 3) return;
+  const range = st.kind === 'landmark' ? 70 : 18;
+  if (ahead > range) return;
+  const k = 1 - ahead / range;   // 0 far away .. 1 here
+  const wagonX = w * (w < 700 ? 0.6 : 0.62);
+  const x = (wagonX - w * 0.32) * k - w * 0.12 * (1 - k) + (st.kind === 'landmark' ? 0 : w * 0.05);
+  const sc = h * (0.45 + 0.55 * k);
+  const base = horizon + h * 0.06 * k;
+  ctx.save(); ctx.globalAlpha = Math.min(1, 0.35 + k);
+  drawArt(art, x, base, sc, k, id);
+  ctx.restore();
+}
+let FLAG = 'us';
+function drawArt(art, x, base, sc, k, id) {
+  FLAG = id ? (STOPS[id].flag || null) : 'us';
+  const haze = c => mix(c, '#c8d4da', 0.45 * (1 - k));
+  switch (art) {
+    case 'chimney': {   // a cone of clay with a thin spire
+      ctx.fillStyle = haze('#b98d63'); ctx.beginPath(); ctx.moveTo(x - sc * 0.26, base); ctx.quadraticCurveTo(x - sc * 0.08, base - sc * 0.16, x - sc * 0.03, base - sc * 0.22); ctx.lineTo(x + sc * 0.03, base - sc * 0.22); ctx.quadraticCurveTo(x + sc * 0.08, base - sc * 0.16, x + sc * 0.26, base); ctx.fill();
+      ctx.fillStyle = haze('#a87a52'); ctx.beginPath(); ctx.moveTo(x - sc * 0.028, base - sc * 0.21); ctx.lineTo(x - sc * 0.018, base - sc * 0.46); ctx.lineTo(x + sc * 0.012, base - sc * 0.47); ctx.lineTo(x + sc * 0.026, base - sc * 0.21); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,215,.25)'; ctx.fillRect(x - sc * 0.016, base - sc * 0.44, sc * 0.008, sc * 0.2); break;
+    }
+    case 'indrock': {   // a long granite whaleback
+      ctx.fillStyle = haze('#9b8f86'); ctx.beginPath(); ctx.moveTo(x - sc * 0.42, base); ctx.bezierCurveTo(x - sc * 0.36, base - sc * 0.16, x + sc * 0.2, base - sc * 0.2, x + sc * 0.4, base); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.moveTo(x - sc * 0.3, base - sc * 0.08); ctx.bezierCurveTo(x - sc * 0.2, base - sc * 0.15, x + sc * 0.1, base - sc * 0.17, x + sc * 0.22, base - sc * 0.1); ctx.lineTo(x + sc * 0.2, base - sc * 0.08); ctx.bezierCurveTo(x, base - sc * 0.13, x - sc * 0.2, base - sc * 0.11, x - sc * 0.3, base - sc * 0.08); ctx.fill();
+      if (k > 0.8) { ctx.fillStyle = 'rgba(60,40,30,.35)'; ctx.font = `${Math.max(8, sc * 0.018)}px serif`; ctx.fillText('J. Hale 1849', x - sc * 0.1, base - sc * 0.06); }
+      break;
+    }
+    case 'dalles': {   // basalt bluffs above the Columbia
+      ctx.fillStyle = haze('#6d6460'); ctx.beginPath(); ctx.moveTo(x - sc * 0.6, base); ctx.lineTo(x - sc * 0.55, base - sc * 0.12); ctx.lineTo(x - sc * 0.2, base - sc * 0.14); ctx.lineTo(x - sc * 0.15, base - sc * 0.09); ctx.lineTo(x + sc * 0.3, base - sc * 0.11); ctx.lineTo(x + sc * 0.35, base); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 9; i++) ctx.fillRect(x - sc * 0.55 + i * sc * 0.09, base - sc * 0.12, sc * 0.008, sc * 0.1); break;
+    }
+    case 'springs': { ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 6; i++) { const t = (V.t * 0.7 + i / 6) % 1; ctx.beginPath(); ctx.arc(x + Math.sin(i * 2.3) * sc * 0.02, base - sc * 0.04 - t * sc * 0.12, sc * (0.008 + t * 0.02), 0, 7); ctx.fill(); } ctx.fillStyle = haze('#c9c3a8'); ctx.beginPath(); ctx.ellipse(x, base, sc * 0.08, sc * 0.015, 0, 0, 7); ctx.fill(); break; }
+    case 'fort': case 'town': case 'farm': {
+      const s = sc * 0.0016 * (0.5 + 0.5 * k);
+      if (art === 'fort') {   // a log stockade with blockhouses and a flag
+        ctx.fillStyle = haze('#7a5a3c'); ctx.fillRect(x - 60 * s * 6, base - 18 * s * 6, 120 * s * 6, 18 * s * 6);
+        ctx.fillStyle = haze('#5e4430'); for (let i = -10; i <= 10; i++) { ctx.beginPath(); ctx.moveTo(x + i * 6 * s * 6 - 3 * s * 6, base - 18 * s * 6); ctx.lineTo(x + i * 6 * s * 6, base - 21 * s * 6); ctx.lineTo(x + i * 6 * s * 6 + 3 * s * 6, base - 18 * s * 6); ctx.fill(); }
+        for (const bx of [-60, 48]) { ctx.fillStyle = haze('#6a4c33'); ctx.fillRect(x + bx * s * 6, base - 30 * s * 6, 12 * s * 6, 30 * s * 6); ctx.fillStyle = haze('#4c3727'); ctx.beginPath(); ctx.moveTo(x + (bx - 2) * s * 6, base - 30 * s * 6); ctx.lineTo(x + (bx + 6) * s * 6, base - 36 * s * 6); ctx.lineTo(x + (bx + 14) * s * 6, base - 30 * s * 6); ctx.fill(); }
+        ctx.strokeStyle = haze('#3a2a1e'); ctx.lineWidth = Math.max(1, s * 6 * 0.8); ctx.beginPath(); ctx.moveTo(x, base - 18 * s * 6); ctx.lineTo(x, base - 46 * s * 6); ctx.stroke();
+        const u6 = s * 6, fx = x, fy = base - 46 * u6, fw = 14 * u6, fh = 8 * u6;
+        if (FLAG === 'hbc') {
+          ctx.fillStyle = '#b8322a'; ctx.fillRect(fx, fy, fw, fh);
+          ctx.fillStyle = '#26407a'; ctx.fillRect(fx, fy, fw * 0.45, fh * 0.5);
+          ctx.fillStyle = '#f2ede2'; ctx.fillRect(fx + fw * 0.19, fy, fw * 0.07, fh * 0.5); ctx.fillRect(fx, fy + fh * 0.21, fw * 0.45, fh * 0.08);
+        } else if (FLAG === 'us') {
+          for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? '#f2ede2' : '#b8322a'; ctx.fillRect(fx, fy + i * fh / 7, fw, fh / 7 + 0.5); }
+          ctx.fillStyle = '#2a4a7a'; ctx.fillRect(fx, fy, fw * 0.42, fh * 4 / 7);
+        }
+      } else {   // houses: the town at the start, a farm at the end
+        const n = art === 'town' ? 7 : 2;
+        for (let i = 0; i < n; i++) {
+          const hx = x + (i - n / 2) * 26 * s * 6, hw = (16 + rnd(i * 5) * 8) * s * 6, hh = (12 + rnd(i * 3) * 10) * s * 6;
+          ctx.fillStyle = haze(['#a8836a', '#8f6b55', '#b49478', '#9b5a43'][i % 4]); ctx.fillRect(hx, base - hh, hw, hh);
+          ctx.fillStyle = haze('#5c4536'); ctx.beginPath(); ctx.moveTo(hx - 2 * s * 6, base - hh); ctx.lineTo(hx + hw / 2, base - hh - 8 * s * 6); ctx.lineTo(hx + hw + 2 * s * 6, base - hh); ctx.fill();
+          ctx.fillStyle = 'rgba(255,240,200,.55)'; ctx.fillRect(hx + hw * 0.3, base - hh * 0.6, hw * 0.18, hh * 0.25);
+        }
+      }
+      break;
+    }
+  }
+}
+
+/* ---- rivers ---- */
+function riverAhead(u, ppm) {
+  let id = null, ahead = 0;
+  if (V.crossing) { id = V.crossing.stop; ahead = 0; }
+  else if (S.phase === 'trail' && S.to && STOPS[S.to].kind === 'river') { id = S.to; ahead = S.legDist - S.leg; }
+  else if (S.phase === 'stop' && STOPS[S.at].kind === 'river') { id = S.at; ahead = 0; }
+  if (!id || ahead > 12) return null;
+  const R = (V.crossing && V.crossing.river) || S.river || STOPS[id].river, w = V.view.w, wagonX = w * (w < 700 ? 0.6 : 0.62);
+  const width = Math.min(w * 0.36, u * (14 + (R.width || 300) / 30));
+  const pairs = Math.max(1, Math.min(3, Math.floor(S.oxen / 2)));
+  const right = wagonX - u * (27 + (pairs - 1) * 15 + 13) - ahead * ppm;   // the near bank, just past the lead oxen
+  return { right, left: right - width, width, depth: R.depth || 3, swift: R.swift || 0.5 };
+}
+function river(rv, w, h, horizon, groundY, u) {
+  const top = horizon + h * 0.075, bot = h + 4;
+  const skew = (y) => (y - top) / (bot - top);
+  const xl = y => rv.left - skew(y) * rv.width * 0.25, xr = y => rv.right + skew(y) * rv.width * 0.25;
+  const g = ctx.createLinearGradient(0, top, 0, bot);
+  g.addColorStop(0, '#9cbfd4'); g.addColorStop(1, rv.depth > 4 ? '#3f6f92' : '#5d8fae');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(xl(top), top); ctx.lineTo(xr(top), top); ctx.lineTo(xr(bot), bot); ctx.lineTo(xl(bot), bot); ctx.fill();
+  // banks
+  ctx.fillStyle = 'rgba(120,96,62,.55)';
+  ctx.beginPath(); ctx.moveTo(xr(top), top); ctx.lineTo(xr(top) + u * 0.8, top); ctx.lineTo(xr(bot) + u * 2.6, bot); ctx.lineTo(xr(bot), bot); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(xl(top), top); ctx.lineTo(xl(top) - u * 0.8, top); ctx.lineTo(xl(bot) - u * 2.6, bot); ctx.lineTo(xl(bot), bot); ctx.fill();
+  // current: streaks drifting toward us
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, u * 0.25);
+  ctx.beginPath();
+  for (let i = 0; i < 26; i++) {
+    const t = ((rnd(i * 3) + V.t * (0.08 + rv.swift * 0.18)) % 1), y = top + (bot - top) * t * t;
+    const x = xl(y) + (xr(y) - xl(y)) * (0.1 + rnd(i * 7) * 0.8), len = u * (1 + t * 3);
+    ctx.moveTo(x - len, y); ctx.lineTo(x + len, y);
+  }
+  ctx.stroke();
+}
+function splash(rv, u) {
+  const c = V.crossing; if (!c) return;
+  const x = V.view.w * (V.view.w < 700 ? 0.6 : 0.62) + V.wagonDx, y = V.view.h * 0.8;
+  if (x > rv.right || x < rv.left - u * 30) return;
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  for (let i = 0; i < 8; i++) { const a = V.t * 6 + i; ctx.beginPath(); ctx.arc(x - u * 30 + (i % 4) * u * 6 + Math.sin(a) * u, y + u * 1.5 - Math.abs(Math.sin(a * 1.3)) * u * 2, u * 0.6, 0, 7); ctx.fill(); }
+}
+
+/* ---- the wagon, the oxen and the people walking with them ---- */
+const OX_COL = [['#6b4a2f', '#4c3420'], ['#8a4f2c', '#6a3a1f'], ['#2f2925', '#1c1714'], ['#cfc3ad', '#a99c84']];
+function party(x, y, u, mi, moving) {
+  const step = moving ? mi * 1.6 : V.t * 0.15;   // legs and wheels follow the miles
+  const sink = V.crossing && V.crossing.inWater ? V.crossing.sink : 0;
+  const bob = V.crossing && V.crossing.float ? Math.sin(V.t * 2.4) * u * 0.6 : 0;
+  ctx.save(); ctx.translate(0, sink * u + bob);
+  // people walk on the near side, a little behind the oxen; the sick ride inside
+  const walkers = S ? S.people.filter(p => !p.dead && !p.ill).slice(0, 4) : [{ name: 'a' }, { name: 'b' }];
+  const pairs = S ? Math.max(S.oxen >= 2 ? 1 : 0, Math.min(3, Math.floor(S.oxen / 2))) : 2;
+  // oxen (farther pair drawn first)
+  for (let i = pairs - 1; i >= 0; i--) {
+    const ox = x - u * (27 + i * 15);
+    ox2(ox - u * 1.5, y - u * 0.9, u * 0.92, step + i * 0.7 + 0.5, (i * 2 + 1) % 4, true);
+    ox2(ox, y, u, step + i * 0.7, (i * 2) % 4, false);
+  }
+  // the tongue and chain
+  if (pairs) { ctx.strokeStyle = '#4a3423'; ctx.lineWidth = u * 0.6; ctx.beginPath(); ctx.moveTo(x - u * 14, y - u * 4.4); ctx.lineTo(x - u * (24 + (pairs - 1) * 15), y - u * 4.8); ctx.stroke(); }
+  wagon(x, y, u, step, sink);
+  walkers.forEach((p, i) => person(x - u * (4 - i * 9.5), y + u * 4.2, u * 0.95, step * 1.3 + i * 1.7, i, moving));
+  ctx.restore();
+}
+function wagon(x, y, u, step, sink) {
+  const wheel = (cx, r) => {
+    ctx.fillStyle = '#2a211a'; ctx.beginPath(); ctx.arc(cx, y - r, r, 0, 7); ctx.fill();
+    ctx.fillStyle = '#b8402c'; ctx.beginPath(); ctx.arc(cx, y - r, r * 0.86, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0)';
+    ctx.strokeStyle = '#7f2a1d'; ctx.lineWidth = Math.max(1, u * 0.45);
+    ctx.beginPath(); ctx.arc(cx, y - r, r * 0.86, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#9a3424'; ctx.lineWidth = Math.max(1, u * 0.38);
+    const a0 = -step * 3.2 / (r / u);
+    ctx.beginPath(); for (let i = 0; i < 12; i++) { const a = a0 + i * Math.PI / 6; ctx.moveTo(cx, y - r); ctx.lineTo(cx + Math.cos(a) * r * 0.84, y - r + Math.sin(a) * r * 0.84); } ctx.stroke();
+    ctx.fillStyle = '#3a2a1e'; ctx.beginPath(); ctx.arc(cx, y - r, r * 0.16, 0, 7); ctx.fill();
+  };
+  // shadow
+  ctx.fillStyle = 'rgba(40,28,16,.18)'; ctx.beginPath(); ctx.ellipse(x + u * 2, y + u * 0.4, u * 22, u * 1.6, 0, 0, 7); ctx.fill();
+  wheel(x + u * 13, u * 6.6);   // the far rear wheel peeks from behind
+  // the box: Prussian blue planks
+  ctx.fillStyle = '#2c4a6e'; ctx.fillRect(x - u * 17, y - u * 13.2, u * 36, u * 6.4);
+  ctx.fillStyle = '#233b58'; ctx.fillRect(x - u * 17, y - u * 8.2, u * 36, u * 1.4);
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - u * 17, y - u * 11); ctx.lineTo(x + u * 19, y - u * 11); ctx.stroke();
+  ctx.fillStyle = '#b8402c'; ctx.fillRect(x - u * 18, y - u * 7.4, u * 38, u * 1.1);   // the running gear
+  // the bonnet: muslin stretched over hickory bows, flaring at both ends
+  const top = y - u * 26;
+  const bg = ctx.createLinearGradient(0, top, 0, y - u * 13);
+  bg.addColorStop(0, '#f7f1e3'); bg.addColorStop(1, '#ddd2bb');
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.moveTo(x - u * 16, y - u * 13);
+  ctx.bezierCurveTo(x - u * 21, y - u * 19, x - u * 20, top + u * 0.5, x - u * 14, top);
+  ctx.bezierCurveTo(x - u * 4, top - u * 2, x + u * 9, top - u * 2, x + u * 16, top + u * 0.4);
+  ctx.bezierCurveTo(x + u * 22, top + u * 1, x + u * 22, y - u * 19, x + u * 18, y - u * 13);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,70,40,.35)'; ctx.lineWidth = Math.max(1, u * 0.3); ctx.stroke();
+  // the bows show through the cloth
+  ctx.strokeStyle = 'rgba(120,96,60,.22)'; ctx.lineWidth = Math.max(1, u * 0.45);
+  ctx.beginPath(); for (const bx of [-9, -2, 5, 12]) { ctx.moveTo(x + u * bx, y - u * 13.2); ctx.quadraticCurveTo(x + u * (bx + 0.5), top - u * 0.2, x + u * (bx + 1), top - u * 0.6); } ctx.stroke();
+  // the puckered opening at the back
+  ctx.fillStyle = '#3b2c1e'; ctx.beginPath(); ctx.ellipse(x + u * 19.2, y - u * 19, u * 1.3, u * 4.2, 0, 0, 7); ctx.fill();
+  wheel(x + u * 12, u * 7.2); wheel(x - u * 12, u * 5.6);
+  // water line when fording
+  if (sink > 0.5) { ctx.fillStyle = 'rgba(80,130,165,.75)'; ctx.fillRect(x - u * 22, y - sink * u * 0.9, u * 46, sink * u * 0.9 + u); }
+}
+function ox2(x, y, u, step, c, far) {
+  const [col, dark] = OX_COL[c];
+  const leg = (lx, ph) => { const s = Math.sin(ph) * u * 1.4; ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(lx - u * 0.7, y - u * 5.6); ctx.lineTo(lx + u * 0.7, y - u * 5.6); ctx.lineTo(lx + s * 0.5 + u * 0.55, y); ctx.lineTo(lx + s * 0.5 - u * 0.55, y); ctx.fill(); };
+  const ph = step * 4;
+  leg(x - u * 4.5, ph); leg(x + u * 4.6, ph + Math.PI);
+  ctx.fillStyle = far ? dark : col;
+  ctx.beginPath(); ctx.ellipse(x, y - u * 8, u * 7.6, u * 3.6, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x - u * 6.5, y - u * 9.2, u * 2.6, u * 2.8, 0, 0, 7); ctx.fill();   // shoulders
+  // head, low and forward under the yoke
+  ctx.beginPath(); ctx.ellipse(x - u * 9.6, y - u * 8.2, u * 1.6, u * 2.2, 0.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8dcc4'; ctx.beginPath(); ctx.moveTo(x - u * 10.3, y - u * 10.2); ctx.quadraticCurveTo(x - u * 12, y - u * 12.4, x - u * 10.6, y - u * 13.2); ctx.lineTo(x - u * 10, y - u * 10.4); ctx.fill();
+  if (!far) {
+    leg(x - u * 3.6, ph + Math.PI); leg(x + u * 5.4, ph);
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(x + u * 1, y - u * 10, u * 5, u * 1.2, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = dark; ctx.lineWidth = u * 0.5; ctx.beginPath(); ctx.moveTo(x + u * 7.2, y - u * 8.8); ctx.quadraticCurveTo(x + u * 8.6, y - u * 6 + Math.sin(step * 3) * u * 0.6, x + u * 8.2, y - u * 4); ctx.stroke();
+    ctx.fillStyle = '#6b4b2c'; ctx.fillRect(x - u * 9, y - u * 12.2, u * 2.4, u * 6.4);   // the yoke
+    ctx.fillStyle = '#1b1410'; ctx.beginPath(); ctx.arc(x - u * 10.4, y - u * 8.8, u * 0.32, 0, 7); ctx.fill();
+  }
+}
+const CLOTH = ['#3d4f73', '#6b4a35', '#7a3b30', '#55634a', '#806a4e', '#4a3f5c'], SKIN = ['#e2b892', '#c99470', '#a8754f', '#e8c4a2'];
+function person(x, y, u, step, i, moving) {
+  const ph = moving ? step * 3.5 : 0, sw = Math.sin(ph) * u * 1.3;
+  const cloth = CLOTH[(i * 3 + 1) % CLOTH.length], skin = SKIN[i % SKIN.length], dress = i % 2 === 1;
+  ctx.strokeStyle = '#2a211a'; ctx.lineWidth = u * 0.9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y - u * 5); ctx.lineTo(x + sw, y); ctx.moveTo(x, y - u * 5); ctx.lineTo(x - sw, y); ctx.stroke();
+  ctx.fillStyle = cloth;
+  if (dress) { ctx.beginPath(); ctx.moveTo(x - u * 1.3, y - u * 9.4); ctx.lineTo(x + u * 1.3, y - u * 9.4); ctx.lineTo(x + u * 2.4, y - u * 2.2); ctx.lineTo(x - u * 2.4, y - u * 2.2); ctx.fill(); }
+  else ctx.fillRect(x - u * 1.3, y - u * 9.6, u * 2.6, u * 5);
+  ctx.strokeStyle = cloth; ctx.lineWidth = u * 0.8; ctx.beginPath(); ctx.moveTo(x, y - u * 8.8); ctx.lineTo(x - sw * 0.7, y - u * 5.6); ctx.stroke();
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x, y - u * 11, u * 1.35, 0, 7); ctx.fill();
+  if (dress) { ctx.fillStyle = '#efe6d2'; ctx.beginPath(); ctx.arc(x + u * 0.3, y - u * 11.3, u * 1.6, Math.PI * 0.6, Math.PI * 2.2); ctx.fill(); ctx.fillRect(x - u * 1.7, y - u * 12, u * 1, u * 2); }
+  else { ctx.fillStyle = '#3a2b20'; ctx.fillRect(x - u * 2.2, y - u * 12.2, u * 4.4, u * 0.6); ctx.fillRect(x - u * 1.2, y - u * 13.6, u * 2.4, u * 1.5); }
+  ctx.lineCap = 'butt';
+}
+// the title picture: a line of wagons crossing the prairie
+function wagonTrain(w, h, groundY, u, n) {
+  // a line of wagons crossing a rise, far enough off to leave room for the title
+  const wide = w > 760;
+  for (let i = n - 1; i >= 0; i--) {
+    const s = u * (wide ? 0.42 + i * 0.1 : 0.4 + i * 0.08), span = w * (wide ? 0.62 : 1.1) + 300;
+    const x = (wide ? w * 0.4 : -150) + (((span * (0.15 + i * 0.36) - V.t * 7 * (0.7 + i * 0.12)) % span) + span) % span;
+    const y = groundY - h * (wide ? 0.035 : 0.05) * (n - 1 - i) - (wide ? h * 0.02 : h * 0.12);
+    const fade = wide ? clamp((x - w * 0.42) / (w * 0.12), 0, 1) : 1;
+    if (fade <= 0) continue;
+    ctx.save(); ctx.globalAlpha = (0.65 + i * 0.12) * fade;
+    ox2(x - s * 27, y, s, V.t * 1.2 + i, i % 4, false); ox2(x - s * 42, y, s, V.t * 1.2 + i + 1, (i + 2) % 4, false);
+    ctx.strokeStyle = '#4a3423'; ctx.lineWidth = s * 0.6; ctx.beginPath(); ctx.moveTo(x - s * 14, y - s * 4.4); ctx.lineTo(x - s * 39, y - s * 4.8); ctx.stroke();
+    wagon(x, y, s, V.t * 1.2 + i, 0);
+    if (i === n - 1) { person(x - s * 3, y + s * 4, s, V.t * 3, 0, true); person(x + s * 7, y + s * 4.4, s, V.t * 3 + 1, 1, true); }
+    ctx.restore();
+  }
+}
+
+/* ---- weather ---- */
+function weatherFx(wx, w, h, dt, mi) {
+  if (wx === 'rain' || wx === 'storm') {
+    ctx.strokeStyle = wx === 'storm' ? 'rgba(220,228,236,.45)' : 'rgba(220,228,236,.35)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    const n = wx === 'storm' ? 220 : 120;
+    for (let i = 0; i < n; i++) { const x = (rnd(i * 13) * w + V.t * 120 + i * 7) % (w + 40) - 20, y = (rnd(i * 29) * h + V.t * 700) % h; ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 14); }
+    ctx.stroke();
+    if (wx === 'storm') { if (V.flash <= 0 && Math.random() < dt * 0.25) V.flash = 0.2; if (V.flash > 0) { V.flash -= dt; ctx.fillStyle = `rgba(255,255,255,${V.flash * 1.6})`; ctx.fillRect(0, 0, w, h); } }
+  } else if (wx === 'snow' || wx === 'blizzard') {
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    const n = wx === 'blizzard' ? 360 : 140, sp = wx === 'blizzard' ? 160 : 40;
+    for (let i = 0; i < n; i++) { const x = (rnd(i * 17) * w + V.t * sp + Math.sin(V.t + i) * 10) % w, y = (rnd(i * 41) * h + V.t * (40 + rnd(i) * 40)) % h; ctx.beginPath(); ctx.arc(x, y, 1 + rnd(i * 3) * 1.6, 0, 7); ctx.fill(); }
+    if (wx === 'blizzard') { ctx.fillStyle = 'rgba(240,244,247,.35)'; ctx.fillRect(0, 0, w, h); }
+  } else if (wx === 'fog') {
+    const g = ctx.createLinearGradient(0, h * 0.3, 0, h); g.addColorStop(0, 'rgba(225,229,230,.25)'); g.addColorStop(0.5, 'rgba(225,229,230,.6)'); g.addColorStop(1, 'rgba(225,229,230,.3)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
+}
+
+/* ================= hunting ================= */
+const HUNT = { on: false, t: 0, dur: 40, animals: [], puffs: [], tags: [], kills: [], aim: { x: 0, y: 0 }, bullets: 0, meat: 0, cap: 0 };
+const LANES = [{ z: 0.5, y: 0.3 }, { z: 0.72, y: 0.56 }, { z: 1, y: 0.86 }];
+const HUNT_HORIZON = 0.42;
+function carryCap() {
+  const able = living().filter(p => !p.ill && p.hp > 25).length;
+  return (S.leader === 'trapper' ? 50 : 32) * Math.max(1, able) + 40;
+}
+function huntKey() { return (S.phase === 'trail' ? S.to : S.at) + ':' + region(); }
+function startHunt(done) {
+  const reg = REGIONS[region()];
+  Object.assign(HUNT, {
+    on: true, done, t: 0, dur: S.leader === 'trapper' ? 55 : 40, region: region(), game: reg.game,
+    cap: carryCap(), bullets: S.bullets, shots: 0, hits: 0, meat: 0, kills: [], animals: [], puffs: [], tags: [],
+    aim: { x: V.view.w * 0.5, y: V.view.h * 0.62 }, reload: 0, spawnT: 0.4, scarce: 1 / (1 + 0.45 * (S.hunted[huntKey()] || 0)),
+    over: false, recoil: 0
+  });
+  S.hunted[huntKey()] = (S.hunted[huntKey()] || 0) + 1;
+}
+function spawnAnimal() {
+  const w = V.view.w, type = HUNT.game[Math.floor(Math.random() * HUNT.game.length)], G = GAME[type];
+  const lane = G.fly ? Math.floor(Math.random() * 3) : type === 'bison' || type === 'elk' ? (Math.random() < 0.6 ? 0 : 1) : Math.floor(Math.random() * 3);
+  const dir = Math.random() < 0.5 ? 1 : -1, n = G.herd ? G.herd[0] + Math.floor(Math.random() * (G.herd[1] - G.herd[0] + 1)) : 1;
+  for (let i = 0; i < n; i++) {
+    const z = LANES[lane].z;
+    HUNT.animals.push({
+      type, lane, z, dir, hp: G.hp, dead: false, fall: 0, x: dir > 0 ? -80 - i * 70 * z - Math.random() * 30 : w + 80 + i * 70 * z + Math.random() * 30,
+      v: G.spd * w * z * (0.85 + Math.random() * 0.3), spook: 1, graze: 0, nextGraze: 1 + Math.random() * 3, ph: Math.random() * 6, fy: 0
+    });
+  }
+}
+function huntStep(dt) {
+  const H = HUNT, w = V.view.w;
+  if (!H.on || H.over) return;
+  H.t += dt; H.reload = Math.max(0, H.reload - dt); H.recoil = Math.max(0, H.recoil - dt * 4);
+  if ((H.spawnT -= dt) <= 0) { spawnAnimal(); H.spawnT = (1.3 + Math.random() * 1.6) / H.scarce; }
+  for (const a of H.animals) {
+    const G = GAME[a.type];
+    if (a.dead) { a.fall = Math.min(1, a.fall + dt * 4); continue; }
+    a.ph += dt * (G.hop ? 9 : 12) * a.spook;
+    if (a.graze > 0) { a.graze -= dt; continue; }
+    if ((a.nextGraze -= dt) <= 0 && !G.fly && a.spook < 1.5) { a.graze = 0.8 + Math.random() * 1.6; a.nextGraze = 2 + Math.random() * 4; }
+    a.x += a.dir * a.v * a.spook * dt;
+    if (G.fly) a.fy = Math.sin(a.ph * 0.5) * 18 * a.z - 30 * a.z;
+  }
+  H.animals = H.animals.filter(a => a.dead || (a.x > -260 && a.x < w + 260));
+  // keys move the sights too
+  const sp = V.view.h * 0.9 * dt, K = Kit.keys;
+  if (K.has('ArrowLeft') || K.has('KeyA')) H.aim.x -= sp; if (K.has('ArrowRight') || K.has('KeyD')) H.aim.x += sp;
+  if (K.has('ArrowUp') || K.has('KeyW')) H.aim.y -= sp; if (K.has('ArrowDown') || K.has('KeyS')) H.aim.y += sp;
+  H.aim.x = clamp(H.aim.x, 0, w); H.aim.y = clamp(H.aim.y, 0, V.view.h);
+  for (const p of H.puffs) p.t += dt;
+  H.puffs = H.puffs.filter(p => p.t < 0.8);
+  for (const g of H.tags) g.t += dt;
+  H.tags = H.tags.filter(g => g.t < 1.4);
+  if (H.t >= H.dur || (H.bullets <= 0 && H.reload <= 0)) endHunt();
+}
+function animalBox(a) {   // body center and radii on screen
+  const h = V.view.h, G = GAME[a.type], L = Math.min(h * 0.1, V.view.w * (V.view.w < 600 ? 0.12 : 0.075)) * a.z, horizon = h * HUNT_HORIZON;
+  const y = horizon + (h - horizon) * LANES[a.lane].y + (G.fly ? a.fy : 0);
+  const len = G.size * L, tall = len * (a.type === 'bison' || a.type === 'bear' ? 0.5 : G.fly ? 0.55 : a.type === 'rabbit' ? 0.6 : 0.42);
+  return { x: a.x, y: y - tall * 0.9, rx: len * 0.55, ry: tall * 0.75, feet: y, len, tall };
+}
+function shoot(x, y) {
+  const H = HUNT;
+  if (!H.on || H.over || H.reload > 0 || H.bullets <= 0) return;
+  H.aim.x = x; H.aim.y = y;
+  H.bullets--; H.shots++; H.reload = 0.55; H.recoil = 1;
+  Kit.noise({ t: 0.28, v: 0.5, f: 2400, f2: 160 }); Kit.tone({ f: 90, f2: 40, t: 0.18, v: 0.25, type: 'sine' });
+  const order = H.animals.filter(a => !a.dead).sort((a, b) => b.z - a.z);
+  let hit = null;
+  for (const a of order) { const b = animalBox(a); const dx = (x - b.x) / b.rx, dy = (y - b.y) / b.ry; if (dx * dx + dy * dy <= 1) { hit = a; break; } }
+  for (const a of H.animals) if (!a.dead && Math.abs(a.x - x) < V.view.w * 0.25) { a.spook = Math.min(2.4, a.spook + 0.8); a.graze = 0; }
+  if (hit) {
+    H.hits++;
+    if (--hit.hp <= 0) {
+      hit.dead = true; const G = GAME[hit.type]; H.meat += G.lbs; H.kills.push(hit.type);
+      H.tags.push({ x: hit.x, y: animalBox(hit).y - 20, t: 0, text: `+${G.lbs} lbs` });
+      Kit.tone({ f: 520, t: 0.08, v: 0.1, type: 'triangle', delay: 0.05 });
+    } else { hit.spook = 2.4; H.tags.push({ x: hit.x, y: animalBox(hit).y - 20, t: 0, text: 'Hit!' }); }
+  } else H.puffs.push({ x, y: Math.max(y, V.view.h * (HUNT_HORIZON + 0.06)), t: 0 });
+}
+function endHunt() {
+  const H = HUNT; if (H.over) return;
+  H.over = true;
+  const used = H.shots, got = Math.min(H.meat, H.cap);
+  S.bullets = Math.max(0, S.bullets - used); S.food += got;
+  S.stats.meat += got; S.stats.shots += used; S.stats.hits += H.hits;
+  S.stats.bison += H.kills.filter(k => k === 'bison').length;
+  if (H.kills.length >= 5) S.stats.sharp = true;
+  if (H.kills.includes('bear')) S.stats.bear = true;
+  const names = {}; H.kills.forEach(k => names[k] = (names[k] || 0) + 1);
+  const plural = nm => ['bison', 'deer', 'elk', 'pronghorn', 'sage grouse'].includes(nm) ? nm : nm + 's';
+  const list = Object.entries(names).map(([k, n]) => n > 1 ? `${n} ${plural(GAME[k].name)}` : `${/^[aeiou]/.test(GAME[k].name) ? 'an' : 'a'} ${GAME[k].name}`);
+  const said = list.length ? list.slice(0, -1).join(', ') + (list.length > 1 ? ' and ' : '') + list[list.length - 1] : '';
+  note(H.kills.length ? `Went hunting. Shot ${said} and brought back ${num(got)} pounds of meat.` : 'Went hunting and came back with nothing.', H.kills.length ? 'good' : '');
+  const out = simulateDay('hunt');
+  H.result = { kills: H.kills.length, said, meat: H.meat, got, cap: H.cap, shots: used, out };
+  setTimeout(() => { H.on = false; H.done && H.done(H.result); }, 700);
+}
+function drawHunt(dt) {
+  const H = HUNT;
+  drawScene(dt, { noWagon: true, noLandmark: true, noRiver: true, noTrail: true, region: H.region, horizon: HUNT_HORIZON });
+  const h = V.view.h;
+  // animals, far lane first
+  for (const lane of [0, 1, 2]) for (const a of H.animals) if (a.lane === lane) drawAnimal(a);
+  // tall grass in front for depth
+  ctx.fillStyle = 'rgba(70,90,40,.55)';
+  for (let x = 0; x < V.view.w; x += 7) { const k = Math.floor(x / 7); ctx.fillRect(x, h - 10 - rnd(k) * 16, 2.5, 30); }
+  for (const p of H.puffs) { ctx.fillStyle = `rgba(150,125,90,${0.6 * (1 - p.t / 0.8)})`; ctx.beginPath(); ctx.arc(p.x, p.y, 6 + p.t * 22, 0, 7); ctx.fill(); }
+  ctx.font = `600 ${Math.max(14, h * 0.028)}px Fell, Georgia, serif`; ctx.textAlign = 'center';
+  for (const g of H.tags) { ctx.fillStyle = `rgba(255,248,230,${1 - g.t / 1.4})`; ctx.strokeStyle = `rgba(30,20,10,${0.7 * (1 - g.t / 1.4)})`; ctx.lineWidth = 3; ctx.strokeText(g.text, g.x, g.y - g.t * 30); ctx.fillText(g.text, g.x, g.y - g.t * 30); }
+  ctx.textAlign = 'left';
+  // the sights
+  const a = H.aim, r = Math.max(14, h * 0.035) * (1 + H.recoil * 0.4);
+  ctx.strokeStyle = H.reload > 0 ? 'rgba(255,240,220,.45)' : 'rgba(255,244,226,.95)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, 7); ctx.moveTo(a.x - r * 1.6, a.y); ctx.lineTo(a.x - r * 0.4, a.y); ctx.moveTo(a.x + r * 0.4, a.y); ctx.lineTo(a.x + r * 1.6, a.y);
+  ctx.moveTo(a.x, a.y - r * 1.6); ctx.lineTo(a.x, a.y - r * 0.4); ctx.moveTo(a.x, a.y + r * 0.4); ctx.lineTo(a.x, a.y + r * 1.6); ctx.stroke();
+  ctx.strokeStyle = 'rgba(30,20,10,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(a.x, a.y, r + 1.5, 0, 7); ctx.stroke();
+  if (H.recoil > 0.6) { ctx.fillStyle = `rgba(255,236,190,${(H.recoil - 0.6) * 1.5})`; ctx.fillRect(0, 0, V.view.w, h); }
+}
+function drawAnimal(a) {
+  const G = GAME[a.type], b = animalBox(a), L = b.len, T = b.tall, ph = a.graze > 0 ? 0 : a.ph;
+  ctx.save(); ctx.translate(b.x, b.feet);
+  if (a.dead) { ctx.translate(0, -T * 0.25 * a.fall); ctx.rotate(a.dir * a.fall * Math.PI / 2 * 0.95); }
+  ctx.scale(a.dir, 1);
+  ctx.fillStyle = 'rgba(40,30,15,.2)'; if (!G.fly) { ctx.beginPath(); ctx.ellipse(0, 0, L * 0.5, L * 0.06, 0, 0, 7); ctx.fill(); }
+  const leg = (lx, p, len, w, col) => { const s = Math.sin(p) * len * 0.35; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lx, -len); ctx.lineTo(lx + s, 0); ctx.stroke(); };
+  switch (a.type) {
+    case 'bison': {
+      const lg = T * 0.45;
+      leg(-L * 0.3, ph + 3, lg, L * 0.07, '#2c1f15'); leg(L * 0.28, ph, lg, L * 0.08, '#2c1f15');
+      ctx.fillStyle = '#4a3322'; ctx.beginPath(); ctx.ellipse(-L * 0.08, -lg - T * 0.28, L * 0.42, T * 0.36, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#382619'; ctx.beginPath(); ctx.ellipse(L * 0.18, -lg - T * 0.42, L * 0.26, T * 0.5, -0.2, 0, 7); ctx.fill();   // shaggy hump
+      ctx.beginPath(); ctx.ellipse(L * 0.42, -lg - T * 0.12, L * 0.13, T * 0.26, 0.3, 0, 7); ctx.fill();   // head, low
+      ctx.strokeStyle = '#d9cdb5'; ctx.lineWidth = L * 0.025; ctx.beginPath(); ctx.moveTo(L * 0.44, -lg - T * 0.33); ctx.quadraticCurveTo(L * 0.52, -lg - T * 0.46, L * 0.47, -lg - T * 0.5); ctx.stroke();
+      leg(-L * 0.38, ph, lg, L * 0.07, '#3a281b'); leg(L * 0.2, ph + 3, lg, L * 0.08, '#3a281b');
+      ctx.strokeStyle = '#2c1f15'; ctx.lineWidth = L * 0.03; ctx.beginPath(); ctx.moveTo(-L * 0.48, -lg - T * 0.4); ctx.quadraticCurveTo(-L * 0.56, -lg - T * 0.2, -L * 0.52, -lg); ctx.stroke();
+      break;
+    }
+    case 'bear': {
+      const lg = T * 0.38;
+      leg(-L * 0.28, ph + 3, lg, L * 0.12, '#251a14'); leg(L * 0.25, ph, lg, L * 0.12, '#251a14');
+      ctx.fillStyle = '#3b2a20'; ctx.beginPath(); ctx.ellipse(0, -lg - T * 0.32, L * 0.45, T * 0.42, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(L * 0.45, -lg - T * 0.3, L * 0.16, T * 0.24, 0.2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(L * 0.42, -lg - T * 0.55, L * 0.05, 0, 7); ctx.fill();
+      ctx.fillStyle = '#6b5240'; ctx.beginPath(); ctx.ellipse(L * 0.58, -lg - T * 0.24, L * 0.06, T * 0.09, 0, 0, 7); ctx.fill();
+      leg(-L * 0.36, ph, lg, L * 0.12, '#33241b'); leg(L * 0.18, ph + 3, lg, L * 0.12, '#33241b');
+      break;
+    }
+    case 'elk': case 'deer': case 'antelope': {
+      const elk = a.type === 'elk', ant = a.type === 'antelope', lg = T * 0.62;
+      const body = elk ? '#9a7350' : ant ? '#c68a4e' : '#a77a52', dark = elk ? '#5a3f2a' : ant ? '#7a5030' : '#6e4d33';
+      leg(-L * 0.3, ph + 3, lg, L * 0.045, dark); leg(L * 0.26, ph, lg, L * 0.045, dark);
+      ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(-L * 0.02, -lg - T * 0.18, L * 0.38, T * 0.24, 0, 0, 7); ctx.fill();
+      if (ant) { ctx.fillStyle = '#f3ebdd'; ctx.beginPath(); ctx.ellipse(-L * 0.05, -lg - T * 0.06, L * 0.3, T * 0.1, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-L * 0.36, -lg - T * 0.18, L * 0.07, T * 0.14, 0, 0, 7); ctx.fill(); }
+      ctx.fillStyle = elk ? dark : body;
+      ctx.beginPath(); ctx.moveTo(L * 0.24, -lg - T * 0.3); ctx.lineTo(L * 0.4, -lg - T * 0.78); ctx.lineTo(L * 0.5, -lg - T * 0.72); ctx.lineTo(L * 0.38, -lg - T * 0.12); ctx.fill();   // neck
+      ctx.beginPath(); ctx.ellipse(L * 0.5, -lg - T * 0.76, L * 0.1, T * 0.09, 0.4, 0, 7); ctx.fill();   // head
+      if (elk || (a.type === 'deer' && a.ph % 2 > 1)) {
+        ctx.strokeStyle = elk ? '#e3d3b4' : '#cdb48d'; ctx.lineWidth = L * 0.018; ctx.beginPath();
+        const s = elk ? 1.6 : 1; ctx.moveTo(L * 0.46, -lg - T * 0.84); ctx.lineTo(L * 0.36, -lg - T * (0.84 + 0.4 * s)); ctx.moveTo(L * 0.4, -lg - T * (0.84 + 0.2 * s)); ctx.lineTo(L * 0.5, -lg - T * (0.84 + 0.36 * s)); ctx.moveTo(L * 0.38, -lg - T * (0.84 + 0.32 * s)); ctx.lineTo(L * 0.3, -lg - T * (0.84 + 0.5 * s)); ctx.stroke();
+      }
+      if (ant) { ctx.strokeStyle = '#1b1410'; ctx.lineWidth = L * 0.02; ctx.beginPath(); ctx.moveTo(L * 0.49, -lg - T * 0.84); ctx.lineTo(L * 0.47, -lg - T * 1.05); ctx.stroke(); }
+      if (a.type === 'deer') { ctx.fillStyle = '#fbf6ec'; ctx.beginPath(); ctx.ellipse(-L * 0.42, -lg - T * 0.3, L * 0.06, T * 0.1, -0.5, 0, 7); ctx.fill(); }
+      leg(-L * 0.36, ph, lg, L * 0.045, body); leg(L * 0.2, ph + 3, lg, L * 0.045, body);
+      break;
+    }
+    case 'rabbit': {
+      const hop = Math.abs(Math.sin(ph * 0.5)) * T * 0.8;
+      ctx.translate(0, -hop);
+      ctx.fillStyle = '#8a7a66'; ctx.beginPath(); ctx.ellipse(0, -T * 0.45, L * 0.45, T * 0.42, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(L * 0.38, -T * 0.75, L * 0.2, T * 0.26, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(L * 0.32, -T * 1.25, L * 0.07, T * 0.36, -0.3, 0, 7); ctx.fill();
+      ctx.fillStyle = '#f2ece2'; ctx.beginPath(); ctx.arc(-L * 0.45, -T * 0.5, L * 0.1, 0, 7); ctx.fill();
+      break;
+    }
+    case 'turkey': {
+      const lg = T * 0.4;
+      leg(-L * 0.05, ph, lg, L * 0.03, '#7a5a3a'); leg(L * 0.08, ph + 3, lg, L * 0.03, '#7a5a3a');
+      ctx.fillStyle = '#4b3a2b'; ctx.beginPath(); ctx.ellipse(0, -lg - T * 0.3, L * 0.42, T * 0.34, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#5e4a35'; ctx.beginPath(); ctx.ellipse(-L * 0.42, -lg - T * 0.45, L * 0.14, T * 0.42, -0.4, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#8fa3b5'; ctx.lineWidth = L * 0.06; ctx.beginPath(); ctx.moveTo(L * 0.3, -lg - T * 0.45); ctx.lineTo(L * 0.42, -lg - T * 0.95); ctx.stroke();
+      ctx.fillStyle = '#c8473a'; ctx.beginPath(); ctx.arc(L * 0.44, -lg - T * 0.92, L * 0.06, 0, 7); ctx.fill();
+      break;
+    }
+    case 'grouse': case 'bird': {
+      const flap = Math.sin(ph * 2.2);
+      ctx.fillStyle = a.type === 'grouse' ? '#6f6656' : '#8a7356';
+      ctx.beginPath(); ctx.ellipse(0, -T * 0.6, L * 0.42, T * 0.4, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(L * 0.38, -T * 0.85, L * 0.15, 0, 7); ctx.fill();
+      ctx.fillStyle = a.type === 'grouse' ? '#4f483c' : '#6b5640';
+      ctx.beginPath(); ctx.moveTo(-L * 0.1, -T * 0.7); ctx.lineTo(L * 0.15, -T * 0.7); ctx.lineTo(-L * 0.05, -T * (0.7 + 0.9 * flap)); ctx.fill();
+      ctx.fillStyle = '#d9a640'; ctx.beginPath(); ctx.moveTo(L * 0.5, -T * 0.86); ctx.lineTo(L * 0.62, -T * 0.82); ctx.lineTo(L * 0.5, -T * 0.78); ctx.fill();
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+/* ================= rafting the Columbia ================= */
+const RAFT = { on: false, d: 0, x: 0, vx: 0, hits: 0, things: [], foam: [], tilt: 0, shake: 0, touchX: null };
+const RAFT_LEN = 2400;   // how far down the river, in river units
+function startRaft(done) {
+  Object.assign(RAFT, { on: true, done, d: 0, x: 0, vx: 0, hits: 0, hurt: 0, things: [], nextAt: 60, shake: 0, over: false, foam: [], tilt: 0, touchX: null });
+}
+function riverEdges(d) {   // left and right banks (as fractions of the width) at a distance down the river
+  const n = vnoise(d / 260, 91) * 0.07 + vnoise(d / 90, 92) * 0.025;
+  const narrow = 0.04 * Math.max(0, Math.sin(d / 420));
+  return [0.2 + n + narrow, 0.8 + n - narrow];
+}
+function raftStep(dt) {
+  const R = RAFT, w = V.view.w, h = V.view.h;
+  if (!R.on || R.over) return;
+  const speed = 62 + Math.min(40, R.d / 50);
+  R.d += speed * dt;
+  // steering: keys, or hold a side of the screen
+  const K = Kit.keys; let steer = 0;
+  if (K.has('ArrowLeft') || K.has('KeyA')) steer -= 1;
+  if (K.has('ArrowRight') || K.has('KeyD')) steer += 1;
+  if (R.touchX != null) steer = R.touchX < w * 0.5 ? -1 : 1;
+  R.vx += steer * 2.2 * dt; R.vx *= Math.pow(0.18, dt);
+  // the current pulls toward the middle of the river, and rapids shove you around
+  const [l, r] = riverEdges(R.d + h * 0.28);
+  const mid = (l + r) / 2 - 0.5;
+  R.vx += (mid - R.x) * 0.35 * dt;
+  R.x += R.vx * dt;
+  R.tilt = clamp(R.vx * 1.2, -0.35, 0.35);
+  const xPix = (0.5 + R.x) * w;
+  if (xPix < l * w + w * 0.04) { R.x = l + 0.04 - 0.5; R.vx = Math.abs(R.vx) * 0.4; bump('bank'); }
+  if (xPix > r * w - w * 0.04) { R.x = r - 0.04 - 0.5; R.vx = -Math.abs(R.vx) * 0.4; bump('bank'); }
+  // what's in the water ahead
+  while (R.nextAt < R.d + h * 1.2) {
+    const at = R.nextAt, [a, b] = riverEdges(at), k = Math.random();
+    const kind = k < 0.55 ? 'rock' : k < 0.72 ? 'whirl' : k < 0.86 ? 'log' : 'rapid';
+    R.things.push({ kind, d: at, x: a + 0.06 + Math.random() * (b - a - 0.12), r: kind === 'rock' ? 0.03 + Math.random() * 0.03 : kind === 'whirl' ? 0.055 : kind === 'log' ? 0.05 : 0.08, vx: kind === 'log' ? (Math.random() - 0.5) * 0.05 : 0, hit: false, spin: Math.random() * 6 });
+    R.nextAt += 70 + Math.random() * 90 - Math.min(40, R.d / 70);
+  }
+  const ry = h * 0.72;   // the raft sits here on the screen
+  for (const t of R.things) {
+    t.x += t.vx * dt; t.spin += dt * (t.kind === 'whirl' ? 4 : 0.5);
+    const ty = ry - (t.d - R.d - 0) * 1;   // screen y: things ahead are above the raft
+    const dx = (t.x - (0.5 + R.x)) * w, dy = ty - ry, rr = t.r * w + w * 0.028;
+    if (t.kind === 'whirl' && Math.abs(dy) < rr * 1.5 && Math.abs(dx) < rr * 1.6) { R.vx += -dx / w * 3 * dt; R.tilt += Math.sin(V.t * 8) * 0.2; }
+    if (t.kind === 'rapid' && Math.abs(dy) < rr && Math.abs(dx) < rr) R.vx += (Math.random() - 0.5) * 2.5 * dt;
+    if (!t.hit && (t.kind === 'rock' || t.kind === 'log') && dx * dx + dy * dy < rr * rr) { t.hit = true; R.vx = -Math.sign(dx || 1) * 0.35; bump(t.kind); }
+  }
+  R.things = R.things.filter(t => t.d > R.d - h * 0.5);
+  R.shake = Math.max(0, R.shake - dt * 3);
+  if (R.d >= RAFT_LEN) { R.over = true; setTimeout(() => { R.on = false; R.done && R.done(R.hits); }, 900); }
+}
+function bump(kind) {
+  const R = RAFT;
+  if (kind === 'bank') { if (R.shake < 0.2) { R.shake = 0.3; Kit.noise({ t: 0.15, v: 0.2, f: 500 }); } return; }
+  R.hits++; R.shake = 1;
+  Kit.noise({ t: 0.35, v: 0.5, f: 900, f2: 120 }); Kit.tone({ f: 120, f2: 60, t: 0.25, v: 0.25, type: 'sawtooth' });
+  for (let i = 0; i < 14; i++) R.foam.push({ x: 0.5 + R.x, y: 0, vx: (Math.random() - 0.5) * 0.25, vy: -Math.random() * 120, t: 0 });
+}
+function drawRaft(dt) {
+  resize();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  V.t += dt;
+  const R = RAFT, v = V.view = viewRect(), w = v.w, h = v.h, ry = h * 0.72;
+  const sx = R.shake ? (Math.random() - 0.5) * 8 * R.shake : 0;
+  ctx.save(); ctx.translate(sx, 0);
+  // banks: dark basalt cliffs with pines
+  ctx.fillStyle = '#4b4440'; ctx.fillRect(-10, 0, w + 20, h);
+  for (let y = -20; y < h + 20; y += 14) {
+    const d = R.d + (ry - y), [l, r] = riverEdges(d);
+    ctx.fillStyle = (Math.floor(d / 14) % 2) ? '#57504a' : '#514a44';
+    ctx.fillRect(-10, y, l * w + 10, 14); ctx.fillRect(r * w, y, w - r * w + 10, 14);
+  }
+  for (let i = 0; i < 40; i++) {   // trees on the canyon rim
+    const d = Math.floor((R.d - h * 0.3) / 60) * 60 + i * 60, y = ry - (d - R.d), side = i % 2, [l, r] = riverEdges(d);
+    if (y < -30 || y > h + 30) continue;
+    const x = side ? r * w + 24 + rnd(i * 7 + Math.floor(d)) * (w * (1 - r) - 40) : rnd(i * 5 + Math.floor(d)) * (l * w - 40) + 10;
+    ctx.fillStyle = '#2d5240'; ctx.beginPath(); ctx.arc(x, y, 9 + rnd(i) * 6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#244334'; ctx.beginPath(); ctx.arc(x + 3, y + 2, 5 + rnd(i) * 4, 0, 7); ctx.fill();
+  }
+  // the water
+  ctx.beginPath();
+  for (let y = -20; y <= h + 20; y += 10) { const [l] = riverEdges(R.d + (ry - y)); y === -20 ? ctx.moveTo(l * w, y) : ctx.lineTo(l * w, y); }
+  for (let y = h + 20; y >= -20; y -= 10) { const [, r] = riverEdges(R.d + (ry - y)); ctx.lineTo(r * w, y); }
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3f7790'); g.addColorStop(1, '#2f6178');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i < 50; i++) { const d = Math.floor(R.d / 40) * 40 + i * 40 - h * 0.3, y = ry - (d - R.d) + ((V.t * 90) % 40), [l, r] = riverEdges(d), x = (l + (r - l) * rnd(i * 13 + Math.floor(d / 40))) * w; ctx.moveTo(x, y); ctx.lineTo(x, y + 12); }
+  ctx.stroke();
+  // rocks, whirlpools, logs and rapids
+  for (const t of R.things) {
+    const y = ry - (t.d - R.d), x = t.x * w, r = t.r * w;
+    if (y < -60 || y > h + 60) continue;
+    if (t.kind === 'rock') {
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.25, r * 1.35, r * 0.9, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#5c5550'; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.quadraticCurveTo(x - r * 0.8, y - r, x, y - r); ctx.quadraticCurveTo(x + r, y - r * 0.8, x + r, y + r * 0.2); ctx.quadraticCurveTo(x, y + r * 0.6, x - r, y); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.55, r * 0.35, r * 0.15, -0.4, 0, 7); ctx.fill();
+    } else if (t.kind === 'whirl') {
+      ctx.strokeStyle = 'rgba(220,240,245,.55)'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let a = 0; a < 14; a += 0.25) { const rr = r * (1 - a / 14), px = x + Math.cos(a + t.spin) * rr, py = y + Math.sin(a + t.spin) * rr * 0.6; a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+      ctx.stroke();
+    } else if (t.kind === 'log') {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(0.6 + t.spin * 0.2);
+      ctx.fillStyle = '#6b4c32'; ctx.fillRect(-r * 1.4, -r * 0.22, r * 2.8, r * 0.44); ctx.fillStyle = '#c9a777'; ctx.beginPath(); ctx.ellipse(r * 1.4, 0, r * 0.12, r * 0.22, 0, 0, 7); ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let k = 0; k < 3; k++) { const yy = y + k * 10 - ((V.t * 60) % 10); ctx.moveTo(x - r, yy - 6); ctx.lineTo(x, yy + 4); ctx.lineTo(x + r, yy - 6); }
+      ctx.stroke();
+    }
+  }
+  // the raft: logs lashed together, the wagon box riding on top, everyone holding on
+  const x = (0.5 + R.x) * w, s = Math.min(w, h) * 0.0016 * 40;
+  ctx.save(); ctx.translate(x, ry); ctx.rotate(R.tilt);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-s * 1.1 + 4, -s * 1.5 + 6, s * 2.2, s * 3);
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#7a5838' : '#6b4c30'; ctx.fillRect(-s * 1.1 + i * s * 0.37, -s * 1.5, s * 0.36, s * 3); }
+  ctx.fillStyle = '#5a3f28'; ctx.fillRect(-s * 1.15, -s * 1.1, s * 2.3, s * 0.16); ctx.fillRect(-s * 1.15, s * 0.9, s * 2.3, s * 0.16);
+  ctx.fillStyle = '#2c4a6e'; ctx.fillRect(-s * 0.6, -s * 0.9, s * 1.2, s * 1.6);
+  ctx.fillStyle = '#efe6d2'; ctx.beginPath(); ctx.ellipse(0, -s * 0.1, s * 0.55, s * 0.85, 0, 0, 7); ctx.fill();
+  const ppl = S ? living().length : 4;
+  for (let i = 0; i < ppl; i++) { const px = (i % 2 ? 0.8 : -0.8) * s, py = (-0.9 + Math.floor(i / 2) * 1.1) * s; ctx.fillStyle = CLOTH[i % CLOTH.length]; ctx.beginPath(); ctx.arc(px, py, s * 0.2, 0, 7); ctx.fill(); ctx.fillStyle = SKIN[i % SKIN.length]; ctx.beginPath(); ctx.arc(px, py - s * 0.05, s * 0.11, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-s * 1.1, s * 1.55); ctx.quadraticCurveTo(0, s * 1.9, s * 1.1, s * 1.55); ctx.stroke();
+  ctx.restore();
+  for (const f of R.foam) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; }
+  R.foam = R.foam.filter(f => f.t < 0.7);
+  ctx.fillStyle = 'rgba(255,255,255,.8)'; for (const f of R.foam) { ctx.beginPath(); ctx.arc(f.x * w, ry + f.y * 0.3 - 10, 3 * (1 - f.t), 0, 7); ctx.fill(); }
+  ctx.restore();
+  if (h < H) { ctx.fillStyle = '#1a2331'; ctx.fillRect(0, h, W, H - h); }
+}
+
+/* ================= screens and controls ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const sheetEl = $('sheet'), paper = $('paper'), dock = $('dock');
+const touch = matchMedia('(pointer: coarse)').matches;
+let mode = 'title', queue = [], stopReq = false, talkIx = 0, sheetClose = null;
+const travel = { on: false, kind: 'travel', left: 0, from: 0, to: 0, t: 0, dur: 0, out: null };
+const DAY_SEC = [0.85, 0.36], IDLE_SEC = [0.32, 0.16];
+const ACT = {};
+
+/* ---- sheets ---- */
+function sheet(html, { wide = false, close = null, center = false } = {}) {
+  paper.className = 'paper' + (wide ? ' wide' : '');
+  sheetEl.classList.toggle('side', !wide && !center && mode === 'trail');
+  paper.innerHTML = (close ? '<button class="x" data-a="x" aria-label="Close">\u00d7</button>' : '') + html;
+  sheetClose = close;
+  sheetEl.hidden = false;
+  sheetEl.scrollTop = 0;
+  const f = paper.querySelector('.btn.go:not(:disabled), .card:not(:disabled), .btn:not(:disabled), input');
+  if (f && !touch) f.focus({ preventScroll: true });
+}
+function closeSheet() { sheetEl.hidden = true; paper.innerHTML = ''; sheetClose = null; }
+const open = () => !sheetEl.hidden;
+paper.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a;
+  if (a === 'x') { const c = sheetClose; closeSheet(); c && c(); return; }
+  Kit.tone({ f: 660, t: 0.05, v: 0.05, type: 'triangle' });
+  ACT[a] && ACT[a](b.dataset.v, b);
+});
+sheetEl.addEventListener('click', e => { if (e.target === sheetEl && sheetClose) { const c = sheetClose; closeSheet(); c(); } });
+const btn = (a, label, { v = '', go = false, cls = '', dis = false, sub = '' } = {}) =>
+  `<button class="btn${go ? ' go' : ''}${cls ? ' ' + cls : ''}" data-a="${a}" data-v="${esc(v)}"${dis ? ' disabled' : ''}>${label}${sub ? `<span>${sub}</span>` : ''}</button>`;
+function ticker(text) {
+  const t = $('ticker'); t.textContent = text; t.hidden = false; t.style.opacity = 1;
+  t.style.top = Math.max(12, V.view.h - 60) + 'px';
+  clearTimeout(ticker.k); ticker.k = setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.hidden = true, 450); }, 2600);
+}
+
+/* ---- saving ---- */
+function saveRun() {
+  if (!S) return;
+  if (S.daily) store.drun = S; else store.run = S;
+  store.last = S.daily ? 'drun' : 'run';
+  saveAll();
+}
+function todaysDaily() { const d = store.drun; return d && d.daily === Kit.today() && !d.end ? d : null; }
+
+/* ---- the title ---- */
+function showTitle() {
+  mode = 'title'; travel.on = false; S = null;
+  closeSheet(); dock.hidden = true; $('title').hidden = false; $('sound').hidden = false;
+  hud(null);
+  const run = store.run && !store.run.end ? store.run : null, d = todaysDaily();
+  $('tCont').hidden = !run;
+  if (run) $('tContS').textContent = `${run.people.filter(p => !p.dead).length} of ${run.people.length} on the way, ${run.miles ? num(run.miles) + ' miles from Independence' : 'buying supplies'}`;
+  const best = Kit.daily('westward-wagons').best();
+  $('tDaily').firstChild.textContent = d ? 'Continue today\u2019s trail' : 'Daily trail';
+  $('tDailyS').textContent = best ? `Your best today: ${best.text.charAt(0).toLowerCase() + best.text.slice(1)}` : 'Same party and luck for everyone today';
+  $('tBest').hidden = !store.best.length;
+}
+$('tNew').onclick = () => { Kit.unlock(); setupLeader(); };
+$('tCont').onclick = () => { Kit.unlock(); resume(store.run); };
+$('tDaily').onclick = () => { Kit.unlock(); const d = todaysDaily(); if (d) resume(d); else dailyIntro(); };
+$('tBest').onclick = () => bestSheet();
+$('tHow').onclick = () => howSheet();
+function syncSound() { $('sound').textContent = Kit.muted ? 'Sound off' : 'Sound on'; $('sound').setAttribute('aria-pressed', String(!Kit.muted)); }
+$('sound').onclick = () => { Kit.setMuted(!Kit.muted); syncSound(); };
+
+/* ---- setting out ---- */
+let draft = null;
+function setupLeader() {
+  draft = { leader: draft ? draft.leader : 'doctor', names: draft ? draft.names : randomNames(Math.random), month: draft ? draft.month : 3 };
+  const cards = Object.entries(LEADERS).map(([k, L]) => `<button class="card" data-a="leader" data-v="${k}" aria-pressed="${draft.leader === k}"><b>${L.name} from ${L.from}</b><span>${money(L.money)} to spend. ${L.perk}</span><em>${L.mult === 1 ? 'Normal score' : `Score \u00d7${L.mult}`}</em></button>`).join('');
+  sheet(`<h2>Who\u2019s leading the party?</h2><p class="lead">The leader\u2019s trade decides how much money you start with. Harder starts are worth more points if you make it.</p><div class="grid2">${cards}</div><div class="row">${btn('names', 'Next: your party', { go: true })}</div>`, { wide: true, close: showTitle });
+}
+ACT.leader = v => { draft.leader = v; paper.querySelectorAll('[data-a="leader"]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.v === v))); };
+function randomNames(r) { const pool = NAMES.slice(), out = []; while (out.length < 5) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]); return out; }
+ACT.names = () => {
+  const inputs = draft.names.map((n, i) => `<label>${i ? 'Traveling with you' : 'You, the leader'}<input maxlength="14" data-i="${i}" value="${esc(n)}" autocomplete="off" spellcheck="false"></label>`).join('');
+  sheet(`<h2>Who\u2019s coming along?</h2><p class="lead">Five people, one wagon. Use your own name and your friends\u2019, or keep these.</p><div class="names">${inputs}</div><div class="row">${btn('newNames', 'Different names')}${btn('month', 'Next: when to leave', { go: true })}</div>`, { close: setupLeader });
+  paper.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { draft.names[+inp.dataset.i] = inp.value; }));
+};
+ACT.newNames = () => { draft.names = randomNames(Math.random); ACT.names(); };
+ACT.month = () => {
+  draft.names = draft.names.map((n, i) => n.trim().replace(/\s+/g, ' ').slice(0, 14) || NAMES[i * 7 % NAMES.length]);
+  const cards = START_MONTHS.map(o => `<button class="card" data-a="pickMonth" data-v="${o.m}" aria-pressed="${draft.month === o.m}"><b>${MONTHS[o.m]}</b><span>${o.note}</span></button>`).join('');
+  sheet(`<h2>When will you leave?</h2><p class="lead">The trip takes four to six months. Leave too early and there\u2019s no grass for the oxen. Leave too late and you\u2019ll meet snow in the mountains.</p><div class="grid2">${cards}</div><div class="row">${btn('begin', 'Go to the store', { go: true })}</div>`, { wide: true, close: ACT.names });
+};
+ACT.pickMonth = v => { draft.month = +v; paper.querySelectorAll('[data-a="pickMonth"]').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.v === draft.month))); };
+ACT.begin = () => {
+  newTrip({ leader: draft.leader, names: draft.names, month: draft.month, seed: (Math.random() * 2 ** 32) >>> 0 });
+  startPlaying(); storeSheet();
+};
+function dailyIntro() {
+  const D = Kit.daily('westward-wagons'), r = D.rng();
+  const keys = Object.keys(LEADERS), leader = keys[Math.floor(r() * keys.length)], names = randomNames(r), month = [3, 3, 4, 4, 2, 5][Math.floor(r() * 6)];
+  const L = LEADERS[leader];
+  sheet(`<h2>Today\u2019s trail</h2><p class="where">${D.label}</p><p class="lead">Everyone who plays today gets the same party, the same weather and the same luck on the same days. What you buy and how you lead is up to you.</p>
+    <div class="facts"><div class="fact"><span>Leader</span><b>${L.name}</b></div><div class="fact"><span>Money</span><b>${money(L.money)}</b></div><div class="fact"><span>Leaving</span><b>${MONTHS[month]}</b></div></div>
+    <p>Your party: ${names.map(esc).join(', ')}. ${L.perk}</p>
+    <div class="row">${btn('dailyGo', 'Go to the store', { go: true })}</div>`, { close: showTitle });
+  ACT.dailyGo = () => { newTrip({ leader, names, month, seed: D.seed, daily: D.date }); startPlaying(); storeSheet(); };
+}
+function startPlaying() {
+  mode = 'trail'; queue = []; travel.on = false; talkIx = 0;
+  $('title').hidden = true; $('sound').hidden = true; dock.hidden = false;
+  V.mi = S.miles; renderDock(); saveRun();
+}
+function resume(run) {
+  S = run; startPlaying();
+  if (S.phase === 'store') storeSheet();
+  else if (S.phase === 'stop') stopSheet();
+  else if (S.phase === 'raft') rafting();
+  else if (S.phase === 'done') endSheet();
+}
+
+/* ---- the panel ---- */
+function renderDock() {
+  if (!S) return;
+  const st = S.phase === 'trail' ? STOPS[S.to] : STOPS[S.at];
+  $('dDate').textContent = dateText(S.doy);
+  $('dWx').textContent = S.wx ? `${wxText(S.wx)}, ${S.wx.t}\u00b0` : '';
+  $('dNext').textContent = S.phase === 'trail' ? `${S.to === 'oregon' ? 'Willamette Valley' : st.name}, ${num(S.legDist - S.leg)} miles` : `You\u2019re at ${st.name}`;
+  $('dMiles').textContent = `${num(S.miles)} miles`;
+  const ppl = living().length;
+  $('lFood').textContent = `${num(S.food)} lbs` + (ppl ? ` (${Math.floor(S.food / Math.max(1, ppl * RATIONS[S.rations].lbs))} days)` : '');
+  $('lOxen').textContent = `${S.oxen}${S.oxen ? `, ${S.oxHp >= 70 ? 'strong' : S.oxHp >= 40 ? 'tired' : 'worn out'}` : ''}${S.broken ? `. Broken ${S.broken}!` : ''}`;
+  $('lMoney').textContent = money(S.money);
+  $('lPeople').innerHTML = S.people.map(p => p.dead ? `<div class="who dead"><span>${esc(p.name)}</span><small>died</small></div>`
+    : `<div class="who"><span>${esc(p.name)}${p.ill ? ` <i>${ILLS[p.ill.k].name.replace(/^an? /, '')}</i>` : ''}</span><span class="bar" title="${healthWord(p.hp)}"><b style="width:${Math.max(4, p.hp)}%;background:${p.hp >= 75 ? 'var(--sage)' : p.hp >= 50 ? '#9aa344' : p.hp >= 25 ? 'var(--amber)' : 'var(--red)'}"></b></span></div>`).join('');
+  // the diary: the latest lines
+  const lines = S.log.slice(-7);
+  $('diary').innerHTML = lines.map(l => `<p class="${l.k}"><time>${dateText(l.d, true)}</time>${esc(l.t)}</p>`).join('');
+  $('diary').scrollTop = 1e6;
+  // the main button
+  const at = STOPS[S.at];
+  $('aGoT').textContent = travel.on ? 'Stop' : S.phase === 'stop' ? (at.kind === 'river' ? 'Cross the river' : at.kind === 'fork' ? 'Choose a road' : at.kind === 'final' ? 'Choose a way' : 'Keep going') : S.phase === 'store' ? 'Open the store' : 'Keep going';
+  const busy = travel.on;
+  for (const id of ['aRest', 'aHunt', 'aTrade', 'aSupplies', 'aMap', 'aDiary']) $(id).disabled = busy || S.phase === 'done';
+  segs();
+}
+function segs() {
+  const mk = (id, list, cur, set) => {
+    const el = $(id); el.querySelectorAll('button').forEach(b => b.remove());
+    list.forEach((o, i) => { const b = document.createElement('button'); b.textContent = o.name; b.title = o.note; b.setAttribute('aria-pressed', String(i === cur)); b.onclick = () => { set(i); saveRun(); renderDock(); }; el.appendChild(b); });
+  };
+  mk('sPace', PACES, S.pace, i => S.pace = i);
+  mk('sRations', RATIONS, S.rations, i => S.rations = i);
+}
+
+/* ---- traveling ---- */
+function mainButton() {
+  if (!S || open() || mode !== 'trail') return;
+  if (travel.on) { stopReq = true; return; }
+  if (S.phase === 'store') { storeSheet(); return; }
+  if (S.phase === 'stop') { const k = STOPS[S.at].kind; if (k === 'river' || k === 'fork' || k === 'final') stopSheet(); else { leave(); saveRun(); renderDock(); travelOn('travel'); } return; }
+  if (S.phase === 'done') { endSheet(); return; }
+  if (S.oxen < 2) { stuckSheet(); return; }
+  if (S.broken) { queue.push({ type: 'broken' }); afterDay(); return; }
+  travelOn('travel');
+}
+function travelOn(kind, days = 0) { travel.on = true; travel.kind = kind; travel.left = days; stopReq = false; nextDay(); }
+function nextDay() {
+  const from = S.miles, out = simulateDay(travel.kind);
+  travel.from = from; travel.to = S.miles; travel.t = 0; travel.out = out;
+  travel.dur = store.speed === 9 ? 0.004 : (out.miles ? DAY_SEC : IDLE_SEC)[store.speed > 1 ? 1 : 0];
+  if (out.good.length) ticker(out.good[0]);
+  saveRun(); renderDock();
+}
+function endDay() {
+  const out = travel.out;
+  V.mi = S.miles;
+  const quiet = !out.stops.length && S.phase === 'trail';
+  if (quiet && !stopReq && (travel.kind === 'travel' || (travel.kind === 'rest' && --travel.left > 0))) { nextDay(); return; }
+  if (travel.kind === 'rest' && quiet) note(`Rested ${travel.restDays === 1 ? 'a day' : 'a few days'}.`);
+  travel.on = false; stopReq = false;
+  queue.push(...out.stops);
+  if (S.phase === 'stop') Kit.tone({ f: 523, t: 0.25, v: 0.12, type: 'triangle' }), Kit.tone({ f: 784, t: 0.4, v: 0.1, type: 'triangle', delay: 0.12 });
+  afterDay();
+}
+function afterDay() {
+  renderDock(); saveRun();
+  checkAch();
+  if (queue.length) { showEvent(queue.shift()); return; }
+  if (S.phase === 'done') { endSheet(); return; }
+  if (S.phase === 'stop' && S.seen !== S.at) { S.seen = S.at; stopSheet(); return; }
+  if (S.phase === 'raft') { rafting(); return; }
+  closeSheet();
+}
+ACT.next = () => { closeSheet(); afterDay(); };
+function run(outs) {   // queue up what happened on days that passed while doing something
+  for (const o of [].concat(outs || [])) if (o) queue.push(...o.stops);
+}
+
+/* ---- things that happen ---- */
+const ILL_NOTE = {
+  cholera: 'Cholera is the most feared sickness on the trail. It strikes fast, and the weak often don\u2019t survive. Rest and medicine give the best chance.',
+  dysentery: 'A bad stomach sickness from dirty water. It weakens people for days.',
+  typhoid: 'A long, wearing fever. Resting helps.',
+  measles: 'Spots and fever. It usually passes in a week or so.',
+  fever: 'Aches and fever, common in the mountains.',
+  scurvy: 'Sore gums and aching joints from too little food. Better rations will help.',
+  exhaustion: 'Pushed too hard for too long. A few days of rest will help.',
+  arm: 'It will mend, slowly.',
+  leg: 'Riding in the wagon until it heals.',
+  snakebite: 'Dangerous for a few days. Rest and medicine help.'
+};
+function showEvent(e) {
+  switch (e.type) {
+    case 'info':
+      Kit.tone({ f: e.bad ? 220 : 520, f2: e.bad ? 160 : 660, t: 0.22, v: 0.1, type: 'triangle' });
+      sheet(`<h2>${e.title}</h2><p class="lead">${e.text}</p><div class="row">${btn('next', 'Go on', { go: true })}</div>`);
+      break;
+    case 'ill': {
+      const p = S.people[e.who];
+      if (!p || p.dead || !p.ill) { afterDay(); return; }
+      Kit.tone({ f: 330, f2: 220, t: 0.3, v: 0.1, type: 'triangle' });
+      sheet(`<h2>${esc(illText(p))}</h2><p class="lead">${ILL_NOTE[p.ill.k]}</p><p class="small">${esc(p.name)}\u2019s health: ${healthWord(p.hp).toLowerCase()}. You have ${S.medicine === 1 ? 'one medicine kit' : S.medicine + ' medicine kits'}.</p>
+        <div class="col">${btn('treat', 'Use a medicine kit', { v: e.who, dis: !S.medicine, sub: S.medicine ? 'Makes it shorter and milder.' : 'You don\u2019t have any.' })}${btn('restSick', 'Rest for three days', { sub: 'Resting helps everyone get better.' })}${btn('next', 'Keep going', { go: true })}</div>`);
+      break;
+    }
+    case 'death': {
+      const p = S.people[e.who], ahead = S.phase === 'trail' ? `${num(S.legDist - S.leg)} miles short of ${S.to === 'oregon' ? 'the Willamette Valley' : STOPS[S.to].name}` : `at ${STOPS[S.at].name}`;
+      Kit.tone({ f: 220, t: 0.6, v: 0.12, type: 'sine' }); Kit.tone({ f: 165, t: 0.9, v: 0.12, type: 'sine', delay: 0.45 });
+      sheet(`<h2>${esc(p.name)} has died</h2><p class="lead">${esc(p.name)} died of ${p.cause} on ${dateText(p.died)}. You buried ${esc(p.name)} beside the trail, ${ahead}, and marked the grave with stones.</p><div class="row">${btn('next', 'Go on', { go: true })}</div>`);
+      break;
+    }
+    case 'broken': {
+      const part = S.broken; if (!part) { afterDay(); return; }
+      const smith = S.leader === 'blacksmith';
+      sheet(`<h2>A broken ${part}</h2><p class="lead">${part === 'wheel' ? 'A wheel cracked on the rocks.' : part === 'axle' ? 'The axle snapped with a bang.' : 'The wagon tongue split.'} The wagon can\u2019t go on until it\u2019s fixed.</p>
+        <div class="col">${btn('fix', `Put on your spare ${part}`, { v: 'spare', dis: !S[part], sub: S[part] ? `You have ${S[part]}. Takes a day.` : 'You don\u2019t have a spare.' })}${btn('fix', smith ? 'Fix it yourself' : 'Try to fix it', { v: 'repair', sub: smith ? 'You\u2019re a blacksmith. Takes a day.' : 'It might not work. Takes a day.' })}${btn('askTrade', 'Look for someone to trade with', { sub: 'Takes a day. They might have a part.' })}</div>`);
+      break;
+    }
+    case 'strayed':
+      if (S.oxen < 1) { afterDay(); return; }
+      sheet(`<h2>An ox wandered off</h2><p class="lead">One of the oxen pulled loose in the night and wandered away.</p><div class="col">${btn('search', 'Search for it', { sub: 'Takes a day.', go: true })}${btn('leaveOx', 'Go on without it', { sub: `You\u2019ll have ${S.oxen - 1} oxen.` })}</div>`);
+      break;
+    case 'trade': tradeSheet(e.offer, 'A trade offer'); break;
+    default: afterDay();
+  }
+}
+ACT.treat = v => { treat(+v); closeSheet(); afterDay(); };
+ACT.restSick = () => { closeSheet(); travel.restDays = 3; travelOn('rest', 3); };
+ACT.fix = v => {
+  const part = S.broken, o = fixWagon(v);
+  run(o);
+  const ok = o.fixed;
+  sheet(`<h2>${ok ? 'Fixed' : 'Still broken'}</h2><p class="lead">${ok ? (v === 'spare' ? `You put on the spare ${part}. The wagon is ready.` : `You fixed the ${part}. The wagon is ready.`) : `You couldn\u2019t fix the ${part}. You\u2019ll need a spare, or someone to trade with.`}</p><div class="row">${btn('next', 'Go on', { go: true })}</div>`);
+};
+ACT.askTrade = () => { const o = lookForTrade(); run(o); renderDock(); tradeSheet(o.offer, 'Looking for a trade'); };
+ACT.search = () => { const o = searchOx(); run(o); renderDock(); sheet(`<h2>${o.found ? 'Found it' : 'No luck'}</h2><p class="lead">${o.found ? 'You found the ox grazing in a gully a few miles back.' : 'You searched all day and never found the ox.'}</p><div class="row">${btn('next', 'Go on', { go: true })}</div>`); };
+ACT.leaveOx = () => { loseOx(); closeSheet(); afterDay(); };
+function tradeSheet(o, title) {
+  const ok = canAccept(o), have = o.take === 'food' ? `${num(S.food)} pounds` : `${S[o.take]}`;
+  sheet(`<h2>${title}</h2><p class="lead">${esc(o.who)} will give you <b>${goodsText(o.give, o.giveQ)}</b> for <b>${goodsText(o.take, o.takeQ)}</b>.</p><p class="small">You have ${have} ${o.take === 'food' ? 'of food' : o.take === 'clothes' ? 'sets of clothing' : o.take === 'bullets' ? 'bullets' : o.take === 'medicine' ? 'medicine kits' : o.take === 'oxen' ? 'oxen' : 'spare ' + o.take + 's'}.</p>
+    <div class="row">${btn('trade', 'Trade', { go: true, dis: !ok })}${btn('next', 'No, thanks')}</div>`);
+  ACT.trade = () => { accept(o); Kit.tone({ f: 600, f2: 900, t: 0.15, v: 0.1, type: 'triangle' }); closeSheet(); afterDay(); };
+}
+function stuckSheet() {
+  sheet(`<h2>You can\u2019t go on</h2><p class="lead">It takes at least two oxen to pull the wagon. You have ${S.oxen === 1 ? 'one' : 'none'}. You\u2019ll have to trade with someone passing by.</p><div class="col">${btn('askTrade', 'Look for someone to trade with', { go: true, sub: 'Takes a day.' })}${btn('x', 'Not now')}</div>`, { close: () => afterDay() });
+}
+
+/* ---- the camp buttons ---- */
+function restSheet() {
+  sheet(`<h2>Rest</h2><p class="lead">Resting lets sick and tired people get better and the oxen graze. Everyone still eats.</p><div class="row">${[1, 2, 3, 5].map(n => btn('rest', n === 1 ? '1 day' : `${n} days`, { v: n })).join('')}</div>`, { close: () => {} });
+}
+ACT.rest = v => { closeSheet(); travel.restDays = +v; travelOn('rest', +v); };
+function huntBtn() {
+  if (S.bullets < 1) { sheet(`<h2>No bullets</h2><p class="lead">You can\u2019t hunt without bullets. Buy some at a fort or trade for them.</p><div class="row">${btn('x', 'All right', { go: true })}</div>`, { close: () => {} }); return; }
+  hunting();
+}
+function tradeBtn() { const o = lookForTrade(); run(o); renderDock(); tradeSheet(o.offer, 'Looking for a trade'); }
+
+/* ---- supplies, map and diary ---- */
+function suppliesSheet() {
+  const rows = [['Food', `${num(S.food)} lbs`], ['Oxen', `${S.oxen} (${S.oxHp >= 70 ? 'strong' : S.oxHp >= 40 ? 'tired' : 'worn out'})`], ['Clothing', `${S.clothes} sets`], ['Bullets', S.bullets], ['Spare wheels', S.wheel], ['Spare axles', S.axle], ['Spare tongues', S.tongue], ['Medicine kits', S.medicine], ['Money', money(S.money)]];
+  const ppl = S.people.map((p, i) => `<tr><td>${esc(p.name)}${i === 0 ? ' <span class="small">(leader)</span>' : ''}</td><td>${p.dead ? `Died of ${p.cause}, ${dateText(p.died, true)}` : healthWord(p.hp) + (p.ill ? `, ${ILLS[p.ill.k].name}${p.ill.treated ? ' (treated)' : ''}` : '')}</td><td>${!p.dead && p.ill && !p.ill.treated ? btn('treatNow', 'Medicine', { v: i, dis: !S.medicine, cls: 'blue' }) : ''}</td></tr>`).join('');
+  sheet(`<h2>Supplies</h2><table class="t num">${rows.map(r => `<tr><td>${r[0]}</td><td></td><td>${r[1]}</td></tr>`).join('')}</table><h2 style="margin-top:22px;font-size:24px">Your party</h2><table class="t">${ppl}</table>`, { close: () => {} });
+}
+ACT.treatNow = v => { treat(+v); saveRun(); renderDock(); suppliesSheet(); };
+const MAP_EDGES = [['independence', 'kansas'], ['kansas', 'bigblue'], ['bigblue', 'kearny'], ['kearny', 'chimney'], ['chimney', 'laramie'], ['laramie', 'indrock'], ['indrock', 'southpass'], ['southpass', 'green'], ['green', 'soda'], ['southpass', 'bridger'], ['bridger', 'soda'],
+  ['soda', 'hall'], ['hall', 'snake'], ['snake', 'boise'], ['boise', 'bluemtns'], ['bluemtns', 'wallawalla'], ['wallawalla', 'dalles'], ['bluemtns', 'dalles']];
+const MAP_RIVERS = [[[-94.4, 39.1], [-95.7, 39.05], [-96.8, 39.1]], [[-95.9, 41.0], [-98.5, 40.7], [-100.8, 41.1], [-102.5, 41.5], [-104.6, 42.2], [-106.3, 42.85], [-106.9, 42.5], [-108.8, 42.4]],
+  [[-110.1, 43.1], [-110.2, 41.5]], [[-111.9, 43.6], [-112.4, 43.0], [-114.0, 42.6], [-115.3, 42.95], [-116.9, 43.8], [-116.9, 45.0], [-117.0, 46.4], [-118.9, 46.2]],
+  [[-118.9, 46.2], [-120.5, 45.7], [-121.2, 45.6], [-122.3, 45.55], [-122.8, 45.7], [-123.6, 46.2]], [[-122.7, 45.6], [-122.6, 45.3], [-123.0, 44.9], [-123.1, 44.0]], [[-96.4, 39.1], [-96.65, 39.84], [-96.9, 40.4]]];
+// where each label sits next to its dot: dx, dy, anchor, size (smaller ones are rivers), text
+const MAP_LABEL = { independence: [8, 24, 'end'], kansas: [-4, -12, 'end', 14, 'Kansas R.'], bigblue: [-9, -6, 'end', 14, 'Big Blue'], kearny: [0, -12], chimney: [0, 24], laramie: [0, -12], indrock: [-4, 24, 'middle'],
+  southpass: [0, -13], green: [-10, 18, 'end', 14, 'Green R.'], bridger: [10, 18, 'start'], soda: [-10, -10, 'end'], hall: [6, -12, 'start'], snake: [0, 24, 'middle', 14, 'Snake R. crossing'], boise: [10, 18, 'start'],
+  bluemtns: [10, 20, 'start'], wallawalla: [0, -12], dalles: [6, -12, 'start'], oregon: [6, 24, 'start', 17, 'Oregon City'] };
+const MTNS = [[-109.5, 43.1], [-109.1, 42.8], [-109.9, 43.4], [-105.4, 42.0], [-105.6, 41.6], [-111.4, 42.4], [-111.2, 41.9], [-118.2, 45.2], [-118.5, 45.5], [-117.9, 44.9], [-121.7, 45.37], [-121.8, 44.4], [-121.9, 46.2], [-121.75, 46.85], [-110.9, 44.2], [-113.6, 44.2]];
+function mapSvg() {
+  const X = lon => ((lon + 123.7) / 30.2 * 1000).toFixed(1), Y = lat => ((47.3 - lat) / 9.25 * 430).toFixed(1);
+  const P = id => [X(STOPS[id].lon), Y(STOPS[id].lat)];
+  let s = `<svg class="map" viewBox="0 0 1000 430" role="img" aria-label="Map of the trail">`;
+  s += `<rect width="1000" height="430" fill="#efe3c6"/>`;
+  for (const m of MTNS) { const x = +X(m[0]), y = +Y(m[1]); s += `<path d="M${x - 14} ${y + 8}L${x} ${y - 12}L${x + 14} ${y + 8}Z" fill="#c9b48e" stroke="#9c8661" stroke-width="1"/><path d="M${x - 4} ${y - 6}L${x} ${y - 12}L${x + 4} ${y - 6}Z" fill="#f7f2e6"/>`; }
+  for (const r of MAP_RIVERS) s += `<polyline points="${r.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="none" stroke="#7aa3c0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const done = new Set(); for (let i = 1; i < S.route.length; i++) done.add(S.route[i - 1] + '>' + S.route[i]);
+  const hood = [X(-121.69), Y(45.28)], gorge = [X(-121.89), Y(45.67)], dl = P('dalles'), oc = P('oregon');
+  s += `<path d="M${dl} L${hood} L${oc}" fill="none" stroke="#6b5a44" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/><path d="M${dl} L${gorge} L${oc}" fill="none" stroke="#3f6f92" stroke-width="2" stroke-dasharray="2 5" opacity=".9"/>`;
+  for (const [a, b] of MAP_EDGES) { const d = done.has(a + '>' + b); s += `<line x1="${P(a)[0]}" y1="${P(a)[1]}" x2="${P(b)[0]}" y2="${P(b)[1]}" stroke="${d ? '#b8402c' : '#6b5a44'}" stroke-width="${d ? 4 : 2}" ${d ? '' : 'stroke-dasharray="6 5"'} stroke-linecap="round" opacity="${d ? 1 : 0.7}"/>`; }
+  if (S.stats.barlow && S.phase === 'done') s += `<path d="M${dl} L${hood} L${oc}" fill="none" stroke="#b8402c" stroke-width="4"/>`;
+  if (S.stats.raft && S.phase === 'done') s += `<path d="M${dl} L${gorge} L${oc}" fill="none" stroke="#b8402c" stroke-width="4"/>`;
+  // where you are now
+  let pos = P(S.at);
+  if (S.phase === 'trail' && S.to) {
+    const a = STOPS[S.at], b = S.to === 'oregon' ? STOPS.oregon : STOPS[S.to], k = S.leg / Math.max(1, S.legDist);
+    const bl = S.to === 'oregon' && S.legRegion === 'cascades' ? [-121.69, 45.28] : [b.lon, b.lat];
+    pos = [X(a.lon + (bl[0] - a.lon) * k), Y(a.lat + (bl[1] - a.lat) * k)];
+    if (S.at === 'dalles') s += `<line x1="${dl[0]}" y1="${dl[1]}" x2="${pos[0]}" y2="${pos[1]}" stroke="#b8402c" stroke-width="4" stroke-linecap="round"/>`;
+    else s += `<line x1="${P(S.at)[0]}" y1="${P(S.at)[1]}" x2="${pos[0]}" y2="${pos[1]}" stroke="#b8402c" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  for (const [id, st] of Object.entries(STOPS)) {
+    const [x, y] = P(id), seen = S.route.includes(id), big = st.kind === 'fort' || st.kind === 'town' || st.kind === 'end';
+    s += `<circle cx="${x}" cy="${y}" r="${big ? 6 : 4.5}" fill="${seen ? '#b8402c' : '#f7f1e3'}" stroke="#3a2b1d" stroke-width="1.6"/>`;
+    const lb = MAP_LABEL[id]; if (!lb) continue;
+    s += `<text x="${+x + lb[0]}" y="${+y + lb[1]}" text-anchor="${lb[2] || 'middle'}" font-family="Fell, Georgia, serif" font-size="${lb[3] || 17}" fill="#2c2117"${lb[3] && lb[3] < 17 ? ' font-style="italic"' : ''}>${lb[4] || st.name}</text>`;
+  }
+  s += `<g transform="translate(${pos[0]},${pos[1]})"><circle r="11" fill="none" stroke="#b8402c" stroke-width="2.5"/><circle r="4" fill="#b8402c"/></g>`;
+  s += `<text x="975" y="34" text-anchor="end" font-family="Rye, Georgia, serif" font-size="22" fill="#6b5a44">The Oregon Trail, 1850</text></svg>`;
+  return s;
+}
+function mapSheet() {
+  sheet(`<h2>The map</h2><p class="small">${num(S.miles)} miles traveled. ${S.phase === 'trail' ? `${num(S.legDist - S.leg)} miles to ${S.to === 'oregon' ? 'the Willamette Valley' : STOPS[S.to].name}.` : ''}</p>${mapSvg()}`, { wide: true, close: () => {} });
+}
+function diarySheet() {
+  sheet(`<h2>Your diary</h2><div class="book" id="book">${S.log.map(l => `<p class="${l.k}"><time>${dateText(l.d, true)}</time>${esc(l.t)}</p>`).join('')}</div>`, { wide: true, close: S.phase === 'done' ? endSheet : () => {} });
+  const b = $('book'); if (b && S.phase !== 'done') b.scrollTop = 1e6;
+}
+
+/* ---- stores ---- */
+let cart = {};
+const perText = it => it.id === 'oxen' ? 'an ox' : it.id === 'food' ? 'a pound' : it.id === 'clothes' ? 'a set' : it.id === 'bullets' ? 'for 20' : 'each';
+const unitPrice = it => price(it.id) * (it.id === 'bullets' ? 20 : 1);
+function cartCost() { return ITEMS.reduce((t, it) => t + price(it.id) * (cart[it.id] || 0), 0); }
+function storeSheet(keepCart) {
+  if (!keepCart) cart = {};
+  const start = S.phase === 'store', st = STOPS[S.at], cost = cartCost(), left = S.money - cost;
+  const rows = ITEMS.map(it => {
+    const q = cart[it.id] || 0, can = price(it.id) * it.step <= left + 1e-9 && (!it.max || S[it.id] + q + it.step <= it.max);
+    const unit = it.unit ? ' ' + it.unit : '';
+    return `<div class="item"><div><b>${it.name}</b><small>${it.help} You have ${num(S[it.id])}${S[it.id] === 1 && it.id === 'oxen' ? ' ox' : unit}.</small></div><div class="price num">${money(unitPrice(it))} ${perText(it)}</div>
+      <div class="step"><button data-a="minus" data-v="${it.id}" aria-label="Less ${it.name}"${q ? '' : ' disabled'}>\u2212</button><output class="num">${q ? (it.id === 'food' ? num(q) : q) : 0}</output><button data-a="plus" data-v="${it.id}" aria-label="More ${it.name}"${can ? '' : ' disabled'}>+</button></div></div>`;
+  }).join('');
+  const need = start && S.oxen + (cart.oxen || 0) < 2 ? '<p class="small" style="color:#86271a">You need at least two oxen to pull the wagon.</p>' : '';
+  sheet(`<h2>${start ? 'Supplies in Independence' : `The store at ${st.name}`}</h2>
+    <p class="small">${start ? 'Buy what you need for two thousand miles. Forts along the way sell supplies too, but the farther west you go, the more they cost.' : `Prices here are ${Math.round((st.store - 1) * 100)}% higher than in Independence.`}</p>
+    <div class="shop">${rows}</div>
+    <div class="total num"><span>This order: ${money(cost)}</span><span>You\u2019ll have ${money(left)} left</span></div>${need}
+    <div class="row">${start ? btn('guide', 'Fill in what the guidebook says') : ''}${btn('checkout', start ? 'Buy these and leave Independence' : 'Buy these', { go: true, dis: start ? S.oxen + (cart.oxen || 0) < 2 : !cost })}</div>`,
+  { wide: true, close: start ? null : () => { stopSheet(); } });
+}
+function refocus(a, v) { const b = paper.querySelector(`[data-a="${a}"][data-v="${v}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); }
+ACT.plus = v => { const it = ITEM[v]; const y = sheetEl.scrollTop; cart[v] = (cart[v] || 0) + it.step; storeSheet(true); sheetEl.scrollTop = y; refocus('plus', v); };
+ACT.minus = v => { const it = ITEM[v]; const y = sheetEl.scrollTop; cart[v] = Math.max(0, (cart[v] || 0) - it.step); storeSheet(true); sheetEl.scrollTop = y; refocus('minus', v); };
+ACT.guide = () => {
+  cart = {};
+  for (const it of ITEMS) {
+    let q = Math.max(0, SUGGEST[it.id] - S[it.id]);
+    q = Math.ceil(q / it.step) * it.step;
+    while (q > 0 && cartCost() + price(it.id) * q > S.money + 1e-9) q -= it.step;
+    if (q > 0) cart[it.id] = q;
+  }
+  storeSheet(true);
+};
+ACT.checkout = () => {
+  for (const it of ITEMS) if (cart[it.id]) buy(it.id, cart[it.id]);
+  cart = {};
+  Kit.tone({ f: 880, t: 0.06, v: 0.08, type: 'square' }); Kit.tone({ f: 1320, t: 0.12, v: 0.06, type: 'square', delay: 0.06 });
+  if (S.phase === 'store') { depart(); saveRun(); closeSheet(); renderDock(); travelOn('travel'); }
+  else { note('Bought supplies.'); saveRun(); renderDock(); stopSheet(); }
+};
+
+/* ---- stops: landmarks, forts, rivers and forks ---- */
+function stopSheet() {
+  const st = STOPS[S.at]; if (!st) return;
+  const head = `<h2>${st.name}</h2><p class="where">${st.where && st.kind === 'river' ? st.where + ', ' : st.where ? st.where + ', ' : ''}${dateText(S.doy)}</p>`;
+  const talk = `<div id="talk"></div>`;
+  if (st.kind === 'river') {
+    const R = S.river, tag = how => { const r = riskOf(how); return `<i class="risk ${r < 0.08 ? 'lo' : r < 0.3 ? 'md' : 'hi'}">${r < 0.08 ? 'Safe' : r < 0.3 ? 'Some risk' : 'Risky'}</i>`; };
+    sheet(`${head}<p class="lead">${st.blurb}</p>
+      <div class="facts num"><div class="fact"><span>Depth</span><b>${R.depth} ft</b></div><div class="fact"><span>Width</span><b>${num(R.width)} ft</b></div><div class="fact"><span>Current</span><b>${swiftWord(R.swift)}</b></div></div>${talk}
+      <div class="col">${btn('cross', `Ford it ${tag('ford')}`, { v: 'ford', sub: 'Drive the oxen straight across. Fine if it\u2019s shallow.' })}
+      ${btn('cross', `Float it across ${tag('float')}`, { v: 'float', sub: 'Seal the wagon box with tar and float it over, the oxen swimming.' })}
+      ${R.ferry ? btn('cross', `Take the ferry, ${money(R.ferry)} ${tag('ferry')}`, { v: 'ferry', dis: S.money < R.ferry, sub: R.wait ? `There\u2019s a line. About ${R.wait + 1} days.` : 'No line today.' }) : ''}
+      ${R.guide ? btn('cross', `Follow a Shoshone guide ${tag('guide')}`, { v: 'guide', dis: S.clothes < 2, sub: 'Costs 2 sets of clothing. He knows the safe way.' }) : ''}
+      ${btn('waitRiver', 'Wait a day', { sub: 'The river may go down, or up.' })}
+      ${btn('talk', 'Talk to people')}</div>`, { close: () => {} });
+  } else if (st.kind === 'fork') {
+    sheet(`${head}<p class="lead">${st.blurb}</p>${talk}<div class="grid2">${st.fork.map(f => `<button class="card" data-a="road" data-v="${f.to}"><b>${f.label}</b><span>${f.note}</span></button>`).join('')}</div>
+      <div class="row">${btn('talk', 'Talk to people')}</div>`, { wide: true, close: () => {} });
+  } else if (st.kind === 'final') {
+    const toll = 5 + 0.1 * S.oxen;
+    sheet(`${head}<p class="lead">${st.blurb}</p>${talk}<div class="grid2">
+      <button class="card" data-a="final" data-v="raft"><b>${FINAL.raft.label}</b><span>${FINAL.raft.note} You steer.</span></button>
+      <button class="card" data-a="final" data-v="barlow"${S.money < toll ? ' disabled' : ''}><b>${FINAL.barlow.label}</b><span>${FINAL.barlow.note} For you: ${money(toll)}.${S.money < toll ? ' You can\u2019t afford it.' : ''}</span></button></div>
+      <div class="row">${btn('talk', 'Talk to people')}</div>`, { wide: true, close: () => {} });
+  } else {
+    sheet(`${head}<p class="lead">${st.blurb}</p>${talk}<div class="row">${btn('talk', 'Talk to people')}${st.store ? btn('shop', 'Buy supplies') : ''}${btn('leave', 'Keep going', { go: true })}</div>`, { close: () => {} });
+  }
+}
+ACT.talk = () => {
+  const st = STOPS[S.at], t = st.talk[talkIx++ % st.talk.length], el = $('talk');
+  if (el) el.innerHTML = `<p class="say"><b>${t[0]}</b>\u201c${t[1]}\u201d</p>`;
+};
+ACT.shop = () => storeSheet();
+ACT.leave = () => { closeSheet(); leave(); saveRun(); renderDock(); travelOn('travel'); };
+ACT.road = v => { closeSheet(); leave(v); if (v === 'green') checkAch(); saveRun(); renderDock(); travelOn('travel'); };
+ACT.waitRiver = () => { const o = waitAtRiver(); run(o); renderDock(); saveRun(); if (queue.length || S.phase === 'done') { afterDay(); return; } stopSheet(); };
+ACT.cross = how => {
+  closeSheet();
+  const R = S.river, before = S.people.filter(p => !p.dead).length, at = S.at;
+  const res = crossRiver(how);
+  V.crossing = { stop: at, river: R };
+  run(res.outs);
+  crossingAnim(how, R, () => {
+    const lost = before - living().length;
+    const ok = res.result === 'safe';
+    if (how === 'ford' && ok && R.depth > 3) checkAch();
+    Kit.tone(ok ? { f: 660, f2: 880, t: 0.2, v: 0.1, type: 'triangle' } : { f: 200, f2: 120, t: 0.4, v: 0.12, type: 'sawtooth' });
+    sheet(`<h2>${ok ? 'Across safely' : res.result === 'wet' ? 'Across, but wet' : 'Disaster in the river'}</h2><p class="lead">${ok ? `${how === 'ferry' ? 'The ferry carried the wagon over' : how === 'guide' ? 'The guide led you across on a hidden gravel bar' : how === 'float' ? 'The wagon floated over and the oxen swam behind' : 'The oxen pulled the wagon straight through'}. Nothing was lost.` : res.lines.map(esc).join(' ')}</p>${res.days > 1 ? `<p class="small">That took ${res.days} days.</p>` : ''}<div class="row">${btn('next', 'Go on', { go: true })}</div>`);
+    renderDock();
+  });
+};
+function crossingAnim(how, R, done) {
+  Object.assign(V.crossing, { float: how === 'float', inWater: false, sink: 0, t: 0, how, depth: R.depth, done });
+  if (how === 'ford' || how === 'guide') Kit.noise({ t: 1.6, v: 0.12, f: 900, type: 'bandpass' });
+}
+ACT.final = v => {
+  closeSheet(); chooseFinal(v);
+  if (v === 'barlow') { saveRun(); renderDock(); travelOn('travel'); } else rafting();
+};
+
+/* ---- hunting and the river ---- */
+function hud(which) {
+  $('huntHud').hidden = which !== 'hunt'; $('huntHint').hidden = which !== 'hunt';
+  $('raftHud').hidden = which !== 'raft'; $('rLeft').hidden = $('rRight').hidden = which !== 'raft' || !touch;
+  dock.hidden = !!which || mode === 'title';
+}
+function hunting() {
+  mode = 'hunt'; closeSheet(); hud('hunt');
+  $('huntHint').textContent = touch ? 'Tap an animal to shoot. Running animals are harder to hit.' : 'Aim with the mouse and click to shoot. Arrow keys and Space work too.';
+  setTimeout(() => { $('huntHint').hidden = true; }, 4000);
+  startHunt(res => {
+    mode = 'trail'; hud(null); renderDock();
+    queue.push(...res.out.stops);
+    checkAch();
+    sheet(`<h2>${res.kills ? 'Back at the wagon' : 'Empty-handed'}</h2><p class="lead">${res.kills ? `You shot ${res.said}: ${num(res.meat)} pounds of meat.${res.meat > res.cap ? ` Your party could only carry ${num(res.cap)} pounds back to the wagon. The rest was left on the prairie.` : ''}` : 'You didn\u2019t bring anything down this time.'}</p><p class="small">You used ${res.shots} bullet${res.shots === 1 ? '' : 's'}.${(S.hunted[huntKey()] || 0) > 1 ? ' Game is getting scarce around here. Move on before hunting again.' : ''}</p><div class="row">${btn('next', 'Go on', { go: true })}</div>`);
+  });
+}
+$('hBack').onclick = () => endHunt();
+function rafting() {
+  mode = 'raft'; closeSheet(); hud('raft');
+  sheet(`<h2>Down the Columbia</h2><p class="lead">You\u2019ve taken the wagon off its wheels and lashed it to a raft of logs. Steer clear of the rocks and logs, and keep out of the whirlpools.</p><p class="small">${touch ? 'Hold the arrow buttons to steer.' : 'Steer with the left and right arrow keys, or A and D.'}</p><div class="row">${btn('pushOff', 'Push off', { go: true })}</div>`);
+  ACT.pushOff = () => {
+    closeSheet();
+    startRaft(hits => {
+      const lines = raftDone(hits);
+      mode = 'trail'; hud(null); V.mi = S.miles; renderDock(); saveRun(); checkAch();
+      sheet(`<h2>Through the Cascades</h2><p class="lead">${hits ? `You hit ${hits === 1 ? 'a rock' : hits + ' rocks'} on the way down.` : 'You didn\u2019t touch a single rock!'} ${lines.map(esc).join(' ')}</p><p class="small">You carried everything around the falls at the Cascades and floated down to Fort Vancouver, then up the Willamette.</p><div class="row">${btn('next', 'Go on', { go: true })}</div>`);
+    });
+  };
+}
+const steerHold = (b, x) => { b.addEventListener('pointerdown', e => { e.preventDefault(); RAFT.touchX = x(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { RAFT.touchX = null; }); };
+steerHold($('rLeft'), () => 0); steerHold($('rRight'), () => V.view.w);
+cv.addEventListener('pointermove', e => { if (mode === 'hunt' && HUNT.on) { const r = cv.getBoundingClientRect(); HUNT.aim.x = e.clientX - r.left; HUNT.aim.y = e.clientY - r.top; } });
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (mode === 'hunt') { Kit.unlock(); shoot(x, y); }
+  else if (mode === 'raft' && touch) RAFT.touchX = x;
+});
+for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { if (mode === 'raft') RAFT.touchX = null; });
+
+/* ---- the end ---- */
+function endSheet() {
+  const E = S.end; if (!E) return;
+  endTrip();
+  const alive = living(), sc = E.arrived ? score() : null;
+  if (E.arrived) {
+    Kit.tone({ f: 523, t: 0.3, v: 0.12, type: 'triangle' }); Kit.tone({ f: 659, t: 0.3, v: 0.12, type: 'triangle', delay: 0.18 }); Kit.tone({ f: 784, t: 0.6, v: 0.12, type: 'triangle', delay: 0.36 });
+    const ppl = alive.map(p => `<tr><td>${esc(p.name)}</td><td>${healthWord(p.hp)}</td><td>${p.hp >= 75 ? 500 : p.hp >= 50 ? 400 : p.hp >= 25 ? 300 : 200}</td></tr>`).join('');
+    const lost = S.people.filter(p => p.dead).map(p => esc(p.name));
+    sheet(`<h2>The Willamette Valley!</h2><p class="where">${dateText(E.doy)}, ${S.day} days after leaving Independence</p>
+      <p class="lead">${alive.length === S.people.length ? 'All five of you made it to Oregon.' : `${alive.length} of you made it to Oregon.`} ${lost.length ? `You lost ${lost.join(' and ').replace(/ and (?=.* and )/g, ', ')} along the way.` : ''} Tall firs, green fields and good black soil: a place to build a farm.</p>
+      <table class="t num">${ppl}<tr><td>Wagon, oxen and supplies</td><td></td><td>${num(sc.items)}</td></tr>${sc.mult > 1 ? `<tr><td>${LEADERS[S.leader].name}\u2019s bonus</td><td></td><td>\u00d7${sc.mult}</td></tr>` : ''}<tr><th>Score</th><th></th><th style="font-family:Rye,serif;font-size:22px;color:var(--blue2)">${num(sc.total)}</th></tr></table>
+      <div class="row">${S.daily ? btn('share', 'Share your result') : ''}${btn('readDiary', 'Read your diary')}${btn('home', 'Back to the start', { go: true })}</div>`);
+  } else {
+    Kit.tone({ f: 196, t: 0.8, v: 0.12, type: 'sine' }); Kit.tone({ f: 147, t: 1.2, v: 0.12, type: 'sine', delay: 0.5 });
+    const last = S.people.filter(p => p.dead).sort((a, b) => (b.died || 0) - (a.died || 0))[0];
+    const where = S.phase === 'done' && S.to ? `${num(S.legDist - S.leg)} miles short of ${S.to === 'oregon' ? 'the Willamette Valley' : STOPS[S.to].name}` : `near ${STOPS[S.at].name}`;
+    const text = E.why === 'stuck' ? `With no way to pull the wagon, you gave up and joined another train heading for Oregon with what you could carry. Your own trip ended ${where}, ${num(E.miles)} miles from Independence.`
+      : `Everyone in your party has died. ${last ? `${esc(last.name)} was the last, dying of ${last.cause} ${where}.` : ''} You made it ${num(E.miles)} miles from Independence.`;
+    sheet(`<h2>The trail ends here</h2><p class="where">${dateText(E.doy)}</p><p class="lead">${text}</p><p class="small">About one in ten emigrants died on the trail. Leaving in spring, resting the sick and keeping the food up make the biggest difference.</p>
+      <div class="row">${S.daily ? btn('share', 'Share your result') : ''}${btn('readDiary', 'Read your diary')}${btn('home', 'Back to the start', { go: true })}</div>`);
+  }
+}
+ACT.readDiary = () => diarySheet();
+ACT.home = () => showTitle();
+ACT.share = async () => {
+  const b = Kit.daily('westward-wagons').best();
+  const r = await Kit.daily('westward-wagons').share(`Westward Wagons daily trail: ${b ? b.text.charAt(0).toLowerCase() + b.text.slice(1) : ''}.`);
+  const el = paper.querySelector('[data-a="share"]'); if (el) el.textContent = r === 'copied' ? 'Copied. Paste it to your friends.' : r === 'shared' ? 'Shared' : 'Couldn\u2019t copy it here';
+};
+function endTrip() {
+  if (S.counted) return;
+  S.counted = true;
+  const E = S.end;
+  store.trips++;
+  if (E.arrived) {
+    store.arrived++;
+    store.best.push({ score: E.score, who: S.people[0].name, leader: S.leader, alive: E.alive, of: S.people.length, doy: E.doy, on: Kit.today(), daily: !!S.daily });
+    store.best.sort((a, b) => b.score - a.score); store.best = store.best.slice(0, 10);
+  }
+  if (S.daily) {
+    const D = Kit.daily('westward-wagons');
+    if (S.daily === D.date) D.save(E.arrived ? { score: 1e6 + E.score, text: `Reached Oregon with ${E.alive} of ${S.people.length} and ${num(E.score)} points` } : { score: E.miles, text: `Made it ${num(E.miles)} miles, to ${STOPS[S.at].name}` });
+    store.drun = null;
+  } else store.run = null;
+  checkAch(true);
+  saveAll();
+}
+
+/* ---- top trails, how to play, the menu ---- */
+function bestSheet() {
+  const rows = store.best.map((b, i) => `<tr><td>${i + 1}.</td><td>${esc(b.who)}, ${LEADERS[b.leader].name.toLowerCase()}${b.daily ? ' (daily)' : ''}</td><td>${b.alive} of ${b.of}</td><td>${dateText(b.doy, true)}</td><td>${num(b.score)}</td></tr>`).join('');
+  sheet(`<h2>Top trails</h2><p class="small">${store.trips} trip${store.trips === 1 ? '' : 's'} started, ${store.arrived} reached Oregon.</p><table class="t num"><tr><th></th><th>Leader</th><th>Made it</th><th>Arrived</th><th>Score</th></tr>${rows}</table>`, { wide: true, close: () => {} });
+}
+function howSheet() {
+  sheet(`<h2>How to play</h2>
+    <p class="lead">Lead five people from Independence, Missouri, to Oregon\u2019s Willamette Valley, about 2,000 miles. Each day on the trail, people eat, the oxen tire, the weather changes, and things happen.</p>
+    <p><b>Pace and rations</b> are the big choices. A hard pace and short rations get you there sooner, but people weaken and get sick. Rest when someone is sick or weak.</p>
+    <p><b>Food</b> runs out fast. Buy plenty, hunt when you can, and top up at forts, where prices climb as you go west.</p>
+    <p><b>Rivers</b> are the most dangerous moments. Check the depth: under about two and a half feet is safe to ford. Ferries cost money but rarely fail.</p>
+    <p><b>Clothing</b> matters late in the year. In the cold, each person needs a set, and two in freezing weather.</p>
+    <p><b>Beat the snow.</b> The Blue Mountains and the Cascades turn cold in October. Leave in April or May.</p>
+    <p class="small">Keys: Space keeps going or stops. R rests, H hunts, T trades, S shows supplies, M the map, D the diary. Your trip saves itself.</p>
+    <div class="row">${btn('x', 'Got it', { go: true })}</div>`, { close: () => {} });
+}
+function menuSheet() {
+  sheet(`<h2>Menu</h2><p class="small">Your trip saves itself after every day.</p><div class="col">
+    ${btn('speed', `Travel speed: ${store.speed > 1 ? 'fast' : 'normal'}`, { sub: 'How quickly the days go by.' })}
+    ${btn('snd', Kit.muted ? 'Sound: off' : 'Sound: on')}
+    ${btn('how', 'How to play')}
+    ${btn('home', 'Back to the title', { sub: 'Come back to this trip any time.' })}
+    ${btn('quit', 'Give up this trip', { sub: 'It will be gone for good.' })}</div>`, { close: () => {} });
+}
+ACT.speed = () => { store.speed = store.speed > 1 ? 1 : 2; saveAll(); menuSheet(); };
+ACT.snd = () => { Kit.setMuted(!Kit.muted); syncSound(); menuSheet(); };
+ACT.how = () => howSheet();
+ACT.quit = () => sheet(`<h2>Give up this trip?</h2><p class="lead">You\u2019ll lose this trip and everyone in it.</p><div class="row">${btn('quitYes', 'Give it up')}${btn('x', 'Keep going', { go: true })}</div>`, { close: () => {} });
+ACT.quitYes = () => { if (S.daily) store.drun = null; else store.run = null; saveAll(); showTitle(); };
+
+$('aGo').onclick = () => mainButton();
+$('aRest').onclick = () => restSheet();
+$('aHunt').onclick = () => huntBtn();
+$('aTrade').onclick = () => tradeBtn();
+$('aSupplies').onclick = () => suppliesSheet();
+$('aMap').onclick = () => mapSheet();
+$('aDiary').onclick = () => diarySheet();
+$('dMenu').onclick = () => menuSheet();
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (mode === 'hunt') { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); shoot(HUNT.aim.x, HUNT.aim.y); } if (e.code === 'Escape') endHunt(); return; }
+  if (mode === 'raft') return;
+  if (open()) {
+    if (e.code === 'Escape' && sheetClose) { const c = sheetClose; closeSheet(); c(); }
+    const n = +e.key;
+    if (n >= 1 && n <= 9) { const bs = [...paper.querySelectorAll('.col .btn:not(:disabled), .grid2 .card:not(:disabled)')]; if (bs[n - 1]) bs[n - 1].click(); }
+    return;
+  }
+  if (mode !== 'trail' || !S) return;
+  const k = e.code;
+  if (k === 'Space' || k === 'Enter') { e.preventDefault(); mainButton(); }
+  else if (travel.on) return;
+  else if (k === 'KeyR') restSheet(); else if (k === 'KeyH') huntBtn(); else if (k === 'KeyT') tradeBtn();
+  else if (k === 'KeyS') suppliesSheet(); else if (k === 'KeyM') mapSheet(); else if (k === 'KeyD') diarySheet();
+});
+
+/* ---- achievements ---- */
+Kit.ach.setup('westward-wagons', [
+  { id: 'arrive', name: 'Oregon or bust', desc: 'Reach the Willamette Valley.' },
+  { id: 'all5', name: 'Nobody left behind', desc: 'Reach Oregon with all five of your party.' },
+  { id: 'strong', name: 'Fit as a fiddle', desc: 'Reach Oregon with everyone in strong health.' },
+  { id: 'july4', name: 'Fourth of July', desc: 'Reach Independence Rock by the Fourth of July.' },
+  { id: 'bison', name: 'Buffalo hunter', desc: 'Bring down a bison.' },
+  { id: 'sharp', name: 'Sharpshooter', desc: 'Bring down five animals in one hunt.' },
+  { id: 'ford', name: 'Wet wheels', desc: 'Ford a river more than three feet deep without losing anything.' },
+  { id: 'cutoff', name: 'Dry run', desc: 'Take Sublette Cutoff across the desert.' },
+  { id: 'raft', name: 'Shooting the rapids', desc: 'Raft down the Columbia without hitting a rock.' },
+  { id: 'barlow', name: 'Toll road', desc: 'Take the Barlow Road around Mount Hood.' },
+  { id: 'trader', name: 'Horse trader', desc: 'Make five trades on one trip.' },
+  { id: 'trapper', name: 'Against the odds', desc: 'Reach Oregon as the trapper.' },
+  { id: 'rich', name: 'Money to spare', desc: 'Reach Oregon with $500 or more.' },
+  { id: 'legend', name: 'Trail legend', desc: 'Score 6,000 points.' },
+  { id: 'daily', name: 'Daily trail', desc: 'Finish a daily trail.' }
+]);
+function checkAch(final) {
+  if (!S) return;
+  const st = S.stats;
+  if (st.july4) Kit.ach.earn('july4');
+  if (st.bison) Kit.ach.earn('bison');
+  if (st.sharp) Kit.ach.earn('sharp');
+  if (st.fordDeep) Kit.ach.earn('ford');
+  if (st.cutoff) Kit.ach.earn('cutoff');
+  if (st.barlow) Kit.ach.earn('barlow');
+  if (S.trades >= 5) Kit.ach.earn('trader');
+  if (final && S.end) {
+    const E = S.end;
+    if (S.daily) Kit.ach.earn('daily');
+    if (E.arrived) {
+      Kit.ach.earn('arrive');
+      if (E.alive === S.people.length) Kit.ach.earn('all5');
+      if (living().every(p => p.hp >= 75)) Kit.ach.earn('strong');
+      if (S.leader === 'trapper') Kit.ach.earn('trapper');
+      if (S.money >= 500) Kit.ach.earn('rich');
+      if (E.score >= 6000) Kit.ach.earn('legend');
+      if (st.raft && st.raftHits === 0) Kit.ach.earn('raft');
+    }
+  }
+}
+
+/* ---- the loop ---- */
+// one bad frame shouldn't stop the game: keep the loop alive and report the error once
+let loopErr = 0;
+const safe = fn => (...a) => { try { fn(...a); } catch (e) { if (loopErr++ < 3) console.error(e); } };
+Kit.loop(1 / 60, safe(step => {
+  if (mode === 'hunt') huntStep(step);
+  else if (mode === 'raft') raftStep(step);
+  else if (mode === 'trail') {
+    if (travel.on) { travel.t += step; V.mi = travel.from + (travel.to - travel.from) * Math.min(1, travel.t / travel.dur); if (travel.t >= travel.dur) endDay(); }
+    const c = V.crossing;
+    if (c) {   // the wagon rolls down into the river and across
+      c.t += step;
+      const dur = c.how === 'ferry' ? 3.2 : 2.6, k = Math.min(1, c.t / dur), w = V.view.w;
+      V.wagonDx = -k * w * 0.55;
+      c.inWater = k > 0.08 && k < 0.85;
+      c.sink = c.inWater ? (c.float ? 4 : Math.min(6, c.depth * 1.4)) * Math.sin(Math.min(1, (k - 0.08) / 0.2) * Math.PI / 2) : 0;
+      if (k >= 1) { V.crossing = null; V.wagonDx = 0; V.mi = S.miles; c.done(); }
+    }
+  } else V.mi += step * 0.6;
+}), safe((alpha, dt) => {
+  if (mode === 'hunt' && HUNT.on) {
+    drawHunt(dt);
+    const H = HUNT;
+    $('hTime').textContent = `${Math.max(0, Math.ceil(H.dur - H.t))} s`; $('hBar').style.width = `${Math.max(0, 100 - H.t / H.dur * 100)}%`;
+    $('hBullets').textContent = H.bullets; $('hMeat').textContent = num(H.meat); $('hCap').textContent = num(H.cap);
+  } else if (mode === 'raft' && RAFT.on) {
+    drawRaft(dt);
+    $('rBar').style.width = `${Math.min(100, RAFT.d / RAFT_LEN * 100)}%`; $('rHits').textContent = RAFT.hits;
+  } else if (mode === 'title') drawScene(dt, { train: 3, sky: 'sunset', region: 'prairie', noLandmark: true, noRiver: true });
+  else drawScene(dt, { moving: travel.on && travel.out && travel.out.miles > 0 });
+}));
+
+/* ---- start ---- */
+Kit.arcade($('arcade'));
+syncSound();
+addEventListener('resize', () => { if (mode === 'trail') renderDock(); });
+showTitle();
+if (location.hash === '#daily') setTimeout(() => $('tDaily').focus(), 200);
+window.__ww = { get S() { return S; }, set S(v) { S = v; }, store, STOPS, ITEMS, simulateDay, newTrip, buy, depart, leave, crossRiver, riskOf, chooseFinal, raftDone, score, finish, treat, fixWagon, lookForTrade, accept, canAccept, startPlaying, resume, showTitle, storeSheet, stopSheet, mainButton, travel, V, HUNT, RAFT, endHunt, shoot, mapSheet, endSheet, renderDock, get mode() { return mode; } };
+
+</script>
+</body>
+</html>
